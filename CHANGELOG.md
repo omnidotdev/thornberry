@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.5.1
+
+### Patch Changes
+
+- [#136](https://github.com/omnidotdev/thornberry/pull/136) [`96bdf89`](https://github.com/omnidotdev/thornberry/commit/96bdf89a24e1d036c2b2b977a40864d571981629) Thanks [@coopbri](https://github.com/coopbri)! - `AppUpdateNotice` no longer treats a closed dialog that stays mounted (hidden, `data-state="closed"`, still `aria-modal`) as open, so an idle tab with such a dialog on the page now reloads when the person comes back
+
 ## 0.5.0
 
 ### Minor Changes
