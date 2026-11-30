@@ -131,7 +131,13 @@ var hasUnsavedInput = () => {
   }
   return false;
 };
-var hasOpenDialog = () => document.querySelector('dialog[open], [role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [aria-modal="true"]') !== null;
+var OPEN_DIALOG = [
+  "dialog[open]",
+  '[role="dialog"][data-state="open"]',
+  '[role="alertdialog"][data-state="open"]',
+  '[aria-modal="true"]:not([data-state])'
+].map((selector) => `${selector}:not([hidden])`).join(", ");
+var hasOpenDialog = () => document.querySelector(OPEN_DIALOG) !== null;
 var isReloadSafe = ({ requests = true } = {}) => {
   if (requests && inFlight > 0)
     return false;

@@ -235,11 +235,22 @@ export const hasUnsavedInput = (): boolean => {
   return false;
 };
 
+/**
+ * Open dialogs, sheets and popovers. Component libraries keep closed ones
+ * mounted (hidden, `data-state="closed"`, often still `aria-modal`), so those
+ * must not count
+ */
+const OPEN_DIALOG = [
+  "dialog[open]",
+  '[role="dialog"][data-state="open"]',
+  '[role="alertdialog"][data-state="open"]',
+  '[aria-modal="true"]:not([data-state])',
+]
+  .map((selector) => `${selector}:not([hidden])`)
+  .join(", ");
+
 /** Whether a dialog, sheet or popover is open, which a reload would close */
-const hasOpenDialog = () =>
-  document.querySelector(
-    'dialog[open], [role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [aria-modal="true"]',
-  ) !== null;
+const hasOpenDialog = () => document.querySelector(OPEN_DIALOG) !== null;
 
 /**
  * Whether reloading now loses nothing: no request running (when

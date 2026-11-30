@@ -171,6 +171,21 @@ describe("AppUpdateNotice", () => {
     expect(screen.getByText("Keystone has been updated")).toBeTruthy();
   });
 
+  test("ignores dialogs that are mounted but closed", async () => {
+    const closed = document.createElement("div");
+    closed.setAttribute("role", "dialog");
+    closed.setAttribute("aria-modal", "true");
+    closed.dataset.state = "closed";
+    closed.hidden = true;
+    document.body.append(closed);
+
+    const { reload } = setup();
+
+    await comeBack();
+
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
   test("offers the reload while a page guard holds it", async () => {
     const release = blockReloadWhile(() => true);
     const { reload } = setup();
