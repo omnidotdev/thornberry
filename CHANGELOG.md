@@ -1,5 +1,13 @@
 # @omnidotdev/thornberry
 
+## 0.5.0
+
+### Minor Changes
+
+- [#135](https://github.com/omnidotdev/thornberry/pull/135) [`f8e7194`](https://github.com/omnidotdev/thornberry/commit/f8e71946ee02090e4ff5d787df11272893c97869) Thanks [@coopbri](https://github.com/coopbri)! - New `AppUpdateNotice` (`@omnidotdev/thornberry/app-update`) and `appBuildId` Vite plugin (`@omnidotdev/thornberry/app-update-vite`) keep a tab left open across a deploy on the latest version. When the person comes back to a tab after a deploy, it reloads by itself if nothing would be lost; while text is unsent, a request is running, a dialog is open, or a page guard (`useReloadGuard`) holds it, a "<Product> has been updated" notice offers the reload instead. A lazily loaded file that is gone after a deploy triggers the same check, and a tab reloads by itself at most once per deploy
+
+- [#133](https://github.com/omnidotdev/thornberry/pull/133) [`a0c5dd4`](https://github.com/omnidotdev/thornberry/commit/a0c5dd4a5dc766a6ba5795fbbae8a6ce43fef574) Thanks [@coopbri](https://github.com/coopbri)! - New `SpendingLimitCard`: a workspace's spending limit for one product, shared by every Omni product that bills usage past its plan. It shows overage spent this billing period against the monthly cap with a progress bar, when the period ends, and a paused notice once the cap is reached. Owners and admins set, raise, or lower the cap ($10 to $100,000) with validation, and confirm before a cap at or below the spend so far pauses usage; there is no way to remove a cap. `variant="row"` fits one product per line in a list, and `withSoftLimit` also edits an alert threshold. The component is presentational: the product passes the value and saves through `onSave`
+
 ## 0.4.0
 
 ### Minor Changes
