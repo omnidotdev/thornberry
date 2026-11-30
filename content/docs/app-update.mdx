@@ -1,0 +1,68 @@
+---
+title: App Update
+description: Keeps a tab left open across a deploy on the latest version.
+---
+
+A tab keeps running the code it loaded, so one left open across a deploy misses every fix since, and its lazily loaded files start to fail once the old ones are gone. `AppUpdateNotice` notices a newer deploy and moves the tab onto it without losing anything the person was doing.
+
+## Usage
+
+Add the build id plugin to `vite.config.ts`:
+
+```ts
+import { appBuildId } from "@omnidotdev/thornberry/app-update-vite";
+
+export default defineConfig({
+  plugins: [appBuildId() /* , ...the app's other plugins */],
+});
+```
+
+Render the notice once, near the root of the app:
+
+```tsx
+import { AppUpdateNotice } from "@omnidotdev/thornberry/app-update";
+
+<AppUpdateNotice product="Keystone" build={import.meta.env.VITE_BUILD_ID} />;
+```
+
+## How it works
+
+The plugin gives every build an id: the built commit when the build knows it (the `GIT_SHA` build arg, read during `vite build`), and otherwise a fresh id per build. It bakes the id into the pages as `import.meta.env.VITE_BUILD_ID` and serves it at `/build-id.json`. Under `vite dev` the id is `dev`, and nothing is checked.
+
+The page reads the deployed id when the person comes back to the tab (it becomes visible, regains focus, or is restored from the back-forward cache), every five minutes while the tab is visible, and when a lazily loaded file fails to load. When the deployed build is newer:
+
+- Coming back to a tab that would lose nothing reloads it at once.
+- Otherwise a notice reads "Keystone has been updated" with a Reload button and a Dismiss button. The notice sits in a polite live region, so screen readers announce it without moving focus.
+
+A reload would lose something, and never happens by itself, while:
+
+- a request is running (long-lived `text/event-stream` subscriptions do not count)
+- a text field holds text the person typed and has not sent (a submitted form or an emptied field no longer counts; mark a field with `data-reload-safe` to leave it out)
+- a dialog, sheet or popover is open
+- a page guard says so
+
+A tab reloads by itself at most once per deploy, so a stale cache can never cause a reload loop; after that, the notice offers the reload instead.
+
+## Page guards
+
+Hold off automatic reloads while the page has work the built-in checks can't see, such as a draft kept only in state or an upload in progress:
+
+```tsx
+import { useReloadGuard } from "@omnidotdev/thornberry/app-update";
+
+useReloadGuard(() => isUploading || draft.length > 0);
+```
+
+`blockReloadWhile(check)` is the same outside React and returns a function that removes the guard.
+
+## Props
+
+| Prop           | Type                     | Default             | Description                                      |
+| -------------- | ------------------------ | ------------------- | ------------------------------------------------ |
+| `product`      | `string`                 |                     | Product name, as in "Keystone has been updated"  |
+| `build`        | `string \| undefined`    |                     | The build this page loaded                       |
+| `path`         | `string`                 | `"/build-id.json"`  | Where the deployed build id is served            |
+| `checkEveryMs` | `number`                 | `300000`            | How often a visible tab looks for a newer deploy |
+| `className`    | `string`                 |                     | Classes for the fixed notice region              |
+
+`useAppUpdate` exposes the same behavior without the notice, returning `{ updateReady, reload, dismiss }` for an app that shows the update its own way.
