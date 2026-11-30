@@ -65,8 +65,10 @@ const build = async () => {
   await $`rm -rf build`;
 
   const entrypoints: string[] = [];
-  for await (const file of new Glob("*.tsx").scan({ cwd: COMPONENTS_DIR })) {
-    if (file.endsWith(".test.tsx")) continue;
+  for await (const file of new Glob("*.{ts,tsx}").scan({
+    cwd: COMPONENTS_DIR,
+  })) {
+    if (/\.test\.tsx?$/.test(file)) continue;
     entrypoints.push(`${COMPONENTS_DIR}/${file}`);
   }
 
