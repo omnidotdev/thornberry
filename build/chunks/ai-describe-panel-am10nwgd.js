@@ -25,6 +25,9 @@ import {
 import {
   QrCode2
 } from "./ai-describe-panel-pce08k8f.js";
+import {
+  Skeleton2
+} from "./ai-describe-panel-htat80e9.js";
 
 // src/registry/thornberry/components/account-user-two-factor-authentication.tsx
 import {
@@ -130,7 +133,7 @@ var BackupCodesPanel = ({
 });
 var UserTwoFactorAuthentication2 = () => {
   const { authClient, toaster, brand } = useAccountContext2();
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending: isSessionPending } = authClient.useSession();
   const [isPendingTwoFa, setIsPendingTwoFa] = useState(false);
   const [password, setPassword] = useState("");
   const [twoFactorDialogOpen, setTwoFactorDialogOpen] = useState(false);
@@ -451,7 +454,11 @@ var UserTwoFactorAuthentication2 = () => {
         closeOnEscape: !lockTwoFactorDialog,
         onOpenChange: ({ open }) => open ? setTwoFactorDialogOpen(true) : resetTwoFactorDialog(),
         children: [
-          /* @__PURE__ */ jsx(DialogTrigger2, {
+          isSessionPending ? /* @__PURE__ */ jsx(Skeleton2, {
+            "aria-hidden": "true",
+            "data-testid": "two-factor-pending",
+            className: "h-8 w-28"
+          }) : /* @__PURE__ */ jsx(DialogTrigger2, {
             asChild: true,
             children: /* @__PURE__ */ jsxs(Button2, {
               size: "sm",

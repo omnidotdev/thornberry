@@ -26,14 +26,22 @@ const REGENERATED_CODES = ["wxyz-9999", "vvvv-8888"];
 // the backup codes (better-auth does not activate 2FA until verify-totp), so the
 // block should move on to the verification step and surface the codes once the
 // user verifies. `twoFactorEnabled` toggles the enabled-account surface.
-const makeClient = ({ enabled = false }: { enabled?: boolean } = {}) =>
+const makeClient = ({
+  enabled = false,
+  pending = false,
+}: {
+  enabled?: boolean;
+  pending?: boolean;
+} = {}) =>
   ({
     useSession: () => ({
-      data: {
-        user: { id: "1", name: "", email: "", twoFactorEnabled: enabled },
-        session: { id: "s1", token: "t1" },
-      },
-      isPending: false,
+      data: pending
+        ? null
+        : {
+            user: { id: "1", name: "", email: "", twoFactorEnabled: enabled },
+            session: { id: "s1", token: "t1" },
+          },
+      isPending: pending,
       refetch: async () => {},
     }),
     twoFactor: {
@@ -105,6 +113,21 @@ describe("UserTwoFactorAuthentication", () => {
     // not still read "Enable 2FA" (which is what made the flow look finished)
     const verify = await screen.findByText("Verify & activate");
     expect(verify).toBeDefined();
+  });
+
+  test("offers neither enabling nor disabling 2FA while the session loads", () => {
+    renderBlock(undefined, makeClient({ pending: true }));
+
+    expect(screen.queryByRole("button", { name: "Enable 2FA" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Disable 2FA" })).toBeNull();
+    expect(screen.getByTestId("two-factor-pending")).toBeDefined();
+  });
+
+  test("offers disabling once the session shows 2FA is on", () => {
+    renderBlock(undefined, makeClient({ enabled: true }));
+
+    expect(screen.getByRole("button", { name: "Disable 2FA" })).toBeDefined();
+    expect(screen.queryByTestId("two-factor-pending")).toBeNull();
   });
 
   test("links out to the security docs when a URL is provided", () => {
