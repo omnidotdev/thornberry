@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.7.3
+
+### Patch Changes
+
+- [#148](https://github.com/omnidotdev/thornberry/pull/148) [`8e637bd`](https://github.com/omnidotdev/thornberry/commit/8e637bd8824657735cd1345bddb4f2d6a264495e) Thanks [@coopbri](https://github.com/coopbri)! - A workspace row's status can now use `tone: "destructive"` to flag a problem to fix, such as "Fix payment", in red
+
 ## 0.7.2
 
 ### Patch Changes
