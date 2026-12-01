@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 
 import {
   Sidebar,
@@ -70,8 +76,9 @@ describe("Sidebar", () => {
         </div>,
       );
       await act(async () => {});
-      const trigger = container.querySelector("button");
-      expect(trigger).not.toBeNull();
+      // named, so assistive tech (and role queries) can find it
+      const trigger = screen.getByRole("button", { name: "Open sidebar" });
+      expect(container.contains(trigger)).toBe(true);
       await act(async () => {
         fireEvent.click(trigger as HTMLButtonElement);
       });

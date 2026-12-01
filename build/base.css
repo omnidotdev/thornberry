@@ -44,6 +44,17 @@
     overflow-y: hidden;
   }
 
+  /* With `html` holding the lock, Zag's inline `overflow: hidden` on `body`
+     only does harm: `body` then clips its own content, so in an app whose
+     shell is `h-dvh` with the page spilling past it, the document's scroll
+     height collapses to one screen and the page jumps to the top whenever a
+     dialog or sheet opens. Let `body` overflow normally while `html` is
+     locked. Scoped through `:has` so a browser without it keeps Zag's body
+     lock as the fallback */
+  html:has(> body[data-scroll-lock]) > body[data-scroll-lock] {
+    overflow: visible !important;
+  }
+
   /* Render native UI (scrollbars, form controls, the caret) in the active
      theme. Without `color-scheme: dark`, browsers paint light scrollbars on
      dark surfaces: the page, the command palette list, menus, and every other
