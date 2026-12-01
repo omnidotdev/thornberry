@@ -31,6 +31,19 @@
     scrollbar-gutter: stable;
   }
 
+  /* Lock the page while an overlay (dialog, sheet, drawer) holds the scroll
+     lock. Zag locks scroll by setting `overflow: hidden` on `body`, which only
+     reaches the viewport when `html` leaves its own overflow visible. With
+     `html { overflow-y: scroll }` above, the scroller is `html` itself, so the
+     body lock did nothing: a wheel or a drag over a sheet's backdrop scrolled
+     the page behind it. Hiding `html`'s overflow while the lock attribute is
+     set closes that gap. `scrollbar-gutter: stable` keeps the scrollbar's
+     space reserved, so nothing shifts, and the scroll position is kept for
+     when the overlay closes */
+  html:has(> body[data-scroll-lock]) {
+    overflow-y: hidden;
+  }
+
   /* Render native UI (scrollbars, form controls, the caret) in the active
      theme. Without `color-scheme: dark`, browsers paint light scrollbars on
      dark surfaces: the page, the command palette list, menus, and every other
