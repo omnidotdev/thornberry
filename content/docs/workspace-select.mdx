@@ -1,0 +1,99 @@
+---
+title: Workspace Select
+description: The standard Omni workspace picker for forms, the select counterpart of the workspace switcher.
+---
+
+import { WorkspaceSelect } from "@/registry/thornberry/components/workspace-select";
+
+<div className="my-8 flex justify-center">
+  <div className="w-72">
+    <WorkspaceSelect
+      label="Workspace"
+      workspaces={[
+        { id: "w1", name: "Ada Lovelace", slug: "ada", badge: "Personal" },
+        { id: "w2", name: "Analytical Engines", slug: "engines" },
+        { id: "w3", name: "Difference Labs", slug: "difference", status: { label: "At limit" }, disabled: true },
+      ]}
+      value="w2"
+      onValueChange={() => {}}
+    />
+  </div>
+</div>
+
+## Installation
+
+<InstallationTabs filename="workspace-select.json" />
+
+## Usage
+
+```tsx
+import { WorkspaceSelect } from "@/components/ui/workspace-select";
+import { toWorkspaceOption } from "@/components/ui/workspace-switcher";
+```
+
+```tsx
+const [workspaceId, setWorkspaceId] = useState(active?.id ?? null);
+
+<WorkspaceSelect
+  label="Workspace"
+  workspaces={workspaces.map((org) => toWorkspaceOption(org))}
+  value={workspaceId}
+  onValueChange={setWorkspaceId}
+/>
+```
+
+Use it wherever a form asks for a workspace: a create or publish dialog, a transfer or move flow, onboarding. The trigger shows the chosen workspace's logo (or its first letter), name, and badge; the list shows every workspace the way the [Workspace Switcher](/docs/workspace-switcher) does, with its `@handle` under the name and a check beside the chosen one. Map workspaces through `toWorkspaceOption` so the **Personal** badge and logo come out the same as the switcher's.
+
+To open a workspace list from a button instead (for example a pricing card's "Continue with Growth"), use the switcher's `WorkspaceMenu`.
+
+The select is controlled: `value` is the chosen workspace's id (empty or `null` shows `placeholder`), and `onValueChange` receives the new id. It is keyboard navigable (arrows, Home and End, type-ahead by name) and posts its value through a hidden native select when `name` is set.
+
+## Examples
+
+<br />
+
+#### Status and disabled rows
+
+`status` adds a chip at the end of a row, and `disabled` keeps a workspace visible but not selectable, for example one already at its site limit.
+
+```tsx
+<WorkspaceSelect
+  label="Publish to"
+  workspaces={workspaces.map((org) =>
+    toWorkspaceOption(org, atLimit(org)
+      ? { status: { label: "At limit" }, disabled: true }
+      : {}),
+  )}
+  value={workspaceId}
+  onValueChange={setWorkspaceId}
+/>
+```
+
+#### External label
+
+Without a visible `label`, pass `aria-label`, or an `id` that a `<label htmlFor>` points at.
+
+```tsx
+<label htmlFor="site-workspace">Workspace for this site</label>
+<WorkspaceSelect id="site-workspace" workspaces={options} value={id} onValueChange={setId} />
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `workspaces` | `WorkspaceOption[]` | | `{ id, name, slug?, logo?, description?, badge?, status?, disabled? }` for each workspace |
+| `value` | `string \| null` | | The chosen workspace's id |
+| `onValueChange` | `(id: string) => void` | | Called with the newly chosen id |
+| `label` | `string` | | Visible label above the trigger |
+| `aria-label` | `string` | | Accessible name when there is no visible label |
+| `placeholder` | `string` | `"Select a workspace"` | Trigger text while nothing is chosen |
+| `groupLabel` | `string` | | Heading over the list |
+| `id` | `string` | | Id of the trigger, for an external label |
+| `name` | `string` | | Name of the hidden native select |
+| `disabled` | `boolean` | | |
+| `required` | `boolean` | | |
+| `invalid` | `boolean` | | Mark the field invalid |
+| `className` | `string` | | Classes for the root |
+| `triggerClassName` | `string` | | Classes for the trigger |
+| `positionerClassName` | `string` | | Classes for the positioner, such as a `z-*` above an overlay |
