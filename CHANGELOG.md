@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.6.1
+
+### Patch Changes
+
+- [#140](https://github.com/omnidotdev/thornberry/pull/140) [`7d32d2c`](https://github.com/omnidotdev/thornberry/commit/7d32d2c82099fb5b42b81d25c8ae342743522c8e) Thanks [@coopbri](https://github.com/coopbri)! - Sheets and the mobile sidebar now scroll their own content instead of the page behind them. The mobile sidebar renders in a portal, so an app shell with a transform or blur no longer traps the drawer; every sheet is bounded to the viewport, scrolls when its content overflows, and keeps that scroll from reaching the page. A popover inside a sheet that does not portal is now clipped at the sheet's edge (pass `overflow-visible` to opt out), and a top or bottom sheet whose content can overflow should pass `swipeToClose={false}` so a vertical drag scrolls it
+
 ## 0.6.0
 
 ### Minor Changes
