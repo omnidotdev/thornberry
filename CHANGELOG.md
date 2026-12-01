@@ -1,5 +1,13 @@
 # @omnidotdev/thornberry
 
+## 0.7.2
+
+### Patch Changes
+
+- [#146](https://github.com/omnidotdev/thornberry/pull/146) [`4327ea5`](https://github.com/omnidotdev/thornberry/commit/4327ea565c84db96d04c1f2d9250bde8e38ccd82) Thanks [@coopbri](https://github.com/coopbri)! - Opening a dialog or sheet no longer jumps the page to the top in apps whose shell is one screen tall with the page spilling past it. The page lock now lives on `html` alone, so `body` no longer clips the page while an overlay is open
+
+- [#146](https://github.com/omnidotdev/thornberry/pull/146) [`4327ea5`](https://github.com/omnidotdev/thornberry/commit/4327ea565c84db96d04c1f2d9250bde8e38ccd82) Thanks [@coopbri](https://github.com/coopbri)! - The mobile sidebar's open button now has an accessible name ("Open sidebar"), so screen readers announce it
+
 ## 0.7.1
 
 ### Patch Changes
