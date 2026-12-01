@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.7.1
+
+### Patch Changes
+
+- [#144](https://github.com/omnidotdev/thornberry/pull/144) [`8bc653c`](https://github.com/omnidotdev/thornberry/commit/8bc653c92482dfce187f9c57bea8fa12b71480dd) Thanks [@coopbri](https://github.com/coopbri)! - An open dialog, sheet, or drawer now actually locks the page behind it. `base.css` keeps the page scrollbar on `html`, which stopped the dialog's body scroll lock from reaching the page, so a wheel or drag over a sheet's backdrop scrolled the app behind it. The page is now held in place while an overlay is open, with no layout shift, and keeps its scroll position when the overlay closes
+
 ## 0.7.0
 
 ### Minor Changes
