@@ -67,3 +67,34 @@ describe("SheetContent swipe to close", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 });
+
+describe("SheetContent scrolling", () => {
+  const renderSide = (side: "left" | "right" | "top" | "bottom") =>
+    render(
+      <SheetRoot open>
+        <SheetContent side={side}>
+          <SheetTitle>Panel</SheetTitle>
+        </SheetContent>
+      </SheetRoot>,
+    );
+
+  test.each(["left", "right", "top", "bottom"] as const)(
+    "a %s sheet scrolls its own overflow and contains the scroll",
+    (side) => {
+      renderSide(side);
+      const panel = screen.getByRole("dialog");
+      expect(panel.className).toContain("overflow-y-auto");
+      expect(panel.className).toContain("overscroll-contain");
+    },
+  );
+
+  test("side sheets are bounded to the dynamic viewport height", () => {
+    renderSide("left");
+    expect(screen.getByRole("dialog").className).toContain("h-dvh");
+  });
+
+  test("top and bottom sheets never grow past the viewport", () => {
+    renderSide("bottom");
+    expect(screen.getByRole("dialog").className).toContain("max-h-dvh");
+  });
+});

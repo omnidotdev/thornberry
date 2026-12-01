@@ -6,12 +6,14 @@ import {
 } from "../../../chunks/ai-describe-panel-hj664zsh.js";
 import {
   SheetRoot2,
+  SheetPortal2,
   SheetTrigger2,
   SheetBackdrop2,
+  SheetPositioner2,
   SheetContent2,
   SheetTitle2,
   SheetDescription2
-} from "../../../chunks/ai-describe-panel-vqcc8kxk.js";
+} from "../../../chunks/ai-describe-panel-whq36bbk.js";
 import {
   TooltipRoot2,
   TooltipTrigger2,
@@ -399,28 +401,34 @@ var Sidebar = ({
             })
           })
         }),
-        /* @__PURE__ */ jsx(SheetBackdrop2, {}),
-        /* @__PURE__ */ jsxs(SheetContent2, {
-          "data-sidebar": "sidebar",
-          "data-slot": "sidebar",
-          "data-mobile": "true",
-          className: cn("w-5/6 max-w-xs bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden", mobileClassName),
-          side,
+        /* @__PURE__ */ jsxs(SheetPortal2, {
           children: [
-            /* @__PURE__ */ jsxs("div", {
-              className: "sr-only",
-              children: [
-                /* @__PURE__ */ jsx(SheetTitle2, {
-                  children: "Sidebar"
-                }),
-                /* @__PURE__ */ jsx(SheetDescription2, {
-                  children: "Displays the mobile sidebar."
-                })
-              ]
-            }),
-            /* @__PURE__ */ jsx("div", {
-              className: "flex h-full w-full flex-col",
-              children
+            /* @__PURE__ */ jsx(SheetBackdrop2, {}),
+            /* @__PURE__ */ jsx(SheetPositioner2, {
+              children: /* @__PURE__ */ jsxs(SheetContent2, {
+                "data-sidebar": "sidebar",
+                "data-slot": "sidebar",
+                "data-mobile": "true",
+                className: cn("w-5/6 max-w-xs bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden", mobileClassName),
+                side,
+                children: [
+                  /* @__PURE__ */ jsxs("div", {
+                    className: "sr-only",
+                    children: [
+                      /* @__PURE__ */ jsx(SheetTitle2, {
+                        children: "Sidebar"
+                      }),
+                      /* @__PURE__ */ jsx(SheetDescription2, {
+                        children: "Displays the mobile sidebar."
+                      })
+                    ]
+                  }),
+                  /* @__PURE__ */ jsx("div", {
+                    className: "flex h-full w-full flex-col",
+                    children
+                  })
+                ]
+              })
             })
           ]
         })
@@ -598,7 +606,7 @@ var SidebarContent = ({ className, ...rest }) => {
   return /* @__PURE__ */ jsx("div", {
     "data-slot": "sidebar-content",
     "data-sidebar": "content",
-    className: cn("no-scrollbar mb-2 flex min-h-0 flex-1 flex-col gap-4 overflow-auto group-data-[collapsible=icon]:overflow-hidden", className),
+    className: cn("no-scrollbar mb-2 flex min-h-0 flex-1 flex-col gap-4 overflow-auto overscroll-contain group-data-[collapsible=icon]:overflow-hidden", className),
     ...rest
   });
 };
