@@ -6,8 +6,10 @@ import {
 } from "../../../chunks/ai-describe-panel-hj664zsh.js";
 import {
   SheetRoot2,
+  SheetPortal2,
   SheetTrigger2,
   SheetBackdrop2,
+  SheetPositioner2,
   SheetContent2,
   SheetTitle2,
   SheetDescription2
@@ -399,28 +401,34 @@ var Sidebar = ({
             })
           })
         }),
-        /* @__PURE__ */ jsx(SheetBackdrop2, {}),
-        /* @__PURE__ */ jsxs(SheetContent2, {
-          "data-sidebar": "sidebar",
-          "data-slot": "sidebar",
-          "data-mobile": "true",
-          className: cn("w-5/6 max-w-xs bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden", mobileClassName),
-          side,
+        /* @__PURE__ */ jsxs(SheetPortal2, {
           children: [
-            /* @__PURE__ */ jsxs("div", {
-              className: "sr-only",
-              children: [
-                /* @__PURE__ */ jsx(SheetTitle2, {
-                  children: "Sidebar"
-                }),
-                /* @__PURE__ */ jsx(SheetDescription2, {
-                  children: "Displays the mobile sidebar."
-                })
-              ]
-            }),
-            /* @__PURE__ */ jsx("div", {
-              className: "flex h-full w-full flex-col",
-              children
+            /* @__PURE__ */ jsx(SheetBackdrop2, {}),
+            /* @__PURE__ */ jsx(SheetPositioner2, {
+              children: /* @__PURE__ */ jsxs(SheetContent2, {
+                "data-sidebar": "sidebar",
+                "data-slot": "sidebar",
+                "data-mobile": "true",
+                className: cn("w-5/6 max-w-xs bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden", mobileClassName),
+                side,
+                children: [
+                  /* @__PURE__ */ jsxs("div", {
+                    className: "sr-only",
+                    children: [
+                      /* @__PURE__ */ jsx(SheetTitle2, {
+                        children: "Sidebar"
+                      }),
+                      /* @__PURE__ */ jsx(SheetDescription2, {
+                        children: "Displays the mobile sidebar."
+                      })
+                    ]
+                  }),
+                  /* @__PURE__ */ jsx("div", {
+                    className: "flex h-full w-full flex-col",
+                    children
+                  })
+                ]
+              })
             })
           ]
         })

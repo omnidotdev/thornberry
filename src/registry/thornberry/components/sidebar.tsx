@@ -20,6 +20,8 @@ import {
   SheetBackdrop,
   SheetContent,
   SheetDescription,
+  SheetPortal,
+  SheetPositioner,
   SheetRoot,
   SheetTitle,
   SheetTrigger,
@@ -209,23 +211,32 @@ const Sidebar = ({
             <PanelLeftIcon className="size-5" />
           </Button>
         </SheetTrigger>
-        <SheetBackdrop />
-        <SheetContent
-          data-sidebar="sidebar"
-          data-slot="sidebar"
-          data-mobile="true"
-          className={cn(
-            "w-5/6 max-w-xs bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden",
-            mobileClassName,
-          )}
-          side={side}
-        >
-          <div className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
-          </div>
-          <div className="flex h-full w-full flex-col">{children}</div>
-        </SheetContent>
+        {/* portaled so no transformed or blurred app shell captures the
+            fixed panel: the drawer then sizes to the viewport and scrolls
+            its own content instead of the page behind it */}
+        <SheetPortal>
+          <SheetBackdrop />
+          <SheetPositioner>
+            <SheetContent
+              data-sidebar="sidebar"
+              data-slot="sidebar"
+              data-mobile="true"
+              className={cn(
+                "w-5/6 max-w-xs bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden",
+                mobileClassName,
+              )}
+              side={side}
+            >
+              <div className="sr-only">
+                <SheetTitle>Sidebar</SheetTitle>
+                <SheetDescription>
+                  Displays the mobile sidebar.
+                </SheetDescription>
+              </div>
+              <div className="flex h-full w-full flex-col">{children}</div>
+            </SheetContent>
+          </SheetPositioner>
+        </SheetPortal>
       </SheetRoot>
     );
   }
