@@ -1,5 +1,15 @@
 # @omnidotdev/thornberry
 
+## 0.8.0
+
+### Minor Changes
+
+- [#152](https://github.com/omnidotdev/thornberry/pull/152) [`efe5308`](https://github.com/omnidotdev/thornberry/commit/efe5308b76f47ae7b526517e2eea17626288a45b) Thanks [@coopbri](https://github.com/coopbri)! - Add `ImpersonationBanner` and `impersonatorId`: a full-width notice, with a link to stop, shown in an app while an admin is impersonating the signed-in account. `impersonatorId` reads the admin from the RFC 8693 `act` claim of a decoded token or userinfo response, and the banner renders nothing without one
+
+### Patch Changes
+
+- [#150](https://github.com/omnidotdev/thornberry/pull/150) [`99fedc2`](https://github.com/omnidotdev/thornberry/commit/99fedc2ddddf9630ab2734cafc2ca95872985adf) Thanks [@coopbri](https://github.com/coopbri)! - The two-factor block no longer flashes "Enable 2FA" for an account that already has it on: until the session loads it shows a placeholder instead of an enable or disable button
+
 ## 0.7.3
 
 ### Patch Changes
