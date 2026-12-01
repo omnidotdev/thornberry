@@ -126,6 +126,11 @@
     overflow-y: scroll;
     scrollbar-gutter: stable;
   }
+  /* Lock the page under an open overlay; `overflow-y: scroll` above stops
+     Zag's body lock from reaching it. See base.css */
+  html:has(> body[data-scroll-lock]) {
+    overflow-y: hidden;
+  }
   /* Thin, theme-following scrollbars. See base.css */
   :root {
     scrollbar-color: color-mix(
