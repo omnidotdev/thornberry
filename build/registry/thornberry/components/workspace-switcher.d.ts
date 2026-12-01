@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 /** A selectable workspace (Omni organization) in the switcher. */
 export interface WorkspaceOption {
     id: string;
@@ -102,14 +102,23 @@ export interface WorkspaceAvatarProps {
      * cards, `lg` for a workspace's page header or a selection grid.
      */
     size?: "sm" | "md" | "lg";
+    /**
+     * Hide the avatar from assistive tech. Defaults to true, since the
+     * workspace's name is always beside it; pass false when the avatar stands
+     * alone so it is announced by name
+     */
+    decorative?: boolean;
     className?: string;
 }
 /**
  * Workspace avatar: its logo, else the first letter of its name. The one
  * avatar every workspace switcher, picker, and selection list renders.
  */
-declare const WorkspaceAvatar: ({ workspace, size, className, }: WorkspaceAvatarProps) => import("react/jsx-runtime").JSX.Element;
-/** A row's status chip, at the end of the row */
+declare const WorkspaceAvatar: ({ workspace, size, decorative, className, }: WorkspaceAvatarProps) => import("react/jsx-runtime").JSX.Element;
+/**
+ * A workspace row's status chip (e.g. "Upgrade", "Current plan"), at the end
+ * of the row. `brand` tone draws attention; `muted` is informational
+ */
 declare const WorkspaceStatus: ({ status, }: {
     status: NonNullable<WorkspaceOption["status"]>;
 }) => import("react/jsx-runtime").JSX.Element;
@@ -128,7 +137,8 @@ declare const WorkspaceLabel: ({ workspace, showSubtitle, className, }: Workspac
 /**
  * A full workspace row: avatar, label, status, and a check on the selected
  * one. Shared by the switcher, the workspace menu, and the workspace select so
- * a workspace looks the same wherever it is picked.
+ * a workspace looks the same wherever it is picked. Render it inside a flex
+ * container (a menu item, a list row) for a custom list.
  */
 declare const WorkspaceRow: ({ workspace, selected, }: {
     workspace: WorkspaceOption;
@@ -151,9 +161,10 @@ export interface WorkspaceMenuProps {
     onSelect: (id: string) => void;
     /**
      * The element that opens the menu (e.g. a "Continue with Growth" button).
-     * It receives the trigger's props and ref, so it must forward them.
+     * It receives the trigger's props and ref, so it must be one element that
+     * forwards them.
      */
-    children: ReactNode;
+    children: ReactElement;
     /** Workspace to mark with a check, if any. */
     currentWorkspaceId?: string | null;
     /** Extra entries below the list, in order (e.g. "New workspace"). */
@@ -166,7 +177,8 @@ export interface WorkspaceMenuProps {
      * never narrower than 13rem.
      */
     sameWidth?: boolean;
-    className?: string;
+    /** Classes for the menu content (width, max height). */
+    contentClassName?: string;
 }
 /**
  * The switcher's workspace menu, opened from any trigger: for flows that pick
@@ -174,5 +186,5 @@ export interface WorkspaceMenuProps {
  * one). Rows look exactly like the switcher's, plus an optional status and
  * disabled state per workspace.
  */
-declare const WorkspaceMenu: ({ workspaces, onSelect, children, currentWorkspaceId, actions, groupLabel, defaultOpen, sameWidth, className, }: WorkspaceMenuProps) => import("react/jsx-runtime").JSX.Element;
+declare const WorkspaceMenu: ({ workspaces, onSelect, children, currentWorkspaceId, actions, groupLabel, defaultOpen, sameWidth, contentClassName, }: WorkspaceMenuProps) => import("react/jsx-runtime").JSX.Element;
 export { WorkspaceAvatar, WorkspaceLabel, WorkspaceMenu, WorkspaceRow, WorkspaceStatus, WorkspaceSwitcher, toWorkspaceOption, };

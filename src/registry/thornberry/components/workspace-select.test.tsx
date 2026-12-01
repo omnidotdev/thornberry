@@ -10,9 +10,14 @@ import {
 
 import { WorkspaceSelect } from "@/registry/thornberry/components/workspace-select";
 import {
+  WorkspaceAvatar,
   WorkspaceMenu,
   toWorkspaceOption,
 } from "@/registry/thornberry/components/workspace-switcher";
+
+// An inline logo, so no test reaches the network
+const LOGO =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/>";
 
 afterEach(() => {
   cleanup();
@@ -23,7 +28,7 @@ const workspaces = [
     id: "w1",
     name: "ada lovelace",
     slug: "ada",
-    logo: "https://example.com/ada.png",
+    logo: LOGO,
     type: "personal",
   }),
   toWorkspaceOption({ id: "w2", name: "Acme Studio", slug: "acme" }),
@@ -38,7 +43,7 @@ describe("toWorkspaceOption", () => {
     expect(workspaces[0]).toMatchObject({
       id: "w1",
       slug: "ada",
-      logo: "https://example.com/ada.png",
+      logo: LOGO,
       badge: "Personal",
     });
     expect(workspaces[1]?.badge).toBeNull();
@@ -50,6 +55,36 @@ describe("toWorkspaceOption", () => {
       disabled: true,
       status: { label: "Current plan" },
     });
+  });
+});
+
+describe("WorkspaceAvatar", () => {
+  test("is decorative by default, so the name beside it is read once", () => {
+    const { container } = render(
+      <WorkspaceAvatar workspace={{ name: "Acme", logo: LOGO }} />,
+    );
+
+    const root = container.firstElementChild;
+    expect(root?.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelector("img")?.getAttribute("alt")).toBe("");
+  });
+
+  test("is announced by name when it stands alone", () => {
+    const { container } = render(
+      <WorkspaceAvatar
+        workspace={{ name: "Acme", logo: LOGO }}
+        decorative={false}
+      />,
+    );
+
+    expect(container.firstElementChild?.getAttribute("aria-hidden")).toBeNull();
+    expect(container.querySelector("img")?.getAttribute("alt")).toBe("Acme");
+  });
+
+  test("falls back to the whole first character of the name", () => {
+    render(<WorkspaceAvatar workspace={{ name: "\u{1F680} Rocket" }} />);
+
+    expect(screen.getByText("\u{1F680}")).toBeTruthy();
   });
 });
 
@@ -83,9 +118,7 @@ describe("WorkspaceSelect", () => {
     expect(trigger.textContent).toContain("Personal");
     // The first-letter fallback renders while the logo loads
     expect(trigger.textContent).toContain("A");
-    expect(trigger.querySelector("img")?.getAttribute("src")).toBe(
-      "https://example.com/ada.png",
-    );
+    expect(trigger.querySelector("img")?.getAttribute("src")).toBe(LOGO);
   });
 
   test("lists every workspace with its handle and status, and reports a choice", async () => {
@@ -130,7 +163,38 @@ describe("WorkspaceSelect", () => {
       </>,
     );
 
-    expect(screen.getByRole("combobox").id).toBe("site-workspace");
+    const trigger = screen.getByRole("combobox", { name: "Publish to" });
+    expect(trigger.id).toBe("site-workspace");
+  });
+
+  test("moves through the list with the keyboard and skips disabled rows", async () => {
+    const onValueChange = mock((_id: string) => {});
+
+    render(
+      <WorkspaceSelect
+        workspaces={workspaces}
+        value="w2"
+        onValueChange={onValueChange}
+        aria-label="Workspace"
+      />,
+    );
+
+    const trigger = screen.getByRole("combobox", { name: "Workspace" });
+    await act(async () => {
+      trigger.focus();
+      fireEvent.keyDown(trigger, { key: "ArrowDown" });
+    });
+
+    // Opens on the selected w2; w3 is disabled, so ArrowDown loops to w1
+    const content = screen.getByRole("listbox");
+    await act(async () => {
+      fireEvent.keyDown(content, { key: "ArrowDown" });
+    });
+    await act(async () => {
+      fireEvent.keyDown(content, { key: "Enter" });
+    });
+
+    expect(onValueChange).toHaveBeenLastCalledWith("w1");
   });
 
   test("posts the chosen id through a hidden native select", () => {
@@ -195,6 +259,54 @@ describe("WorkspaceMenu", () => {
     expect(items[2]?.textContent).toContain("Current plan");
     expect(items[2]?.getAttribute("data-disabled")).not.toBeNull();
     expect(screen.getByText("Your workspaces")).toBeTruthy();
+  });
+
+  test("type-ahead finds a workspace by its name, not its avatar letter", async () => {
+    const { onSelect } = renderMenu();
+    await open();
+
+    const menu = screen.getByRole("menu");
+    // "A" would also match both avatar letters; "ac" only matches Acme's name
+    await act(async () => {
+      fireEvent.keyDown(menu, { key: "a" });
+      fireEvent.keyDown(menu, { key: "c" });
+    });
+    await act(async () => {
+      fireEvent.keyDown(menu, { key: "Enter" });
+    });
+
+    expect(onSelect).toHaveBeenCalledWith("w2");
+  });
+
+  test("opens and chooses from the keyboard", async () => {
+    const { onSelect } = renderMenu();
+
+    const trigger = screen.getByRole("button", { name: /Continue/ });
+    await act(async () => {
+      trigger.focus();
+      fireEvent.keyDown(trigger, { key: "ArrowDown" });
+    });
+
+    const menu = screen.getByRole("menu");
+    await act(async () => {
+      fireEvent.keyDown(menu, { key: "ArrowDown" });
+    });
+    await act(async () => {
+      fireEvent.keyDown(menu, { key: "Enter" });
+    });
+
+    expect(onSelect).toHaveBeenCalledWith("w2");
+  });
+
+  test("renders just the trigger with nothing to offer", () => {
+    render(
+      <WorkspaceMenu workspaces={[]} onSelect={() => {}}>
+        <button type="button">Continue with Growth</button>
+      </WorkspaceMenu>,
+    );
+
+    expect(screen.getByRole("button", { name: /Continue/ })).toBeTruthy();
+    expect(screen.queryByRole("menu")).toBeNull();
   });
 
   test("selects a workspace by id and runs actions without selecting", async () => {

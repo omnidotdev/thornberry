@@ -6,7 +6,7 @@ import {
   WorkspaceRow2,
   WorkspaceSwitcher2,
   WorkspaceMenu2
-} from "../../../chunks/ai-describe-panel-t8s7n637.js";
+} from "../../../chunks/ai-describe-panel-ajy11cht.js";
 import"../../../chunks/ai-describe-panel-1gzajcsh.js";
 import"../../../chunks/ai-describe-panel-516n6cnr.js";
 import"../../../chunks/ai-describe-panel-h4yrvya3.js";

@@ -35,6 +35,7 @@ var toWorkspaceOption2 = (workspace, overrides = {}) => ({
   badge: workspace.type === "personal" ? PERSONAL_BADGE : null,
   ...overrides
 });
+var workspaceInitial = (name) => Array.from(name ?? "")[0]?.toUpperCase() ?? "";
 var AVATAR_SIZES = {
   sm: "size-5 text-xs",
   md: "size-8 text-sm",
@@ -43,16 +44,18 @@ var AVATAR_SIZES = {
 var WorkspaceAvatar2 = ({
   workspace,
   size = "sm",
+  decorative = true,
   className
 }) => /* @__PURE__ */ jsxs(AvatarRoot2, {
+  "aria-hidden": decorative || undefined,
   className: cn("shrink-0", AVATAR_SIZES[size], className),
   children: [
     /* @__PURE__ */ jsx(AvatarImage2, {
       src: workspace.logo ?? undefined,
-      alt: workspace.name
+      alt: decorative ? "" : workspace.name
     }),
     /* @__PURE__ */ jsx(AvatarFallback2, {
-      children: workspace.name?.[0]?.toUpperCase()
+      children: workspaceInitial(workspace.name)
     })
   ]
 });
@@ -63,7 +66,7 @@ var WorkspaceBadge = ({ children }) => /* @__PURE__ */ jsx("span", {
 var WorkspaceStatus2 = ({
   status
 }) => /* @__PURE__ */ jsx("span", {
-  className: cn("shrink-0 rounded-sm px-1.5 py-0.5 text-xs leading-none font-medium", status.tone === "brand" ? "bg-brand/10 text-brand" : "bg-muted text-muted-foreground"),
+  className: cn("shrink-0 rounded-sm px-1.5 py-0.5 text-xs leading-none font-medium", status.tone === "brand" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"),
   children: status.label
 });
 var WorkspaceLabel2 = ({
@@ -129,6 +132,7 @@ var WorkspaceMenuList = ({
         }),
         workspaces.map((workspace) => /* @__PURE__ */ jsx(MenuItem2, {
           value: workspace.id,
+          valueText: workspace.name,
           disabled: workspace.disabled,
           className: "gap-2",
           children: /* @__PURE__ */ jsx(WorkspaceRow2, {
@@ -157,6 +161,7 @@ var WorkspaceMenuList = ({
           });
           return entry.href ? /* @__PURE__ */ jsx(MenuItem2, {
             value,
+            valueText: entry.label,
             asChild: true,
             children: /* @__PURE__ */ jsxs("a", {
               href: entry.href,
@@ -174,6 +179,7 @@ var WorkspaceMenuList = ({
             })
           }, entry.id) : /* @__PURE__ */ jsx(MenuItem2, {
             value,
+            valueText: entry.label,
             className: "text-muted-foreground",
             children: content
           }, entry.id);
@@ -301,27 +307,31 @@ var WorkspaceMenu2 = ({
   groupLabel = "Workspaces",
   defaultOpen,
   sameWidth = true,
-  className
-}) => /* @__PURE__ */ jsxs(MenuRoot2, {
-  defaultOpen,
-  positioning: { placement: "bottom-start", sameWidth },
-  onSelect: (details) => selectMenuValue(details.value, actions, onSelect),
-  children: [
-    /* @__PURE__ */ jsx(MenuTrigger2, {
-      asChild: true,
-      children
-    }),
-    /* @__PURE__ */ jsx(MenuPositioner2, {
-      children: /* @__PURE__ */ jsx(MenuContent2, {
-        className: cn("min-w-52", sameWidth && "w-full", className),
-        children: /* @__PURE__ */ jsx(WorkspaceMenuList, {
-          workspaces,
-          currentWorkspaceId,
-          entries: actions,
-          groupLabel
+  contentClassName
+}) => {
+  if (!workspaces.length && !actions.length)
+    return children;
+  return /* @__PURE__ */ jsxs(MenuRoot2, {
+    defaultOpen,
+    positioning: { placement: "bottom-start", sameWidth: false },
+    onSelect: (details) => selectMenuValue(details.value, actions, onSelect),
+    children: [
+      /* @__PURE__ */ jsx(MenuTrigger2, {
+        asChild: true,
+        children
+      }),
+      /* @__PURE__ */ jsx(MenuPositioner2, {
+        children: /* @__PURE__ */ jsx(MenuContent2, {
+          className: cn("max-w-(--available-width) min-w-52", sameWidth && "w-(--reference-width)", contentClassName),
+          children: /* @__PURE__ */ jsx(WorkspaceMenuList, {
+            workspaces,
+            currentWorkspaceId,
+            entries: actions,
+            groupLabel
+          })
         })
       })
-    })
-  ]
-});
+    ]
+  });
+};
 export { toWorkspaceOption2, WorkspaceAvatar2, WorkspaceStatus2, WorkspaceLabel2, WorkspaceRow2, WorkspaceSwitcher2, WorkspaceMenu2 };

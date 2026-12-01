@@ -162,7 +162,7 @@ const WorkspaceSelect = ({
       </SelectControl>
       <Portal>
         <SelectPositioner className={positionerClassName}>
-          <SelectContent className="max-h-80 w-(--reference-width) max-w-(--available-width) min-w-52 p-1">
+          <SelectContent className="w-(--reference-width) max-w-(--available-width) min-w-52 p-1">
             {groupLabel ? (
               <SelectItemGroup>
                 <SelectItemGroupLabel>{groupLabel}</SelectItemGroupLabel>

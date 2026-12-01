@@ -18,7 +18,7 @@ import {
   WorkspaceAvatar2,
   WorkspaceStatus2,
   WorkspaceLabel2
-} from "../../../chunks/ai-describe-panel-t8s7n637.js";
+} from "../../../chunks/ai-describe-panel-ajy11cht.js";
 import {
   cn
 } from "../../../chunks/ai-describe-panel-81fr4sax.js";
@@ -132,7 +132,7 @@ var WorkspaceSelect = ({
         children: /* @__PURE__ */ jsx(SelectPositioner2, {
           className: positionerClassName,
           children: /* @__PURE__ */ jsx(SelectContent2, {
-            className: "max-h-80 w-(--reference-width) max-w-(--available-width) min-w-52 p-1",
+            className: "w-(--reference-width) max-w-(--available-width) min-w-52 p-1",
             children: groupLabel ? /* @__PURE__ */ jsxs(SelectItemGroup2, {
               children: [
                 /* @__PURE__ */ jsx(SelectItemGroupLabel2, {

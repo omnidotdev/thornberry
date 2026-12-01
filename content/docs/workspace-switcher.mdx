@@ -210,7 +210,9 @@ When `currentWorkspaceId` is unset or not in the list, the trigger shows `placeh
 
 #### Avatar and label
 
-`WorkspaceAvatar` (a logo, else the name's first letter) and `WorkspaceLabel` (name, badge, and `@handle`) are the pieces every row is built from. Use them anywhere else a workspace is listed, such as a selection grid, so it looks the same there too. `WorkspaceAvatar` takes `size` `"sm"` (rows), `"md"` (cards), or `"lg"` (headers and grids).
+`WorkspaceAvatar` (a logo, else the name's first letter) and `WorkspaceLabel` (name, badge, and `@handle`) are the pieces every row is built from. Use them anywhere else a workspace is listed, such as a selection grid, so it looks the same there too. `WorkspaceAvatar` takes `size` `"sm"` (rows), `"md"` (cards), or `"lg"` (headers and grids). It is hidden from screen readers by default, since the name sits beside it; pass `decorative={false}` when it stands alone so it is announced by name.
+
+`WorkspaceRow` is the whole row (avatar, label, status, and a check when `selected`), and `WorkspaceStatus` is the status chip alone. Render `WorkspaceRow` inside a flex container to build a custom list that matches the menu.
 
 ```tsx
 <Link to="/@{$workspaceSlug}" params={{ workspaceSlug: org.slug }} className="flex items-center gap-3">
@@ -242,10 +244,10 @@ When `currentWorkspaceId` is unset or not in the list, the trigger shows `placeh
 | --- | --- | --- | --- |
 | `workspaces` | `WorkspaceOption[]` | | Workspaces to offer |
 | `onSelect` | `(id: string) => void` | | Called with the chosen workspace's id |
-| `children` | `ReactNode` | | The trigger; a single element that forwards its props and ref |
+| `children` | `ReactElement` | | The trigger; a single element that forwards its props and ref. Rendered alone, with no menu, when there are no workspaces and no actions |
 | `currentWorkspaceId` | `string \| null` | | Workspace to mark with a check |
 | `actions` | `WorkspaceSwitcherAction[]` | `[]` | Entries below the list |
 | `groupLabel` | `string` | `"Workspaces"` | Heading of the list |
 | `defaultOpen` | `boolean` | | Open on mount |
 | `sameWidth` | `boolean` | `true` | Match the menu's width to the trigger's (never under 13rem) |
-| `className` | `string` | | Classes for the menu |
+| `contentClassName` | `string` | | Classes for the menu content |

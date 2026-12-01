@@ -19,7 +19,12 @@ import {
   MenuTrigger,
 } from "@/registry/thornberry/components/menu";
 
-import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
+import type {
+  KeyboardEvent,
+  PointerEvent,
+  ReactElement,
+  ReactNode,
+} from "react";
 
 /** A selectable workspace (Omni organization) in the switcher. */
 export interface WorkspaceOption {
@@ -145,8 +150,21 @@ export interface WorkspaceAvatarProps {
    * cards, `lg` for a workspace's page header or a selection grid.
    */
   size?: "sm" | "md" | "lg";
+  /**
+   * Hide the avatar from assistive tech. Defaults to true, since the
+   * workspace's name is always beside it; pass false when the avatar stands
+   * alone so it is announced by name
+   */
+  decorative?: boolean;
   className?: string;
 }
+
+/**
+ * First character of a workspace name for the avatar fallback, counted by
+ * code point so an emoji or other astral character is not split in half
+ */
+const workspaceInitial = (name: string | null | undefined) =>
+  Array.from(name ?? "")[0]?.toUpperCase() ?? "";
 
 const AVATAR_SIZES = {
   sm: "size-5 text-xs",
@@ -161,11 +179,18 @@ const AVATAR_SIZES = {
 const WorkspaceAvatar = ({
   workspace,
   size = "sm",
+  decorative = true,
   className,
 }: WorkspaceAvatarProps) => (
-  <AvatarRoot className={cn("shrink-0", AVATAR_SIZES[size], className)}>
-    <AvatarImage src={workspace.logo ?? undefined} alt={workspace.name} />
-    <AvatarFallback>{workspace.name?.[0]?.toUpperCase()}</AvatarFallback>
+  <AvatarRoot
+    aria-hidden={decorative || undefined}
+    className={cn("shrink-0", AVATAR_SIZES[size], className)}
+  >
+    <AvatarImage
+      src={workspace.logo ?? undefined}
+      alt={decorative ? "" : workspace.name}
+    />
+    <AvatarFallback>{workspaceInitial(workspace.name)}</AvatarFallback>
   </AvatarRoot>
 );
 
@@ -175,7 +200,10 @@ const WorkspaceBadge = ({ children }: { children: ReactNode }) => (
   </span>
 );
 
-/** A row's status chip, at the end of the row */
+/**
+ * A workspace row's status chip (e.g. "Upgrade", "Current plan"), at the end
+ * of the row. `brand` tone draws attention; `muted` is informational
+ */
 const WorkspaceStatus = ({
   status,
 }: {
@@ -185,7 +213,7 @@ const WorkspaceStatus = ({
     className={cn(
       "shrink-0 rounded-sm px-1.5 py-0.5 text-xs leading-none font-medium",
       status.tone === "brand"
-        ? "bg-brand/10 text-brand"
+        ? "bg-primary/10 text-primary"
         : "bg-muted text-muted-foreground",
     )}
   >
@@ -231,7 +259,8 @@ const WorkspaceLabel = ({
 /**
  * A full workspace row: avatar, label, status, and a check on the selected
  * one. Shared by the switcher, the workspace menu, and the workspace select so
- * a workspace looks the same wherever it is picked.
+ * a workspace looks the same wherever it is picked. Render it inside a flex
+ * container (a menu item, a list row) for a custom list.
  */
 const WorkspaceRow = ({
   workspace,
@@ -273,6 +302,8 @@ const WorkspaceMenuList = ({
           <MenuItem
             key={workspace.id}
             value={workspace.id}
+            // typeahead matches the name, not the avatar's fallback letter
+            valueText={workspace.name}
             disabled={workspace.disabled}
             className="gap-2"
           >
@@ -301,7 +332,12 @@ const WorkspaceMenuList = ({
           );
 
           return entry.href ? (
-            <MenuItem key={entry.id} value={value} asChild>
+            <MenuItem
+              key={entry.id}
+              value={value}
+              valueText={entry.label}
+              asChild
+            >
               <a
                 href={entry.href}
                 {...(entry.external && {
@@ -320,6 +356,7 @@ const WorkspaceMenuList = ({
             <MenuItem
               key={entry.id}
               value={value}
+              valueText={entry.label}
               className="text-muted-foreground"
             >
               {content}
@@ -521,9 +558,10 @@ export interface WorkspaceMenuProps {
   onSelect: (id: string) => void;
   /**
    * The element that opens the menu (e.g. a "Continue with Growth" button).
-   * It receives the trigger's props and ref, so it must forward them.
+   * It receives the trigger's props and ref, so it must be one element that
+   * forwards them.
    */
-  children: ReactNode;
+  children: ReactElement;
   /** Workspace to mark with a check, if any. */
   currentWorkspaceId?: string | null;
   /** Extra entries below the list, in order (e.g. "New workspace"). */
@@ -536,7 +574,8 @@ export interface WorkspaceMenuProps {
    * never narrower than 13rem.
    */
   sameWidth?: boolean;
-  className?: string;
+  /** Classes for the menu content (width, max height). */
+  contentClassName?: string;
 }
 
 /**
@@ -554,26 +593,39 @@ const WorkspaceMenu = ({
   groupLabel = "Workspaces",
   defaultOpen,
   sameWidth = true,
-  className,
-}: WorkspaceMenuProps) => (
-  <MenuRoot
-    defaultOpen={defaultOpen}
-    positioning={{ placement: "bottom-start", sameWidth }}
-    onSelect={(details) => selectMenuValue(details.value, actions, onSelect)}
-  >
-    <MenuTrigger asChild>{children}</MenuTrigger>
-    <MenuPositioner>
-      <MenuContent className={cn("min-w-52", sameWidth && "w-full", className)}>
-        <WorkspaceMenuList
-          workspaces={workspaces}
-          currentWorkspaceId={currentWorkspaceId}
-          entries={actions}
-          groupLabel={groupLabel}
-        />
-      </MenuContent>
-    </MenuPositioner>
-  </MenuRoot>
-);
+  contentClassName,
+}: WorkspaceMenuProps) => {
+  // Nothing to pick and nothing to do: keep the trigger, drop the menu
+  if (!workspaces.length && !actions.length) return children;
+
+  return (
+    <MenuRoot
+      defaultOpen={defaultOpen}
+      // Sized in CSS from the trigger's width rather than by the positioner,
+      // so the 13rem floor is measured and the menu stays on screen
+      positioning={{ placement: "bottom-start", sameWidth: false }}
+      onSelect={(details) => selectMenuValue(details.value, actions, onSelect)}
+    >
+      <MenuTrigger asChild>{children}</MenuTrigger>
+      <MenuPositioner>
+        <MenuContent
+          className={cn(
+            "max-w-(--available-width) min-w-52",
+            sameWidth && "w-(--reference-width)",
+            contentClassName,
+          )}
+        >
+          <WorkspaceMenuList
+            workspaces={workspaces}
+            currentWorkspaceId={currentWorkspaceId}
+            entries={actions}
+            groupLabel={groupLabel}
+          />
+        </MenuContent>
+      </MenuPositioner>
+    </MenuRoot>
+  );
+};
 
 export {
   WorkspaceAvatar,
