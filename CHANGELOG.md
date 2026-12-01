@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.7.0
+
+### Minor Changes
+
+- [#142](https://github.com/omnidotdev/thornberry/pull/142) [`10c5b25`](https://github.com/omnidotdev/thornberry/commit/10c5b25efd027a80cb0c4d404821e7cadaa79600) Thanks [@coopbri](https://github.com/coopbri)! - Add `WorkspaceSelect`, the standard workspace picker for forms, and `WorkspaceMenu`, the switcher's menu opened from any trigger, so every place a workspace is picked shows the same logo, name, Personal badge, and `@handle` as the switcher. The switcher now also exports `toWorkspaceOption`, `WorkspaceAvatar`, `WorkspaceLabel`, `WorkspaceRow`, and `WorkspaceStatus` for mapping and listing workspaces the same way everywhere. Workspace avatars are now hidden from screen readers beside a name (no more name read twice), the fallback letter handles emoji, and type-ahead in the switcher matches a workspace's name rather than its avatar letter.
+
 ## 0.6.1
 
 ### Patch Changes
