@@ -4,6 +4,7 @@ import { cleanup, render } from "@testing-library/react";
 
 import {
   Sidebar,
+  SidebarContent,
   SidebarProvider,
 } from "@/registry/thornberry/components/sidebar";
 
@@ -34,5 +35,20 @@ describe("Sidebar", () => {
     const panel = container.querySelector("[data-slot=sidebar]");
     expect(panel?.className).toContain("bg-sidebar");
     expect(panel?.className).not.toContain("bg-red-500");
+  });
+
+  test("the content area scrolls itself without chaining to the page", () => {
+    const { container } = render(
+      <SidebarProvider>
+        <Sidebar collapsible="none">
+          <SidebarContent>Nav</SidebarContent>
+        </Sidebar>
+      </SidebarProvider>,
+    );
+
+    const content = container.querySelector("[data-slot=sidebar-content]");
+    expect(content?.className).toContain("min-h-0");
+    expect(content?.className).toContain("overflow-auto");
+    expect(content?.className).toContain("overscroll-contain");
   });
 });

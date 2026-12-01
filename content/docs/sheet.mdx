@@ -91,6 +91,8 @@ import { X } from "lucide-react";
 
 Wrap the backdrop and positioner in `SheetPortal` (as with dialogs) so no transformed or blurred ancestor clips the overlay. `SheetBackdrop` ships the standard dimmed, blurred overlay. On touch screens a sheet closes when swiped toward its edge; pass `swipeToClose={false}` to turn that off.
 
+An open sheet locks the page behind it. The panel is bounded to the viewport and scrolls its own content when it overflows, and that scroll never carries over to the page, so a long navigation list stays reachable on a phone.
+
 ## Examples
 
 #### Positioning

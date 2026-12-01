@@ -11,7 +11,7 @@ import {
   SheetContent2,
   SheetTitle2,
   SheetDescription2
-} from "../../../chunks/ai-describe-panel-vqcc8kxk.js";
+} from "../../../chunks/ai-describe-panel-whq36bbk.js";
 import {
   TooltipRoot2,
   TooltipTrigger2,
@@ -598,7 +598,7 @@ var SidebarContent = ({ className, ...rest }) => {
   return /* @__PURE__ */ jsx("div", {
     "data-slot": "sidebar-content",
     "data-sidebar": "content",
-    className: cn("no-scrollbar mb-2 flex min-h-0 flex-1 flex-col gap-4 overflow-auto group-data-[collapsible=icon]:overflow-hidden", className),
+    className: cn("no-scrollbar mb-2 flex min-h-0 flex-1 flex-col gap-4 overflow-auto overscroll-contain group-data-[collapsible=icon]:overflow-hidden", className),
     ...rest
   });
 };
