@@ -147,6 +147,20 @@
       ]
     },
     {
+      "name": "workspace-select",
+      "type": "registry:ui",
+      "title": "Workspace Select",
+      "description": "The standard Omni workspace picker for forms: the select counterpart of the workspace switcher, with the same logo, name, Personal badge, and @handle rows",
+      "dependencies": ["@ark-ui/react", "lucide-react"],
+      "registryDependencies": ["select", "workspace-switcher"],
+      "files": [
+        {
+          "path": "src/registry/thornberry/components/workspace-select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "shortcuts-dialog",
       "type": "registry:ui",
       "title": "Shortcuts Dialog",

@@ -5,7 +5,11 @@ description: The standard Omni workspace switcher, for a top bar or a sidebar.
 
 import { LayoutGrid, Plus } from "lucide-react";
 
-import { WorkspaceSwitcher } from "@/registry/thornberry/components/workspace-switcher";
+import { Button } from "@/registry/thornberry/components/button";
+import {
+  WorkspaceMenu,
+  WorkspaceSwitcher,
+} from "@/registry/thornberry/components/workspace-switcher";
 
 <div className="my-8 flex justify-center">
   <WorkspaceSwitcher
@@ -27,17 +31,15 @@ import { WorkspaceSwitcher } from "@/registry/thornberry/components/workspace-sw
 ## Usage
 
 ```tsx
-import { WorkspaceSwitcher } from "@/components/ui/workspace-switcher";
+import {
+  toWorkspaceOption,
+  WorkspaceSwitcher,
+} from "@/components/ui/workspace-switcher";
 ```
 
 ```tsx
 <WorkspaceSwitcher
-  workspaces={workspaces.map((org) => ({
-    id: org.id,
-    name: org.name,
-    slug: org.slug,
-    logo: org.logo,
-  }))}
+  workspaces={workspaces.map((org) => toWorkspaceOption(org))}
   currentWorkspaceId={active?.id}
   onSelect={(id) => navigate({ to: "/@{$workspaceSlug}", params: { workspaceSlug: slugOf(id) } })}
   manageUrl={workspacesUrl(ACCOUNT_URL)}
@@ -47,6 +49,8 @@ import { WorkspaceSwitcher } from "@/components/ui/workspace-switcher";
 The trigger shows the active workspace's logo (or its first letter) and name. The menu lists every workspace with its `@handle` under the name and a check beside the active one, then any `actions`, then **Manage workspaces** (when `manageUrl` is set, opened in a new tab).
 
 The workspace list scrolls on its own past 20rem, and the whole panel never grows past the space left in the viewport, so the actions stay in view however many workspaces a user has.
+
+`toWorkspaceOption` maps a workspace from any source (the JWT organization claim, a Gatekeeper organization, an app's own model) the standard way: name, `@handle`, logo, and the **Personal** badge on the user's own workspace. Map through it in every switcher and picker so they all show workspaces alike. Its second argument sets or replaces fields, such as a `status` or `disabled`.
 
 The component is data-agnostic and router-agnostic. `onSelect` receives the chosen workspace's id, and the host does the rest: navigate, set a cookie, close a mobile sidebar, clear cached data.
 
@@ -171,11 +175,57 @@ When `currentWorkspaceId` is unset or not in the list, the trigger shows `placeh
   />
 </div>
 
+#### Picking a workspace to act on
+
+`WorkspaceMenu` is the same menu opened from any trigger, for flows that pick a workspace to act on rather than switch to, such as buying a plan for one. Each row can carry a `status` (`tone: "brand"` draws attention to it) and be `disabled`. For a form field, use [Workspace Select](/docs/workspace-select).
+
+<div className="my-4 flex justify-center">
+  <WorkspaceMenu
+    workspaces={[
+      { id: "w1", name: "Ada Lovelace", slug: "ada", badge: "Personal", status: { label: "Upgrade", tone: "brand" } },
+      { id: "w2", name: "Analytical Engines", slug: "engines", status: { label: "Current plan" }, disabled: true },
+    ]}
+    onSelect={() => {}}
+    groupLabel="Your workspaces"
+    actions={[{ id: "new", label: "New workspace", icon: <Plus />, onSelect: () => {} }]}
+  >
+    <Button>Continue with Growth</Button>
+  </WorkspaceMenu>
+</div>
+
+```tsx
+<WorkspaceMenu
+  workspaces={workspaces.map((org) =>
+    toWorkspaceOption(org, canUpgrade(org)
+      ? { status: { label: "Upgrade", tone: "brand" } }
+      : { status: { label: "Current plan" }, disabled: true }),
+  )}
+  onSelect={(id) => checkout(id)}
+  groupLabel="Your workspaces"
+  actions={[{ id: "new", label: "New workspace", icon: <Plus />, href: workspacesUrl(ACCOUNT_URL) }]}
+>
+  <Button className="w-full">Continue with Growth</Button>
+</WorkspaceMenu>
+```
+
+#### Avatar and label
+
+`WorkspaceAvatar` (a logo, else the name's first letter) and `WorkspaceLabel` (name, badge, and `@handle`) are the pieces every row is built from. Use them anywhere else a workspace is listed, such as a selection grid, so it looks the same there too. `WorkspaceAvatar` takes `size` `"sm"` (rows), `"md"` (cards), or `"lg"` (headers and grids). It is hidden from screen readers by default, since the name sits beside it; pass `decorative={false}` when it stands alone so it is announced by name.
+
+`WorkspaceRow` is the whole row (avatar, label, status, and a check when `selected`), and `WorkspaceStatus` is the status chip alone. Render `WorkspaceRow` inside a flex container to build a custom list that matches the menu.
+
+```tsx
+<Link to="/@{$workspaceSlug}" params={{ workspaceSlug: org.slug }} className="flex items-center gap-3">
+  <WorkspaceAvatar workspace={org} size="md" />
+  <WorkspaceLabel workspace={toWorkspaceOption(org)} />
+</Link>
+```
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `workspaces` | `WorkspaceOption[]` | | `{ id, name, slug?, logo?, description?, badge? }` for each workspace |
+| `workspaces` | `WorkspaceOption[]` | | `{ id, name, slug?, logo?, description?, badge?, status?, disabled? }` for each workspace |
 | `currentWorkspaceId` | `string \| null` | | The active workspace |
 | `onSelect` | `(id: string) => void` | | Called with the chosen workspace's id |
 | `onItemIntent` | `(id: string) => void` | | Called when a workspace is highlighted, before it is chosen |
@@ -187,3 +237,17 @@ When `currentWorkspaceId` is unset or not in the list, the trigger shows `placeh
 | `hideWhenSingle` | `boolean` | `false` | Render nothing, instead of a static label, for a single workspace with no actions |
 | `variant` | `"header" \| "sidebar"` | `"header"` | Compact top-bar button, or a full-width sidebar row |
 | `className` | `string` | | Classes for the trigger |
+
+### WorkspaceMenu
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `workspaces` | `WorkspaceOption[]` | | Workspaces to offer |
+| `onSelect` | `(id: string) => void` | | Called with the chosen workspace's id |
+| `children` | `ReactElement` | | The trigger; a single element that forwards its props and ref. Rendered alone, with no menu, when there are no workspaces and no actions |
+| `currentWorkspaceId` | `string \| null` | | Workspace to mark with a check |
+| `actions` | `WorkspaceSwitcherAction[]` | `[]` | Entries below the list |
+| `groupLabel` | `string` | `"Workspaces"` | Heading of the list |
+| `defaultOpen` | `boolean` | | Open on mount |
+| `sameWidth` | `boolean` | `true` | Match the menu's width to the trigger's (never under 13rem) |
+| `contentClassName` | `string` | | Classes for the menu content |

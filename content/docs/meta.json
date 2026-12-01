@@ -60,6 +60,7 @@
     "tooltip",
     "tour",
     "tree-view",
+    "workspace-select",
     "workspace-switcher"
   ]
 }
