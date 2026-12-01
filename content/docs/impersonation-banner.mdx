@@ -1,0 +1,43 @@
+---
+title: Impersonation Banner
+description: Tells an admin, in an app, that they are acting as someone else.
+---
+
+When an admin impersonates an account at the identity provider and then opens an app, the app signs in as that account. The tokens it gets name the admin as the actor with the standard RFC 8693 `act` claim (`act: { sub: <admin id> }`) in the ID token, a JWT access token, and the userinfo response. `ImpersonationBanner` shows while that claim is present, so the admin never forgets whose account they are in.
+
+## Usage
+
+Read the actor from the session's decoded token (or userinfo), then render the banner once, above the app's layout:
+
+```tsx
+import {
+  ImpersonationBanner,
+  impersonatorId,
+} from "@omnidotdev/thornberry/impersonation-banner";
+
+const impersonator = impersonatorId(decodeJwt(accessToken));
+
+<ImpersonationBanner
+  impersonator={impersonator}
+  subject={user.email}
+  stopHref="https://identity.omni.dev/dashboard/admin"
+/>;
+```
+
+Pass the actor id to the browser, not the whole token. Also log it with whatever the app records about the request, and don't count an impersonated request as the account holder being active.
+
+## How it works
+
+- Nothing renders when `impersonator` is empty, so the banner can stay mounted for every session.
+- The stop link goes to the identity provider's admin page, whose own banner ends the impersonation and restores the admin's account. The app's tokens stop working at the same moment, so its next refresh signs it out.
+- The banner is a status region, so screen readers announce it without moving focus.
+
+## Props
+
+| Prop           | Type                          | Default                | Description                                                     |
+| -------------- | ----------------------------- | ---------------------- | --------------------------------------------------------------- |
+| `impersonator` | `string \| null \| undefined` | (required)             | The admin acting as the account (`impersonatorId(claims)`)      |
+| `subject`      | `string \| null`              | `"this account"`       | Name or email of the account being acted as                     |
+| `stopHref`     | `string`                      |                        | Where to stop impersonating; omit to show no link               |
+| `stopLabel`    | `string`                      | `"Stop impersonating"` | Label of the stop link                                          |
+| `className`    | `string`                      |                        | Extra classes for the banner                                    |
