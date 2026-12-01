@@ -131,6 +131,11 @@
   html:has(> body[data-scroll-lock]) {
     overflow-y: hidden;
   }
+  /* Keep body from clipping (and the page from jumping) under the lock. See
+     base.css */
+  html:has(> body[data-scroll-lock]) > body[data-scroll-lock] {
+    overflow: visible !important;
+  }
   /* Thin, theme-following scrollbars. See base.css */
   :root {
     scrollbar-color: color-mix(

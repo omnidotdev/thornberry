@@ -207,8 +207,13 @@ const Sidebar = ({
         onOpenChange={({ open }: { open: boolean }) => setOpenMobile(open)}
       >
         <SheetTrigger asChild className="absolute top-2 right-2 z-50">
-          <Button variant="ghost" size="icon" className="h-10 w-10">
-            <PanelLeftIcon className="size-5" />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-10 w-10"
+            aria-label="Open sidebar"
+          >
+            <PanelLeftIcon aria-hidden="true" className="size-5" />
           </Button>
         </SheetTrigger>
         {/* portaled so no transformed or blurred app shell captures the

@@ -396,7 +396,9 @@ var Sidebar = ({
             variant: "ghost",
             size: "icon",
             className: "h-10 w-10",
+            "aria-label": "Open sidebar",
             children: /* @__PURE__ */ jsx(PanelLeftIcon, {
+              "aria-hidden": "true",
               className: "size-5"
             })
           })
