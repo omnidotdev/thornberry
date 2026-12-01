@@ -12,6 +12,7 @@ import { WorkspaceSelect } from "@/registry/thornberry/components/workspace-sele
 import {
   WorkspaceAvatar,
   WorkspaceMenu,
+  WorkspaceStatus,
   toWorkspaceOption,
 } from "@/registry/thornberry/components/workspace-switcher";
 
@@ -85,6 +86,28 @@ describe("WorkspaceAvatar", () => {
     render(<WorkspaceAvatar workspace={{ name: "\u{1F680} Rocket" }} />);
 
     expect(screen.getByText("\u{1F680}")).toBeTruthy();
+  });
+});
+
+describe("WorkspaceStatus", () => {
+  test("colors each tone, muted by default", () => {
+    render(
+      <>
+        <WorkspaceStatus status={{ label: "Upgrade", tone: "brand" }} />
+        <WorkspaceStatus
+          status={{ label: "Fix payment", tone: "destructive" }}
+        />
+        <WorkspaceStatus status={{ label: "Current plan" }} />
+      </>,
+    );
+
+    expect(screen.getByText("Upgrade").className).toContain("text-primary");
+    expect(screen.getByText("Fix payment").className).toContain(
+      "text-destructive",
+    );
+    expect(screen.getByText("Current plan").className).toContain(
+      "text-muted-foreground",
+    );
   });
 });
 

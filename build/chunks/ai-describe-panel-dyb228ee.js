@@ -63,10 +63,15 @@ var WorkspaceBadge = ({ children }) => /* @__PURE__ */ jsx("span", {
   className: "bg-muted text-muted-foreground shrink-0 rounded-sm px-1.5 py-0.5 text-xs leading-none font-medium",
   children
 });
+var STATUS_TONES = {
+  brand: "bg-primary/10 text-primary",
+  destructive: "bg-destructive/10 text-destructive",
+  muted: "bg-muted text-muted-foreground"
+};
 var WorkspaceStatus2 = ({
   status
 }) => /* @__PURE__ */ jsx("span", {
-  className: cn("shrink-0 rounded-sm px-1.5 py-0.5 text-xs leading-none font-medium", status.tone === "brand" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"),
+  className: cn("shrink-0 rounded-sm px-1.5 py-0.5 text-xs leading-none font-medium", STATUS_TONES[status.tone ?? "muted"]),
   children: status.label
 });
 var WorkspaceLabel2 = ({

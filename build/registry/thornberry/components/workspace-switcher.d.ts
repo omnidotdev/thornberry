@@ -16,11 +16,12 @@ export interface WorkspaceOption {
     badge?: string | null;
     /**
      * Status at the end of the row in a picker (e.g. "Upgrade", "Current plan").
-     * `brand` draws attention to it; `muted` (the default) is informational.
+     * `brand` draws attention to it, `destructive` flags a problem to fix (e.g.
+     * "Fix payment"), and `muted` (the default) is informational.
      */
     status?: {
         label: string;
-        tone?: "brand" | "muted";
+        tone?: "brand" | "destructive" | "muted";
     } | null;
     /** Shown but not selectable (e.g. a workspace already on this plan). */
     disabled?: boolean;
@@ -117,7 +118,8 @@ export interface WorkspaceAvatarProps {
 declare const WorkspaceAvatar: ({ workspace, size, decorative, className, }: WorkspaceAvatarProps) => import("react/jsx-runtime").JSX.Element;
 /**
  * A workspace row's status chip (e.g. "Upgrade", "Current plan"), at the end
- * of the row. `brand` tone draws attention; `muted` is informational
+ * of the row. `brand` tone draws attention, `destructive` flags a problem, and
+ * `muted` is informational
  */
 declare const WorkspaceStatus: ({ status, }: {
     status: NonNullable<WorkspaceOption["status"]>;
