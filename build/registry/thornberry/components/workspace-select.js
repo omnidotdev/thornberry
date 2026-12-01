@@ -18,7 +18,7 @@ import {
   WorkspaceAvatar2,
   WorkspaceStatus2,
   WorkspaceLabel2
-} from "../../../chunks/ai-describe-panel-ajy11cht.js";
+} from "../../../chunks/ai-describe-panel-dyb228ee.js";
 import {
   cn
 } from "../../../chunks/ai-describe-panel-81fr4sax.js";

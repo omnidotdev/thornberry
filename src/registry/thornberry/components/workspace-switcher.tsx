@@ -43,9 +43,13 @@ export interface WorkspaceOption {
   badge?: string | null;
   /**
    * Status at the end of the row in a picker (e.g. "Upgrade", "Current plan").
-   * `brand` draws attention to it; `muted` (the default) is informational.
+   * `brand` draws attention to it, `destructive` flags a problem to fix (e.g.
+   * "Fix payment"), and `muted` (the default) is informational.
    */
-  status?: { label: string; tone?: "brand" | "muted" } | null;
+  status?: {
+    label: string;
+    tone?: "brand" | "destructive" | "muted";
+  } | null;
   /** Shown but not selectable (e.g. a workspace already on this plan). */
   disabled?: boolean;
 }
@@ -200,9 +204,17 @@ const WorkspaceBadge = ({ children }: { children: ReactNode }) => (
   </span>
 );
 
+/** Chip colors per status tone */
+const STATUS_TONES = {
+  brand: "bg-primary/10 text-primary",
+  destructive: "bg-destructive/10 text-destructive",
+  muted: "bg-muted text-muted-foreground",
+} as const;
+
 /**
  * A workspace row's status chip (e.g. "Upgrade", "Current plan"), at the end
- * of the row. `brand` tone draws attention; `muted` is informational
+ * of the row. `brand` tone draws attention, `destructive` flags a problem, and
+ * `muted` is informational
  */
 const WorkspaceStatus = ({
   status,
@@ -212,9 +224,7 @@ const WorkspaceStatus = ({
   <span
     className={cn(
       "shrink-0 rounded-sm px-1.5 py-0.5 text-xs leading-none font-medium",
-      status.tone === "brand"
-        ? "bg-primary/10 text-primary"
-        : "bg-muted text-muted-foreground",
+      STATUS_TONES[status.tone ?? "muted"],
     )}
   >
     {status.label}
