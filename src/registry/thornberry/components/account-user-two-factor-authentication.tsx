@@ -24,6 +24,7 @@ import { Input } from "@/registry/thornberry/components/input";
 import { Label } from "@/registry/thornberry/components/label";
 import { PasswordInput } from "@/registry/thornberry/components/password-input";
 import { QrCode } from "@/registry/thornberry/components/qr-code";
+import { Skeleton } from "@/registry/thornberry/components/skeleton";
 
 import type { KeyboardEvent } from "react";
 import type { AccountContextValue } from "@/registry/thornberry/components/account-provider";
@@ -134,7 +135,8 @@ const BackupCodesPanel = ({
 const UserTwoFactorAuthentication = () => {
   const { authClient, toaster, brand } = useAccountContext();
 
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending: isSessionPending } =
+    authClient.useSession();
 
   const [isPendingTwoFa, setIsPendingTwoFa] = useState(false);
   const [password, setPassword] = useState("");
@@ -448,23 +450,33 @@ const UserTwoFactorAuthentication = () => {
           open ? setTwoFactorDialogOpen(true) : resetTwoFactorDialog()
         }
       >
-        <DialogTrigger asChild>
-          <Button
-            size="sm"
-            className={
-              twoFactorEnabled
-                ? "w-fit bg-red-600 text-white hover:bg-red-700"
-                : "w-fit"
-            }
-          >
-            {twoFactorEnabled ? (
-              <ShieldOff className="mr-2 size-4" />
-            ) : (
-              <ShieldCheck className="mr-2 size-4" />
-            )}
-            <span>{twoFactorEnabled ? "Disable 2FA" : "Enable 2FA"}</span>
-          </Button>
-        </DialogTrigger>
+        {/* Until the session loads, whether 2FA is on is unknown, so offer
+            neither enabling nor disabling it yet */}
+        {isSessionPending ? (
+          <Skeleton
+            aria-hidden="true"
+            data-testid="two-factor-pending"
+            className="h-8 w-28"
+          />
+        ) : (
+          <DialogTrigger asChild>
+            <Button
+              size="sm"
+              className={
+                twoFactorEnabled
+                  ? "w-fit bg-red-600 text-white hover:bg-red-700"
+                  : "w-fit"
+              }
+            >
+              {twoFactorEnabled ? (
+                <ShieldOff className="mr-2 size-4" />
+              ) : (
+                <ShieldCheck className="mr-2 size-4" />
+              )}
+              <span>{twoFactorEnabled ? "Disable 2FA" : "Enable 2FA"}</span>
+            </Button>
+          </DialogTrigger>
+        )}
 
         <DialogBackdrop />
 
