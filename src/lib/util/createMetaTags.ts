@@ -1,3 +1,4 @@
+import defaultOgImage from "@/assets/og/og.png?url";
 import { app } from "@/lib/config";
 
 interface Params {
@@ -14,6 +15,14 @@ interface Params {
 }
 
 /**
+ * Default share image, imported so Vite fingerprints its URL
+ * (`/assets/og-<hash>.png`). Link previews cache an image by URL for days, so
+ * a changed image must get a new URL, and the hash does that automatically.
+ * The unversioned `public/og.png` copy keeps serving links already shared
+ */
+const DEFAULT_OG_IMAGE = new URL(defaultOgImage, app.productionUrl).toString();
+
+/**
  * Create social/SEO meta tags (title, description, OpenGraph, Twitter card).
  * Mirrors the omni template pattern so link previews render consistently across the fleet.
  */
@@ -27,7 +36,7 @@ const createMetaTags = ({
   const title = _title ? `${_title} | ${app.name}` : app.name,
     description = _description ?? app.description,
     url = _url ?? app.productionUrl,
-    ogImage = image ?? `${app.productionUrl}/og.png`;
+    ogImage = image ?? DEFAULT_OG_IMAGE;
 
   return [
     { title },
