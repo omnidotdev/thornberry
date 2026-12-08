@@ -27,7 +27,7 @@ import { AppUpdateNotice } from "@omnidotdev/thornberry/app-update";
 
 ## How it works
 
-The plugin gives every build an id: the built commit when the build knows it (the `GIT_SHA` build arg, read during `vite build`), and otherwise a fresh id per build. It bakes the id into the pages as `import.meta.env.VITE_BUILD_ID` and serves it at `/build-id.json`. Under `vite dev` the id is `dev`, and nothing is checked.
+The plugin gives every build an id taken from the browser files it produced, so the id changes only when what a tab runs changes. A deploy that ships the same browser code (a CI-only commit, a server-only fix, a rebuilt image) keeps the id, and open tabs are not asked to reload for nothing. It bakes the id into the pages as `import.meta.env.VITE_BUILD_ID` and serves it at `/build-id.json`. Under `vite dev` the id is `dev`, and nothing is checked. To name builds yourself, pass `appBuildId({ id })` or set `VITE_BUILD_ID` during `vite build`.
 
 The page reads the deployed id when the person comes back to the tab (it becomes visible, regains focus, or is restored from the back-forward cache), every five minutes while the tab is visible, and when a lazily loaded file fails to load. When the deployed build is newer:
 
@@ -42,6 +42,10 @@ A reload would lose something, and never happens by itself, while:
 - a page guard says so
 
 A tab reloads by itself at most once per deploy, so a stale cache can never cause a reload loop; after that, the notice offers the reload instead.
+
+### Apps that work offline
+
+An app with a service worker (a PWA) serves the pages its worker saved, so a plain reload would bring back the old build and the notice with it. When a newer build is seen, the page asks the browser to fetch the worker again, and Reload waits (up to 10 seconds) for the newer worker to take over before reloading. A worker that waits for permission to take over is sent `{ type: "SKIP_WAITING" }`, the message standard offline toolkits listen for. `updateServiceWorker()` does the same for an app that reloads its own way.
 
 ## Page guards
 

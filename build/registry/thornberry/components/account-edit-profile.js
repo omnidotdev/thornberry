@@ -1,7 +1,7 @@
 import {
   EditProfile2
-} from "../../../chunks/ai-describe-panel-ysf1v9dw.js";
-import"../../../chunks/ai-describe-panel-wt5wbet3.js";
+} from "../../../chunks/ai-describe-panel-q0tah3re.js";
+import"../../../chunks/ai-describe-panel-9dg322qh.js";
 import"../../../chunks/ai-describe-panel-tq09kxk4.js";
 import"../../../chunks/ai-describe-panel-6t9yeg4q.js";
 import"../../../chunks/ai-describe-panel-71sfcq15.js";

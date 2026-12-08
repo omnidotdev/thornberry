@@ -4,7 +4,7 @@ import {
 import {
   __toESM,
   __commonJS
-} from "./ai-describe-panel-k4gym8zt.js";
+} from "./ai-describe-panel-g1qgcrv8.js";
 
 // node_modules/normalize-wheel/src/UserAgent_DEPRECATED.js
 var require_UserAgent_DEPRECATED = __commonJS(function(exports, module) {

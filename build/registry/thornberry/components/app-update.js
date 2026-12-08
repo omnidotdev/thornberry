@@ -168,7 +168,45 @@ var rememberReload = (build) => {
     window.sessionStorage.setItem(RELOADED_KEY, build);
   } catch {}
 };
-var reloadPage = () => window.location.reload();
+var WORKER_WAIT_MS = 1e4;
+var checkServiceWorker = async () => {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator))
+    return;
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration?.active)
+      return;
+    await registration.update();
+    return registration;
+  } catch {
+    return;
+  }
+};
+var updateServiceWorker = async (timeoutMs = WORKER_WAIT_MS) => {
+  const registration = await checkServiceWorker();
+  const next = registration?.installing ?? registration?.waiting;
+  if (!next)
+    return;
+  await new Promise((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      next.removeEventListener("statechange", onState);
+      resolve();
+    };
+    const onState = () => {
+      if (next.state === "installed")
+        next.postMessage({ type: "SKIP_WAITING" });
+      if (next.state === "activated" || next.state === "redundant")
+        finish();
+    };
+    const timer = setTimeout(finish, timeoutMs);
+    next.addEventListener("statechange", onState);
+    onState();
+  });
+};
+var reloadPage = () => {
+  updateServiceWorker().finally(() => window.location.reload());
+};
 var useAppUpdate = ({
   build,
   path = BUILD_ID_PATH,
@@ -189,6 +227,7 @@ var useAppUpdate = ({
     let lastRead = 0;
     let deployed = null;
     let reloading = false;
+    let workerCheckedFor = null;
     const decide = (returning, safe) => {
       const action = updateAction({
         loaded: build,
@@ -198,6 +237,10 @@ var useAppUpdate = ({
       });
       if (action === "none" || reloading)
         return;
+      if (deployed && deployed !== workerCheckedFor) {
+        workerCheckedFor = deployed;
+        checkServiceWorker();
+      }
       if (action === "reload" && deployed && !reloadedFor(deployed)) {
         reloading = true;
         rememberReload(deployed);
@@ -333,6 +376,7 @@ export {
   isNewerBuild,
   isReloadSafe,
   updateAction,
+  updateServiceWorker,
   useAppUpdate,
   useReloadGuard
 };

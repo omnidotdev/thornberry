@@ -14,6 +14,7 @@ import {
   isChunkLoadError,
   isNewerBuild,
   updateAction,
+  updateServiceWorker,
 } from "@/registry/thornberry/components/app-update";
 
 /** Let the awaited build read and the state update settle */
@@ -271,5 +272,80 @@ describe("AppUpdateNotice", () => {
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
 
     expect(screen.queryByText("Keystone has been updated")).toBeNull();
+  });
+});
+
+describe("updateServiceWorker", () => {
+  const original = Object.getOwnPropertyDescriptor(navigator, "serviceWorker");
+
+  /** A newer worker that moves through the given states */
+  const worker = (state: string) => {
+    const listeners = new Set<() => void>();
+    const self = {
+      state,
+      postMessage: mock((_message: unknown) => {}),
+      addEventListener: (_type: string, fn: () => void) => listeners.add(fn),
+      removeEventListener: (_type: string, fn: () => void) =>
+        listeners.delete(fn),
+      moveTo(next: string) {
+        self.state = next;
+        for (const fn of [...listeners]) fn();
+      },
+    };
+
+    return self;
+  };
+
+  const install = (registration: unknown) =>
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: { getRegistration: async () => registration },
+    });
+
+  afterEach(() => {
+    if (original) Object.defineProperty(navigator, "serviceWorker", original);
+    else delete (navigator as { serviceWorker?: unknown }).serviceWorker;
+  });
+
+  test("does nothing for an app without a service worker", async () => {
+    install(undefined);
+
+    await expect(updateServiceWorker(50)).resolves.toBeUndefined();
+  });
+
+  test("checks for a newer worker and waits for it to take over", async () => {
+    const next = worker("installed");
+    const update = mock(async () => {});
+    install({ active: {}, update, installing: null, waiting: next });
+
+    const done = updateServiceWorker(1_000);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(next.postMessage).toHaveBeenCalledWith({ type: "SKIP_WAITING" });
+
+    next.moveTo("activated");
+    await done;
+  });
+
+  test("gives up waiting after the timeout", async () => {
+    const next = worker("installing");
+    install({
+      active: {},
+      update: async () => {},
+      installing: next,
+      waiting: null,
+    });
+
+    await expect(updateServiceWorker(20)).resolves.toBeUndefined();
+  });
+
+  test("returns at once when no newer worker is found", async () => {
+    const update = mock(async () => {});
+    install({ active: {}, update, installing: null, waiting: null });
+
+    await updateServiceWorker(1_000);
+
+    expect(update).toHaveBeenCalledTimes(1);
   });
 });

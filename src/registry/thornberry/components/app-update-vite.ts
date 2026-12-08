@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import type { Plugin } from "vite";
 
 /**
@@ -5,40 +7,57 @@ import type { Plugin } from "vite";
  * It gives every build an id, bakes it into the pages as
  * `import.meta.env.VITE_BUILD_ID`, and serves the same id at `/build-id.json`,
  * so an open tab can compare the build it loaded with the one now deployed.
- * The id is the built commit when the build knows it (`GIT_SHA`, which the
- * Fractal build passes as a Docker build arg), and otherwise unique per build
+ *
+ * The id is a hash of the browser files the build produced, so it changes
+ * only when what a tab runs changes. A redeploy that ships the same browser
+ * code (a CI-only commit, a server-only fix, an image rebuild) keeps the id,
+ * and open tabs are not told to reload for nothing
  */
 
 interface AppBuildIdOptions {
-  /** The build id; defaults to the built commit, or a fresh id per build */
+  /** A fixed build id, used instead of the hash of the build's files */
   id?: string;
   /** Where the id is served, relative to the site root */
   fileName?: string;
 }
 
-/** Env vars that may carry the built commit, in order of preference */
-const COMMIT_VARS = ["VITE_BUILD_ID", "VITE_BUILD_SHA", "GIT_SHA", "BUILD_SHA"];
+/** Length of a hashed build id */
+const ID_LENGTH = 16;
 
-/** Placeholder values that name no real commit */
-const PLACEHOLDERS = new Set(["", "unknown", "dev", "development"]);
+/**
+ * Stands in for the id until the files are hashed. It has the id's length, so
+ * swapping it in leaves source map columns where they were
+ */
+export const BUILD_ID_PLACEHOLDER = "__omniBuildId00_";
 
-const commitFromEnv = (): string | undefined => {
+/** A build id named by `VITE_BUILD_ID` in the environment, if any */
+const idFromEnv = (): string | undefined => {
   const env =
     (globalThis as { process?: { env?: Record<string, string | undefined> } })
       .process?.env ?? {};
+  const value = env.VITE_BUILD_ID?.trim();
 
-  for (const name of COMMIT_VARS) {
-    const value = env[name]?.trim();
-
-    if (value && !PLACEHOLDERS.has(value)) return value;
-  }
-
-  return undefined;
+  return value && !["unknown", "dev", "development"].includes(value)
+    ? value
+    : undefined;
 };
 
-/** A fresh id for a build that doesn't know its commit */
-const uniqueId = () =>
-  `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+/**
+ * The id of a set of built files. Vite names the files after their contents,
+ * so the sorted names are enough to tell two builds apart; an unchanged build
+ * gives the same id
+ */
+export const hashBuildFiles = (fileNames: Iterable<string>): string =>
+  createHash("sha256")
+    .update([...fileNames].sort().join("\n"))
+    .digest("hex")
+    .slice(0, ID_LENGTH);
+
+interface BundleFile {
+  type: "chunk" | "asset";
+  fileName: string;
+  code?: string;
+}
 
 /**
  * Give each build an id, readable by the app as `import.meta.env.VITE_BUILD_ID`
@@ -49,23 +68,45 @@ export const appBuildId = ({
   id,
   fileName = "build-id.json",
 }: AppBuildIdOptions = {}): Plugin => {
-  let build = id ?? commitFromEnv() ?? uniqueId();
+  const fixed = id ?? idFromEnv();
+  let dev = false;
 
   return {
     name: "omni:app-build-id",
     config: (_config, { command }) => {
-      if (command === "serve") build = "dev";
+      dev = command === "serve";
+      const value = dev ? "dev" : (fixed ?? BUILD_ID_PLACEHOLDER);
 
       return {
-        define: { "import.meta.env.VITE_BUILD_ID": JSON.stringify(build) },
+        define: { "import.meta.env.VITE_BUILD_ID": JSON.stringify(value) },
       };
     },
-    generateBundle() {
-      // Only the browser build is served as static files
+    generateBundle(_options, bundle) {
+      if (dev) return;
+
+      // Only the browser build is served as static files; a server build
+      // never shows the notice, so its placeholder is never read
       const environment = (this as { environment?: { name: string } })
         .environment;
 
       if (environment && environment.name !== "client") return;
+
+      const files = Object.values(
+        (bundle ?? {}) as Record<string, BundleFile>,
+      ).filter((file) => file.fileName !== fileName);
+      const build = fixed ?? hashBuildFiles(files.map((file) => file.fileName));
+
+      // File names were already given out from the code holding the
+      // placeholder, so filling in the id here leaves every name as it is
+      if (!fixed) {
+        for (const file of files) {
+          if (
+            file.type === "chunk" &&
+            file.code?.includes(BUILD_ID_PLACEHOLDER)
+          )
+            file.code = file.code.replaceAll(BUILD_ID_PLACEHOLDER, build);
+        }
+      }
 
       this.emitFile({
         type: "asset",

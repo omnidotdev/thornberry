@@ -1,7 +1,7 @@
 import {
   BannerUpload2
-} from "../../../chunks/ai-describe-panel-71xvj6dd.js";
-import"../../../chunks/ai-describe-panel-yckmtxnx.js";
+} from "../../../chunks/ai-describe-panel-dgrj6bwj.js";
+import"../../../chunks/ai-describe-panel-vy7bfvbw.js";
 import"../../../chunks/ai-describe-panel-jbj1fzyj.js";
 import"../../../chunks/ai-describe-panel-b60vh03c.js";
 import"../../../chunks/ai-describe-panel-fa46q8yp.js";
