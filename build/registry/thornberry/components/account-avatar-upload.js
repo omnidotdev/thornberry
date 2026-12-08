@@ -1,7 +1,7 @@
 import {
   AvatarUpload2
-} from "../../../chunks/ai-describe-panel-xxc3s1nx.js";
-import"../../../chunks/ai-describe-panel-yckmtxnx.js";
+} from "../../../chunks/ai-describe-panel-zxv7a719.js";
+import"../../../chunks/ai-describe-panel-vy7bfvbw.js";
 import"../../../chunks/ai-describe-panel-516n6cnr.js";
 import"../../../chunks/ai-describe-panel-jbj1fzyj.js";
 import"../../../chunks/ai-describe-panel-b60vh03c.js";

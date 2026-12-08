@@ -49,6 +49,12 @@ export declare const isReloadSafe: ({ requests }?: {
 }) => boolean;
 /** Whether an error says a lazily loaded file couldn't be fetched */
 export declare const isChunkLoadError: (error: unknown) => boolean;
+/**
+ * Bring the service worker up to date, then wait (up to `timeoutMs`) for the
+ * newer worker to take over, so the reload that follows loads the new build.
+ * A worker that waits for permission is told to skip waiting
+ */
+export declare const updateServiceWorker: (timeoutMs?: number) => Promise<void>;
 export interface UseAppUpdateOptions {
     /** The build this page loaded, `import.meta.env.VITE_BUILD_ID` */
     build: string | null | undefined;

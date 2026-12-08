@@ -308,6 +308,68 @@ const rememberReload = (build: string) => {
 };
 
 /* ------------------------------------------------------------------------ */
+/* Service workers                                                          */
+/* ------------------------------------------------------------------------ */
+
+/** Longest a reload waits for a newer service worker to take over */
+const WORKER_WAIT_MS = 10_000;
+
+/**
+ * Ask the browser to fetch the app's service worker again. An app that caches
+ * its pages offline (a PWA) keeps serving the build its worker saved, so a
+ * plain reload would land on the old build and the notice would come back
+ */
+const checkServiceWorker = async (): Promise<
+  ServiceWorkerRegistration | undefined
+> => {
+  if (typeof navigator === "undefined" || !("serviceWorker" in navigator))
+    return undefined;
+
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+
+    if (!registration?.active) return undefined;
+
+    await registration.update();
+
+    return registration;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * Bring the service worker up to date, then wait (up to `timeoutMs`) for the
+ * newer worker to take over, so the reload that follows loads the new build.
+ * A worker that waits for permission is told to skip waiting
+ */
+export const updateServiceWorker = async (
+  timeoutMs: number = WORKER_WAIT_MS,
+): Promise<void> => {
+  const registration = await checkServiceWorker();
+  const next = registration?.installing ?? registration?.waiting;
+
+  if (!next) return;
+
+  await new Promise<void>((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      next.removeEventListener("statechange", onState);
+      resolve();
+    };
+    const onState = () => {
+      if (next.state === "installed")
+        next.postMessage({ type: "SKIP_WAITING" });
+      if (next.state === "activated" || next.state === "redundant") finish();
+    };
+    const timer = setTimeout(finish, timeoutMs);
+
+    next.addEventListener("statechange", onState);
+    onState();
+  });
+};
+
+/* ------------------------------------------------------------------------ */
 /* Hook                                                                     */
 /* ------------------------------------------------------------------------ */
 
@@ -333,7 +395,10 @@ interface AppUpdateState {
   dismiss: () => void;
 }
 
-const reloadPage = () => window.location.reload();
+/** Reload onto the deployed build, past any service worker's saved copy */
+const reloadPage = () => {
+  void updateServiceWorker().finally(() => window.location.reload());
+};
 
 /**
  * Look for a newer deploy when the person comes back to the tab (it becomes
@@ -365,6 +430,7 @@ export const useAppUpdate = ({
     let lastRead = 0;
     let deployed: string | null = null;
     let reloading = false;
+    let workerCheckedFor: string | null = null;
 
     const decide = (returning: boolean, safe: boolean) => {
       const action = updateAction({
@@ -375,6 +441,13 @@ export const useAppUpdate = ({
       });
 
       if (action === "none" || reloading) return;
+
+      // Fetch the newer worker now, so a reload later is quick and lands on
+      // the new build
+      if (deployed && deployed !== workerCheckedFor) {
+        workerCheckedFor = deployed;
+        void checkServiceWorker();
+      }
 
       if (action === "reload" && deployed && !reloadedFor(deployed)) {
         reloading = true;
