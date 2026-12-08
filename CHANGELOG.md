@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.9.1
+
+### Patch Changes
+
+- [#156](https://github.com/omnidotdev/thornberry/pull/156) [`6b4e283`](https://github.com/omnidotdev/thornberry/commit/6b4e283fdea500f51c8f3510aca1773a017471e9) Thanks [@coopbri](https://github.com/coopbri)! - `appBuildId` no longer fails the build with "createHash is not a function": it hashes the build's files without `node:crypto`
+
 ## 0.9.0
 
 ### Minor Changes
