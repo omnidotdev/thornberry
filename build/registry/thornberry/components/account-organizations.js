@@ -27,13 +27,13 @@ import {
 import {
   ConfirmDialog2
 } from "../../../chunks/ai-describe-panel-jbj1fzyj.js";
-import"../../../chunks/ai-describe-panel-vy7bfvbw.js";
+import"../../../chunks/ai-describe-panel-yckmtxnx.js";
 import {
   AvatarUpload2
-} from "../../../chunks/ai-describe-panel-zxv7a719.js";
+} from "../../../chunks/ai-describe-panel-xxc3s1nx.js";
 import {
   BannerUpload2
-} from "../../../chunks/ai-describe-panel-dgrj6bwj.js";
+} from "../../../chunks/ai-describe-panel-71xvj6dd.js";
 import {
   Select2,
   SelectControl2,

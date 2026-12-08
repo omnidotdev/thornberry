@@ -15,7 +15,7 @@ import {
 } from "./ai-describe-panel-6bn090ct.js";
 import {
   useAppForm2
-} from "./ai-describe-panel-9dg322qh.js";
+} from "./ai-describe-panel-wt5wbet3.js";
 
 // src/registry/thornberry/components/account-edit-profile.tsx
 import { Check, Pencil, X } from "lucide-react";

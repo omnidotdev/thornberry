@@ -35,7 +35,7 @@ import {
 import {
   __toESM,
   __commonJS
-} from "./ai-describe-panel-g1qgcrv8.js";
+} from "./ai-describe-panel-k4gym8zt.js";
 import {
   cn
 } from "./ai-describe-panel-81fr4sax.js";
