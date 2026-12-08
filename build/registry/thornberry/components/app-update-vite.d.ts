@@ -24,7 +24,7 @@ export declare const BUILD_ID_PLACEHOLDER = "__omniBuildId00_";
 /**
  * The id of a set of built files. Vite names the files after their contents,
  * so the sorted names are enough to tell two builds apart; an unchanged build
- * gives the same id
+ * gives the same id. Two differently seeded hashes make up its 16 characters
  */
 export declare const hashBuildFiles: (fileNames: Iterable<string>) => string;
 /**

@@ -155,3 +155,13 @@ describe("appBuildId", () => {
     expect(define["import.meta.env.VITE_BUILD_ID"]).toBe('"dev"');
   });
 });
+
+describe("hashBuildFiles", () => {
+  test("gives a 16 character hex id that ignores file order", () => {
+    const id = hashBuildFiles(["b.js", "a.js"]);
+
+    expect(id).toMatch(/^[0-9a-f]{16}$/);
+    expect(hashBuildFiles(["a.js", "b.js"])).toBe(id);
+    expect(hashBuildFiles(["a.js", "c.js"])).not.toBe(id);
+  });
+});

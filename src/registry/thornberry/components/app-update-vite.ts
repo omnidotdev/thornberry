@@ -1,5 +1,3 @@
-import { createHash } from "node:crypto";
-
 import type { Plugin } from "vite";
 
 /**
@@ -43,15 +41,33 @@ const idFromEnv = (): string | undefined => {
 };
 
 /**
+ * 32-bit FNV-1a of `text`, starting from `seed`. Plain code rather than
+ * `node:crypto`, which the library build would swap for a browser stand-in
+ */
+const fnv1a = (text: string, seed: number): number => {
+  let hash = seed >>> 0;
+
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+
+  return hash;
+};
+
+/**
  * The id of a set of built files. Vite names the files after their contents,
  * so the sorted names are enough to tell two builds apart; an unchanged build
- * gives the same id
+ * gives the same id. Two differently seeded hashes make up its 16 characters
  */
-export const hashBuildFiles = (fileNames: Iterable<string>): string =>
-  createHash("sha256")
-    .update([...fileNames].sort().join("\n"))
-    .digest("hex")
+export const hashBuildFiles = (fileNames: Iterable<string>): string => {
+  const text = [...fileNames].sort().join("\n");
+
+  return [0x811c9dc5, 0x050c5d1f]
+    .map((seed) => fnv1a(text, seed).toString(16).padStart(8, "0"))
+    .join("")
     .slice(0, ID_LENGTH);
+};
 
 interface BundleFile {
   type: "chunk" | "asset";
