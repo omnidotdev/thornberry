@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.9.2
+
+### Patch Changes
+
+- [#158](https://github.com/omnidotdev/thornberry/pull/158) [`57107a6`](https://github.com/omnidotdev/thornberry/commit/57107a67f0b61b1e0e880cff92bf0e65df6bf224) Thanks [@coopbri](https://github.com/coopbri)! - `RichTextEditor`'s `@`-mention and `#`-reference suggestions can now be clicked when the editor is inside a dialog. The suggestion menu used to open outside the dialog, where the dialog blocked clicks on it, so a person could only be picked with the keyboard. Long links and other unbroken text in `RichTextEditor` and `RichTextContent` now wrap instead of running off the side on narrow screens
+
 ## 0.9.1
 
 ### Patch Changes
