@@ -801,10 +801,22 @@ class MentionTypeaheadOption extends MenuOption {
 }
 
 /**
+ * Element a typeahead menu renders into. Rendering inside the editor (rather
+ * than `document.body`) keeps the menu within any modal the editor sits in, so
+ * the modal's outside-click and pointer blocking do not swallow clicks on it.
+ */
+interface TypeaheadMenuParentProps {
+  parent?: HTMLElement | null;
+}
+
+/**
  * `@`-mention typeahead. Filters the provided `items` by the typed query and
  * inserts the selected mention as a link (`@label` → `url`).
  */
-const MentionTypeahead = ({ items }: { items: MentionItem[] }) => {
+const MentionTypeahead = ({
+  items,
+  parent,
+}: { items: MentionItem[] } & TypeaheadMenuParentProps) => {
   const [editor] = useLexicalComposerContext();
   const [query, setQuery] = useState<string | null>(null);
 
@@ -843,6 +855,7 @@ const MentionTypeahead = ({ items }: { items: MentionItem[] }) => {
       onSelectOption={onSelectOption}
       triggerFn={triggerFn}
       options={options}
+      parent={parent ?? undefined}
       menuRenderFn={(
         anchorRef,
         { selectedIndex, selectOptionAndCleanUp, setHighlightedIndex },
@@ -901,9 +914,10 @@ class IssueReferenceOption extends MenuOption {
  */
 const IssueReferenceTypeahead = ({
   items,
+  parent,
 }: {
   items: IssueReferenceItem[];
-}) => {
+} & TypeaheadMenuParentProps) => {
   const [editor] = useLexicalComposerContext();
   const [query, setQuery] = useState<string | null>(null);
 
@@ -945,6 +959,7 @@ const IssueReferenceTypeahead = ({
       onSelectOption={onSelectOption}
       triggerFn={triggerFn}
       options={options}
+      parent={parent ?? undefined}
       menuRenderFn={(
         anchorRef,
         { selectedIndex, selectOptionAndCleanUp, setHighlightedIndex },
@@ -1092,7 +1107,8 @@ const RichTextEditor = ({
 }: RichTextEditorProps) => {
   const [mounted, setMounted] = useState(false);
   const [isEmpty, setIsEmpty] = useState(!defaultContent);
-  // The drag plugin needs a positioned DOM anchor to portal the handle into;
+  // The drag plugin and typeahead menus need a positioned DOM anchor to portal
+  // into;
   // capture the surface wrapper once it mounts (keep the last non-null node, as
   // the Lexical playground does, so the plugin never loses its anchor).
   const [anchorElem, setAnchorElem] = useState<HTMLDivElement | null>(null);
@@ -1214,6 +1230,8 @@ const RichTextEditor = ({
                       // viewport on focus (it zooms any field under 16px and never
                       // zooms back out); drop to 14px from md up to match Input/Textarea
                       "min-h-20 px-3 py-2 text-base outline-none md:text-sm",
+                      // break long unbroken runs (URLs) instead of overflowing
+                      "wrap-anywhere",
                       // reserve a left gutter for the block-drag handle so it never
                       // overlaps the text (the handle sits ~4px from the surface edge)
                       blockDragEnabled && "pl-7",
@@ -1254,10 +1272,13 @@ const RichTextEditor = ({
                   editable. Without this, Lexical swallows the click for selection */}
               <ClickableLinkPlugin />
               {mentionItems?.length ? (
-                <MentionTypeahead items={mentionItems} />
+                <MentionTypeahead items={mentionItems} parent={anchorElem} />
               ) : null}
               {issueReferenceItems?.length ? (
-                <IssueReferenceTypeahead items={issueReferenceItems} />
+                <IssueReferenceTypeahead
+                  items={issueReferenceItems}
+                  parent={anchorElem}
+                />
               ) : null}
               {blockDragEnabled && anchorElem ? (
                 <BlockDragPlugin anchorElem={anchorElem} />
@@ -1513,6 +1534,8 @@ const RichTextContent = ({
   return (
     <div
       className={cn(
+        // break long unbroken runs (URLs) instead of overflowing narrow screens
+        "wrap-anywhere",
         // stored buttons render as token-styled pills; email styling is the consumer's
         "[&_a[data-variant=button]]:inline-flex [&_a[data-variant=button]]:rounded-md [&_a[data-variant=button]]:bg-primary [&_a[data-variant=button]]:px-4 [&_a[data-variant=button]]:py-2 [&_a[data-variant=button]]:font-medium [&_a[data-variant=button]]:text-primary-foreground [&_a[data-variant=button]]:no-underline [&_a[data-variant=button]]:hover:opacity-90",
         "[&_img]:block [&_img]:h-auto [&_img]:max-w-full [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:my-2 [&_blockquote]:border-border [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_blockquote]:italic [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.85em] [&_h1]:font-bold [&_h1]:text-xl [&_h2]:font-bold [&_h2]:text-lg [&_h3]:font-semibold [&_h3]:text-base [&_ol]:ml-5 [&_ol]:list-decimal [&_ol_ol]:list-[lower-alpha] [&_p:last-child]:mb-0 [&_p]:mb-2 [&_ul]:ml-5 [&_ul]:list-disc [&_ul_ul]:list-[circle]",

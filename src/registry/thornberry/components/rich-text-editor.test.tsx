@@ -242,3 +242,48 @@ test("RichTextContent keeps relative internal links in the same tab", () => {
   expect(anchor?.getAttribute("target")).toBeNull();
   expect(anchor?.getAttribute("rel")).toBeNull();
 });
+
+test("the mention menu renders inside the editor, not document.body", async () => {
+  const { $createParagraphNode, $createTextNode, $getRoot } = await import(
+    "lexical"
+  );
+
+  const { container } = render(
+    <RichTextEditor
+      mentionItems={[{ id: "1", label: "alice", url: "/u/1" }]}
+    />,
+  );
+
+  const editable = await waitFor(() => {
+    const el = container.querySelector("[contenteditable]");
+    if (!el) throw new Error("editor not mounted");
+    return el as HTMLElement & {
+      __lexicalEditor: import("lexical").LexicalEditor;
+    };
+  });
+
+  editable.__lexicalEditor.update(() => {
+    const text = $createTextNode("@al");
+    $getRoot().clear().append($createParagraphNode().append(text));
+    text.select(3, 3);
+  });
+
+  const option = await waitFor(() => {
+    const el = Array.from(document.querySelectorAll("li")).find(
+      (li) => li.textContent === "@alice",
+    );
+    if (!el) throw new Error("menu not open");
+    return el;
+  });
+
+  expect(container.contains(option)).toBe(true);
+});
+
+test("RichTextContent wraps long unbroken runs such as URLs", () => {
+  const { container } = render(
+    <RichTextContent html={`<p>https://example.com/${"a".repeat(200)}</p>`} />,
+  );
+  expect((container.firstChild as HTMLElement).className).toContain(
+    "wrap-anywhere",
+  );
+});
