@@ -566,7 +566,10 @@ class MentionTypeaheadOption extends MenuOption {
     this.item = item;
   }
 }
-var MentionTypeahead = ({ items }) => {
+var MentionTypeahead = ({
+  items,
+  parent
+}) => {
   const [editor] = useLexicalComposerContext();
   const [query, setQuery] = useState(null);
   const triggerFn = useBasicTypeaheadTriggerMatch("@", { minLength: 0 });
@@ -591,6 +594,7 @@ var MentionTypeahead = ({ items }) => {
     onSelectOption,
     triggerFn,
     options,
+    parent: parent ?? undefined,
     menuRenderFn: (anchorRef, { selectedIndex, selectOptionAndCleanUp, setHighlightedIndex }) => anchorRef.current && options.length ? createPortal(/* @__PURE__ */ jsx("ul", {
       className: "bg-popover text-popover-foreground z-50 max-h-56 min-w-44 overflow-auto rounded-md border p-1 shadow-md",
       children: options.map((option, index) => /* @__PURE__ */ jsxs("li", {
@@ -617,7 +621,8 @@ class IssueReferenceOption extends MenuOption {
   }
 }
 var IssueReferenceTypeahead = ({
-  items
+  items,
+  parent
 }) => {
   const [editor] = useLexicalComposerContext();
   const [query, setQuery] = useState(null);
@@ -642,6 +647,7 @@ var IssueReferenceTypeahead = ({
     onSelectOption,
     triggerFn,
     options,
+    parent: parent ?? undefined,
     menuRenderFn: (anchorRef, { selectedIndex, selectOptionAndCleanUp, setHighlightedIndex }) => anchorRef.current && options.length ? createPortal(/* @__PURE__ */ jsx("ul", {
       className: "bg-popover text-popover-foreground z-50 max-h-56 max-w-72 min-w-56 overflow-auto rounded-md border p-1 shadow-md",
       children: options.map((option, index) => /* @__PURE__ */ jsxs("li", {
@@ -774,7 +780,7 @@ var RichTextEditor = ({
               children: [
                 /* @__PURE__ */ jsx(RichTextPlugin, {
                   contentEditable: /* @__PURE__ */ jsx(ContentEditable, {
-                    className: cn("min-h-20 px-3 py-2 text-base outline-none md:text-sm", blockDragEnabled && "pl-7", editorClassName),
+                    className: cn("min-h-20 px-3 py-2 text-base outline-none md:text-sm", "wrap-anywhere", blockDragEnabled && "pl-7", editorClassName),
                     spellCheck: true
                   }),
                   placeholder: placeholder && isEmpty ? /* @__PURE__ */ jsx("div", {
@@ -797,10 +803,12 @@ var RichTextEditor = ({
                 }),
                 /* @__PURE__ */ jsx(ClickableLinkPlugin, {}),
                 mentionItems?.length ? /* @__PURE__ */ jsx(MentionTypeahead, {
-                  items: mentionItems
+                  items: mentionItems,
+                  parent: anchorElem
                 }) : null,
                 issueReferenceItems?.length ? /* @__PURE__ */ jsx(IssueReferenceTypeahead, {
-                  items: issueReferenceItems
+                  items: issueReferenceItems,
+                  parent: anchorElem
                 }) : null,
                 blockDragEnabled && anchorElem ? /* @__PURE__ */ jsx(BlockDragPlugin, {
                   anchorElem
@@ -958,7 +966,7 @@ var RichTextContent = ({
   });
   DOMPurify.removeHook("afterSanitizeAttributes");
   return /* @__PURE__ */ jsx("div", {
-    className: cn("[&_a[data-variant=button]]:inline-flex [&_a[data-variant=button]]:rounded-md [&_a[data-variant=button]]:bg-primary [&_a[data-variant=button]]:px-4 [&_a[data-variant=button]]:py-2 [&_a[data-variant=button]]:font-medium [&_a[data-variant=button]]:text-primary-foreground [&_a[data-variant=button]]:no-underline [&_a[data-variant=button]]:hover:opacity-90", "[&_img]:block [&_img]:h-auto [&_img]:max-w-full [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:my-2 [&_blockquote]:border-border [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_blockquote]:italic [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.85em] [&_h1]:font-bold [&_h1]:text-xl [&_h2]:font-bold [&_h2]:text-lg [&_h3]:font-semibold [&_h3]:text-base [&_ol]:ml-5 [&_ol]:list-decimal [&_ol_ol]:list-[lower-alpha] [&_p:last-child]:mb-0 [&_p]:mb-2 [&_ul]:ml-5 [&_ul]:list-disc [&_ul_ul]:list-[circle]", className),
+    className: cn("wrap-anywhere", "[&_a[data-variant=button]]:inline-flex [&_a[data-variant=button]]:rounded-md [&_a[data-variant=button]]:bg-primary [&_a[data-variant=button]]:px-4 [&_a[data-variant=button]]:py-2 [&_a[data-variant=button]]:font-medium [&_a[data-variant=button]]:text-primary-foreground [&_a[data-variant=button]]:no-underline [&_a[data-variant=button]]:hover:opacity-90", "[&_img]:block [&_img]:h-auto [&_img]:max-w-full [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:my-2 [&_blockquote]:border-border [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_blockquote]:italic [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.85em] [&_h1]:font-bold [&_h1]:text-xl [&_h2]:font-bold [&_h2]:text-lg [&_h3]:font-semibold [&_h3]:text-base [&_ol]:ml-5 [&_ol]:list-decimal [&_ol_ol]:list-[lower-alpha] [&_p:last-child]:mb-0 [&_p]:mb-2 [&_ul]:ml-5 [&_ul]:list-disc [&_ul_ul]:list-[circle]", className),
     dangerouslySetInnerHTML: { __html: clean },
     ...rest
   });
