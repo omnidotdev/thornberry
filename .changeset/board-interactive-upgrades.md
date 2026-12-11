@@ -1,0 +1,5 @@
+---
+"@omnidotdev/thornberry": minor
+---
+
+`Board` is ready for interactive kanban boards. It now takes a `ref` to its scroll container while keeping its own drag-to-scroll, and the new `useBoardAutoScroll` hook scrolls the board while a card is dragged near its left or right edge, with any drag-and-drop library. Drag-to-scroll no longer starts on cards (hello-pangea, dnd-kit, native `draggable`, or `data-board-card`) or on buttons, links, inputs, and other controls; add your own exclusions with `dragScrollIgnore` and tune the momentum with `dragScrollOptions`. Set `bounded` for equal-height columns whose bodies scroll on their own, and `stackOnMobile={false}` to keep columns in a row on small screens. `BoardColumnHeader` gains an `actions` slot beside the count and a `dotClassName` for class-based dot colors, `BoardColumnBody` highlights as a drop target with `isDropTarget`, and the new `BoardColumnFooter` and `BoardSkeleton` cover quick-add controls and loading states. Existing boards look and behave the same, except that drag-to-scroll now ignores presses on controls and the right mouse button
