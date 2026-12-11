@@ -385,7 +385,8 @@
       "name": "board",
       "type": "registry:ui",
       "title": "Board",
-      "description": "Presentational, drag-agnostic kanban/board primitives (columns, headers, cards) shared across apps",
+      "description": "Drag-agnostic kanban/board primitives (columns, headers with actions, bodies, footers, loading skeleton) with momentum drag-to-scroll, edge auto-scroll while dragging cards, and an optional fixed-height layout, shared across apps",
+      "registryDependencies": ["skeleton"],
       "files": [
         {
           "path": "src/registry/thornberry/components/board.tsx",

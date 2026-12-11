@@ -1,0 +1,236 @@
+---
+title: Board
+description: Drag-agnostic kanban columns with momentum drag-to-scroll, edge auto-scroll while dragging cards, an optional fixed-height layout, and a loading skeleton.
+---
+
+import {
+  Board,
+  BoardColumn,
+  BoardColumnBody,
+  BoardColumnEmpty,
+  BoardColumnFooter,
+  BoardColumnHeader,
+  BoardSkeleton,
+} from "@/registry/thornberry/components/board";
+
+<div className="mb-8">
+  <Board>
+    <BoardColumn>
+      <BoardColumnHeader title="Planned" count={2} dotClassName="bg-muted-foreground" />
+      <BoardColumnBody>
+        <div data-board-card="" className="rounded-lg border bg-card p-3 text-sm">Dark mode</div>
+        <div data-board-card="" className="rounded-lg border bg-card p-3 text-sm">CSV export</div>
+      </BoardColumnBody>
+    </BoardColumn>
+    <BoardColumn>
+      <BoardColumnHeader title="In progress" count={1} dotClassName="bg-primary" />
+      <BoardColumnBody>
+        <div data-board-card="" className="rounded-lg border bg-card p-3 text-sm">Keyboard shortcuts</div>
+      </BoardColumnBody>
+    </BoardColumn>
+    <BoardColumn>
+      <BoardColumnHeader title="Done" count={0} />
+      <BoardColumnBody>
+        <BoardColumnEmpty>Nothing here yet</BoardColumnEmpty>
+      </BoardColumnBody>
+    </BoardColumn>
+  </Board>
+</div>
+
+## Installation
+
+<InstallationTabs filename="board.json" />
+
+## Usage
+
+```tsx
+import {
+  Board,
+  BoardColumn,
+  BoardColumnBody,
+  BoardColumnEmpty,
+  BoardColumnFooter,
+  BoardColumnHeader,
+} from "@/components/ui/board";
+```
+
+```tsx
+<Board>
+  {columns.map((column) => (
+    <BoardColumn key={column.id}>
+      <BoardColumnHeader title={column.title} color={column.color} count={column.items.length} />
+      <BoardColumnBody>
+        {column.items.length ? (
+          column.items.map((item) => <Card key={item.id} item={item} data-board-card="" />)
+        ) : (
+          <BoardColumnEmpty>Nothing here yet</BoardColumnEmpty>
+        )}
+      </BoardColumnBody>
+    </BoardColumn>
+  ))}
+</Board>
+```
+
+The board renders your data and leaves interactivity to you, so it works with any drag-and-drop library or none. Columns scroll sideways on desktop and stack on mobile. Set `stackOnMobile={false}` to keep them in a sideways row at every size.
+
+### Drag to scroll
+
+Pressing and dragging empty board space scrolls it sideways with momentum. Presses that start on a card or a control are left alone, so card drag-and-drop, buttons, links, inputs, and editable text keep working. Cards are recognized by the hello-pangea and dnd-kit drag attributes, native `draggable`, or the `data-board-card` attribute, which works with any library.
+
+| Prop | Description |
+| --- | --- |
+| `enableDragScroll` | Turn drag-to-scroll off (default `true`). |
+| `dragScrollIgnore` | An extra CSS selector whose matches never start a drag-to-scroll, on top of the defaults. |
+| `dragScrollOptions` | Momentum tuning: `friction` (0 to 1, lower stops sooner), `velocityMultiplier`, and `minVelocity`. |
+
+`BOARD_DRAG_SCROLL_IGNORE` exports the default selector, and `useInertialScroll` exposes the same behavior for a custom scroll container.
+
+### Column header
+
+`BoardColumnHeader` shows a dot and the title on the left, with the `count` pill and any `actions` on the right. Color the dot with a CSS value through `color`, or with a class through `dotClassName` (for example `bg-primary`). An `icon` replaces the dot.
+
+```tsx
+<BoardColumnHeader
+  title="In progress"
+  dotClassName="bg-primary"
+  count={3}
+  actions={
+    <Button variant="ghost" size="icon" aria-label="Add task">
+      <PlusIcon />
+    </Button>
+  }
+/>
+```
+
+## Examples
+
+<br />
+
+#### Fixed height
+
+Set `bounded` to give the board a fixed height: columns stretch to the same height and each body scrolls on its own. The board fills its parent (`h-full`); pass a height in `className` to size it yourself. `BoardColumnFooter` stays pinned below the scrolling body, which suits a quick-add control.
+
+<Tabs items={["Preview", "Code"]} className="mt-4">
+  <Tab value="Preview">
+    <div className="h-72">
+      <Board bounded>
+        <BoardColumn>
+          <BoardColumnHeader title="Backlog" count={6} />
+          <BoardColumnBody>
+            {["Onboarding email", "Billing page", "Search filters", "Saved views", "Bulk edit", "Audit log"].map((title) => (
+              <div key={title} data-board-card="" className="shrink-0 rounded-lg border bg-card p-3 text-sm">{title}</div>
+            ))}
+          </BoardColumnBody>
+          <BoardColumnFooter>
+            <button type="button" className="w-full rounded-lg px-2 py-1.5 text-left text-muted-foreground text-sm hover:bg-muted">
+              Add task
+            </button>
+          </BoardColumnFooter>
+        </BoardColumn>
+        <BoardColumn>
+          <BoardColumnHeader title="Done" count={1} />
+          <BoardColumnBody>
+            <div data-board-card="" className="shrink-0 rounded-lg border bg-card p-3 text-sm">Sign in</div>
+          </BoardColumnBody>
+          <BoardColumnFooter>
+            <button type="button" className="w-full rounded-lg px-2 py-1.5 text-left text-muted-foreground text-sm hover:bg-muted">
+              Add task
+            </button>
+          </BoardColumnFooter>
+        </BoardColumn>
+      </Board>
+    </div>
+  </Tab>
+  <Tab value="Code">
+    ```tsx
+    <div className="h-72">
+      <Board bounded>
+        <BoardColumn>
+          <BoardColumnHeader title="Backlog" count={tasks.length} />
+          <BoardColumnBody>
+            {tasks.map((task) => <TaskCard key={task.id} task={task} className="shrink-0" />)}
+          </BoardColumnBody>
+          <BoardColumnFooter>
+            <QuickAdd />
+          </BoardColumnFooter>
+        </BoardColumn>
+      </Board>
+    </div>
+    ```
+  </Tab>
+</Tabs>
+
+#### Drag and drop
+
+Wire up any drag-and-drop library. Pass the droppable ref and props to `BoardColumnBody` and set `isDropTarget` while a card hovers over it to highlight the column. To scroll the board while a card is dragged near its left or right edge, give `Board` a `ref` and pass it to `useBoardAutoScroll` along with the drag state. The board keeps its own drag-to-scroll working alongside your ref.
+
+```tsx
+import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
+import { useRef, useState } from "react";
+
+import { Board, BoardColumn, BoardColumnBody, BoardColumnHeader, useBoardAutoScroll } from "@/components/ui/board";
+
+const TaskBoard = ({ columns, onMove }) => {
+  const boardRef = useRef<HTMLDivElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  useBoardAutoScroll({ isDragging, scrollContainerRef: boardRef });
+
+  return (
+    <DragDropContext
+      onDragStart={() => setIsDragging(true)}
+      onDragEnd={(result) => {
+        setIsDragging(false);
+        onMove(result);
+      }}
+    >
+      <Board ref={boardRef} bounded stackOnMobile={false}>
+        {columns.map((column) => (
+          <BoardColumn key={column.id}>
+            <BoardColumnHeader title={column.title} count={column.tasks.length} />
+            <Droppable droppableId={column.id}>
+              {(provided, snapshot) => (
+                <BoardColumnBody
+                  ref={provided.innerRef}
+                  {...provided.droppableProps}
+                  isDropTarget={snapshot.isDraggingOver}
+                >
+                  {column.tasks.map((task, index) => (
+                    <Draggable key={task.id} draggableId={task.id} index={index}>
+                      {(provided) => (
+                        <div ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps}>
+                          {task.title}
+                        </div>
+                      )}
+                    </Draggable>
+                  ))}
+                  {provided.placeholder}
+                </BoardColumnBody>
+              )}
+            </Droppable>
+          </BoardColumn>
+        ))}
+      </Board>
+    </DragDropContext>
+  );
+};
+```
+
+`useBoardAutoScroll` takes `edgeThreshold` (how close to an edge scrolling starts, default 150 pixels) and `maxScrollSpeed` (default 25 pixels per frame).
+
+#### Loading
+
+`BoardSkeleton` shows a board-shaped placeholder while columns load. Set `columns` and `cardsPerColumn` to match the expected board, and `label` to change what screen readers announce. It accepts the same layout props as `Board`, such as `bounded`.
+
+<Tabs items={["Preview", "Code"]} className="mt-4">
+  <Tab value="Preview">
+    <BoardSkeleton columns={3} cardsPerColumn={2} />
+  </Tab>
+  <Tab value="Code">
+    ```tsx
+    import { BoardSkeleton } from "@/components/ui/board";
+
+    <BoardSkeleton columns={3} cardsPerColumn={2} />
+    ```
+  </Tab>
+</Tabs>
