@@ -19,15 +19,20 @@ import {
   base64Bytes,
   documentFileProblem,
   documentTypeOf,
+  encodeScaled,
   fitWithin,
   fromDataUrl,
+  hasTransparency,
   imageFileProblem,
   prepareAttachment,
   prepareDocument,
   useAttachments,
 } from "@/registry/thornberry/components/attachment-composer";
 
-import type { ComposerAttachment } from "@/registry/thornberry/components/attachment-composer";
+import type {
+  ComposerAttachment,
+  DrawnImage,
+} from "@/registry/thornberry/components/attachment-composer";
 
 afterEach(cleanup);
 
@@ -126,6 +131,88 @@ describe("file checks", () => {
     for (const type of ["image/png", "application/pdf", ".md", ".csv"]) {
       expect(ATTACH_ACCEPT).toContain(type);
     }
+  });
+});
+
+/**
+ * A fake canvas: draws record their size, every pixel has `alpha`, and a PNG
+ * encodes to `pngBytes(width)` bytes
+ */
+const fakeDraw = (alpha: number, pngBytes: (width: number) => number) => {
+  const sizes: { width: number; height: number }[] = [];
+  const draw = (width: number, height: number): DrawnImage => {
+    sizes.push({ width, height });
+
+    return {
+      pixels: () => [10, 20, 30, 255, 10, 20, 30, alpha],
+      encode: (type) =>
+        `data:${type};base64,${"A".repeat(Math.ceil((pngBytes(width) * 4) / 3))}`,
+    };
+  };
+
+  return { draw, sizes };
+};
+
+describe("encodeScaled", () => {
+  test("finds transparent pixels", () => {
+    expect(hasTransparency([0, 0, 0, 255, 9, 9, 9, 255])).toBe(false);
+    expect(hasTransparency([0, 0, 0, 255, 9, 9, 9, 0])).toBe(true);
+    expect(hasTransparency([0, 0, 0, 254])).toBe(true);
+  });
+
+  test("keeps a transparent image transparent, as PNG, never JPEG", () => {
+    const { draw, sizes } = fakeDraw(0, () => 500_000);
+    const url = encodeScaled({ width: 3000, height: 1500 }, draw);
+
+    expect(url?.startsWith("data:image/png;base64,")).toBe(true);
+    expect(sizes).toEqual([{ width: 1568, height: 784 }]);
+  });
+
+  test("draws a transparent image smaller until it fits the byte limit", () => {
+    const { draw, sizes } = fakeDraw(0, (width) =>
+      width > 1000 ? 3_000_000 : 1_000_000,
+    );
+    const url = encodeScaled({ width: 3000, height: 1500 }, draw);
+
+    expect(url?.startsWith("data:image/png;base64,")).toBe(true);
+    expect(sizes.map((size) => size.width)).toEqual([1568, 1176, 882]);
+  });
+
+  test("gives up on a transparent image that never fits", () => {
+    const { draw, sizes } = fakeDraw(0, () => 3_000_000);
+
+    expect(encodeScaled({ width: 3000, height: 1500 }, draw)).toBeNull();
+    expect(sizes).toHaveLength(5);
+  });
+
+  test("encodes an opaque image as JPEG, without checking a JPEG's pixels", () => {
+    const opaque = fakeDraw(255, () => 500_000);
+
+    expect(
+      encodeScaled({ width: 3000, height: 1500 }, opaque.draw)?.startsWith(
+        "data:image/jpeg;base64,",
+      ),
+    ).toBe(true);
+
+    const pixels = mock(() => [0, 0, 0, 0]);
+    const jpeg = encodeScaled(
+      { width: 3000, height: 1500 },
+      () => ({ pixels, encode: (type) => `data:${type};base64,QUJD` }),
+      undefined,
+      true,
+    );
+
+    expect(jpeg).toBe("data:image/jpeg;base64,QUJD");
+    expect(pixels).not.toHaveBeenCalled();
+  });
+
+  test("refuses when the browser can't encode PNG", () => {
+    expect(
+      encodeScaled({ width: 3000, height: 1500 }, () => ({
+        pixels: () => [0, 0, 0, 0],
+        encode: () => "data:,",
+      })),
+    ).toBeNull();
   });
 });
 

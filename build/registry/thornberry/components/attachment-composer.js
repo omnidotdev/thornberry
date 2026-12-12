@@ -11,6 +11,8 @@ import {
   fitWithin2,
   fromDataUrl2,
   base64Bytes2,
+  hasTransparency2,
+  encodeScaled2,
   prepareImage2,
   prepareDocument2,
   prepareAttachment2,
@@ -20,7 +22,7 @@ import {
   AttachmentList2,
   AttachmentError2,
   AttachmentDropOverlay2
-} from "../../../chunks/ai-describe-panel-7zrgbtds.js";
+} from "../../../chunks/ai-describe-panel-sxg7324a.js";
 export {
   ATTACHMENT_DOCUMENT_TYPES2 as ATTACHMENT_DOCUMENT_TYPES,
   ATTACHMENT_IMAGE_TYPES2 as ATTACHMENT_IMAGE_TYPES,
@@ -35,8 +37,10 @@ export {
   base64Bytes2 as base64Bytes,
   documentFileProblem2 as documentFileProblem,
   documentTypeOf2 as documentTypeOf,
+  encodeScaled2 as encodeScaled,
   fitWithin2 as fitWithin,
   fromDataUrl2 as fromDataUrl,
+  hasTransparency2 as hasTransparency,
   imageFileProblem2 as imageFileProblem,
   isAttachmentImageType2 as isAttachmentImageType,
   prepareAttachment2 as prepareAttachment,

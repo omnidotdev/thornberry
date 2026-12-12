@@ -100,10 +100,36 @@ export declare const fromDataUrl: (url: string) => {
 } | null;
 /** Decoded byte length of base64 text */
 export declare const base64Bytes: (data: string) => number;
+/** Whether any pixel of RGBA image data is not fully opaque */
+export declare const hasTransparency: (pixels: ArrayLike<number>) => boolean;
+/** An image drawn at one size, ready to inspect and encode */
+export interface DrawnImage {
+    /** Its RGBA pixels */
+    pixels: () => ArrayLike<number>;
+    /** It encoded as a `data:` URL of `type` */
+    encode: (type: "image/jpeg" | "image/png", quality?: number) => string;
+}
+/**
+ * An image scaled to fit the limits, as a `data:` URL. A JPEG can't hold
+ * transparency (its clear pixels turn black, so a logo on a clear background
+ * becomes a black box), so an image with any transparent pixel is encoded as
+ * PNG, drawn smaller until it fits the byte limit; an opaque one is a JPEG
+ * @param size - The image's own size.
+ * @param draw - Draws the image at a size.
+ * @param limits - The edge and byte limits.
+ * @param opaque - The source can't be transparent (a JPEG), so its pixels are
+ * not checked.
+ * @returns The encoded image, or null when it can't be made to fit.
+ */
+export declare const encodeScaled: (size: {
+    width: number;
+    height: number;
+}, draw: (width: number, height: number) => DrawnImage, limits?: AttachmentLimits, opaque?: boolean) => string | null;
 /**
  * Read a picked or pasted image for sending. One small enough and within the
- * edge limit is sent as it is; a larger one is scaled down and re-encoded as
- * JPEG in the browser, so nothing larger than needed leaves the device
+ * edge limit is sent as it is; a larger one is scaled down and re-encoded in
+ * the browser (see {@link encodeScaled}), so nothing larger than needed
+ * leaves the device and a transparent background stays transparent
  */
 export declare const prepareImage: (file: File, limits?: AttachmentLimits) => Promise<PrepareResult>;
 /**
