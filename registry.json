@@ -7,11 +7,11 @@
       "name": "ai-chat-thread",
       "type": "registry:ui",
       "title": "AI Chat Thread",
-      "description": "A conversation surface for AI assistants: role-aligned bubbles, typed message parts (text, thinking, tool calls, attached images and files), a streaming indicator, and a composer with optional attachments. Presentational; the host drives it from any streaming chat hook",
+      "description": "A conversation surface for AI assistants, full page or as a framed panel with a title bar: the user's messages in tinted bubbles and the assistant's as plain prose, typed message parts (text, thinking, tool-call cards with arguments, checked results with links, approvals that confirm destructive actions, attached images and files), a streaming indicator, and a composer with optional attachments. Presentational; the host drives it from any streaming chat hook and brands it through its theme tokens",
       "dependencies": ["lucide-react"],
       "registryDependencies": [
         "button",
-        "badge",
+        "confirm-dialog",
         "prompt-suggestions",
         "attachment-composer"
       ],
@@ -377,6 +377,20 @@
       "files": [
         {
           "path": "src/registry/thornberry/components/dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm Dialog",
+      "description": "A confirmation gate for a destructive or irreversible action: names the target, uses a destructive confirm button, can require typing the target's name, and cannot be dismissed while the action is in flight",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["button", "dialog", "input"],
+      "files": [
+        {
+          "path": "src/registry/thornberry/components/confirm-dialog.tsx",
           "type": "registry:ui"
         }
       ]

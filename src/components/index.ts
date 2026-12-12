@@ -1,3 +1,7 @@
+export {
+  AiChatApprovalExample,
+  default as AiChatThreadExample,
+} from "./ai-chat-thread";
 export { default as AngleSlider } from "./angle-slider";
 export { default as ColorPicker } from "./color-picker";
 export { default as Combobox } from "./combobox";

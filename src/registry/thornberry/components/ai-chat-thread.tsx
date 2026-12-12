@@ -1,7 +1,8 @@
-import { ArrowUp, Bot, FileText, Loader2, User, Wrench } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ArrowUp, Bot, Loader2, MessageSquareMore, User } from "lucide-react";
+import { useEffect, useId, useRef } from "react";
 
 import { cn } from "@/lib/utils";
+import { MessageParts } from "@/registry/thornberry/components/ai-chat-parts";
 import {
   ATTACH_ACCEPT,
   ATTACH_IMAGES_ACCEPT,
@@ -10,33 +11,20 @@ import {
   AttachmentError,
   AttachmentList,
 } from "@/registry/thornberry/components/attachment-composer";
-import { Badge } from "@/registry/thornberry/components/badge";
 import { Button } from "@/registry/thornberry/components/button";
 import { PromptSuggestions } from "@/registry/thornberry/components/prompt-suggestions";
 
 import type { ComponentProps, ReactNode } from "react";
+import type { ChatPart } from "@/registry/thornberry/components/ai-chat-parts";
 import type { AttachmentsController } from "@/registry/thornberry/components/attachment-composer";
 import type { PromptSuggestion } from "@/registry/thornberry/components/prompt-suggestions";
 
-/**
- * One ordered piece of a chat message. Mirrors the typed-parts model common to
- * streaming chat SDKs: plain text, model thinking, a tool call, and its result.
- * Map your SDK's message parts onto this shape
- */
-export type ChatPart =
-  | { type: "text"; text: string }
-  | { type: "thinking"; text: string }
-  | {
-      type: "tool-call";
-      name: string;
-      status?: "pending" | "done" | "error";
-      detail?: string;
-    }
-  | { type: "tool-result"; name: string; ok?: boolean; detail?: string }
-  /** An image sent with the message: a URL or `data:` URL to show */
-  | { type: "image"; src: string; name?: string }
-  /** A file sent with the message, shown by its name */
-  | { type: "file"; name: string; detail?: string };
+export type {
+  ChatApprovalState,
+  ChatPart,
+  ChatResultItem,
+  ChatToolArg,
+} from "@/registry/thornberry/components/ai-chat-parts";
 
 export interface ChatMessage {
   id: string;
@@ -113,6 +101,25 @@ export interface AiChatThreadProps {
   attachments?: AttachmentsController;
   /** Tooltip for the attach button: what can be attached and where it goes */
   attachTitle?: string;
+  /**
+   * `plain` (the default) fills its container, with an avatar beside each
+   * message, for a full-page chat. `panel` is a framed card for a drawer or a
+   * dashboard: rounded, bordered, and raised, without avatars
+   */
+  variant?: "plain" | "panel";
+  /** Heading in the title bar. The bar shows when a title or accessory is set */
+  title?: ReactNode;
+  /**
+   * Glyph before the title, e.g. the product's mark. Defaults to a chat bubble;
+   * pass `null` for none
+   */
+  titleIcon?: ReactNode;
+  /** Content at the end of the title bar, e.g. a "Beta" badge or a close button */
+  headerAccessory?: ReactNode;
+  /** Run an approved action: called with the approval part's `id` */
+  onApprove?: (id: string) => void;
+  /** Turn down an action: called with the approval part's `id` */
+  onDecline?: (id: string) => void;
 }
 
 /** The subset of a keydown event the composer needs */
@@ -161,7 +168,7 @@ const isTouchKeyboard = (): boolean =>
 const Composer = ({ className, ...props }: ComponentProps<"textarea">) => (
   <textarea
     className={cn(
-      "flex max-h-40 min-h-11 w-full resize-none rounded-md border border-input bg-transparent px-3 py-2.5 text-sm shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
+      "flex max-h-40 min-h-11 w-full resize-none rounded-md border border-input bg-transparent px-3 py-2.5 text-sm shadow-xs outline-none transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
       className,
     )}
     {...props}
@@ -178,105 +185,22 @@ const TypingIndicator = () => (
     {[0, 1, 2].map((i) => (
       <span
         key={i}
-        className="bg-muted-foreground/60 size-1.5 animate-bounce rounded-full"
+        className="bg-muted-foreground/60 size-1.5 animate-bounce rounded-full motion-reduce:animate-none"
         style={{ animationDelay: `${i * 0.15}s` }}
       />
     ))}
   </div>
 );
 
-const toolStatusVariant = (status?: "pending" | "done" | "error") =>
-  status === "error"
-    ? "destructive"
-    : status === "done"
-      ? "secondary"
-      : "outline";
-
-/** Render one message's ordered parts. */
-const MessageParts = ({
-  parts,
-  renderText,
-}: {
-  parts: ChatPart[];
-  renderText?: (text: string) => ReactNode;
-}) => (
-  <div className="space-y-1.5">
-    {parts.map((part, index) => {
-      const key = `${part.type}-${index}`;
-      if (part.type === "text") {
-        return (
-          <div key={key} className="text-sm break-words whitespace-pre-wrap">
-            {renderText ? renderText(part.text) : part.text}
-          </div>
-        );
-      }
-      if (part.type === "thinking") {
-        return (
-          <div
-            key={key}
-            className="text-muted-foreground text-xs break-words whitespace-pre-wrap italic"
-          >
-            {part.text}
-          </div>
-        );
-      }
-      if (part.type === "image") {
-        return (
-          <img
-            key={key}
-            src={part.src}
-            alt={part.name ? `Attached image: ${part.name}` : "Attached image"}
-            className="border-border max-h-48 max-w-full rounded-md border object-contain"
-          />
-        );
-      }
-      if (part.type === "file") {
-        return (
-          <div
-            key={key}
-            className="border-border bg-background/60 text-foreground flex max-w-full items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs"
-          >
-            <FileText className="size-4 shrink-0" aria-hidden="true" />
-            <span className="truncate" title={part.name}>
-              {part.name}
-            </span>
-            {part.detail && (
-              <span className="text-muted-foreground shrink-0">
-                {part.detail}
-              </span>
-            )}
-          </div>
-        );
-      }
-      // tool-call / tool-result
-      const isResult = part.type === "tool-result";
-      const variant = isResult
-        ? part.ok === false
-          ? "destructive"
-          : "secondary"
-        : toolStatusVariant(part.status);
-      return (
-        <div key={key} className="flex items-center gap-2 text-xs">
-          <Badge variant={variant} className="gap-1">
-            <Wrench className="size-3" />
-            {part.name}
-          </Badge>
-          {part.detail && (
-            <span className="text-muted-foreground truncate">
-              {part.detail}
-            </span>
-          )}
-        </div>
-      );
-    })}
-  </div>
-);
-
 /**
  * Chat thread: the shared conversation surface for the fleet's AI assistants
- * (Beacon's Omni chat) and the agentic describe-validate-repair loop. A
- * scrollable message list with role-aligned bubbles, typed message parts (text,
- * thinking, tool calls), a streaming indicator, and an auto-growing composer.
+ * (Beacon's Omni chat, a product's in-app assistant) and the agentic
+ * describe-validate-repair loop. A scrollable message list with the user's
+ * messages in tinted bubbles and the assistant's as plain prose, typed message
+ * parts (text, thinking, tool-call cards, checked results, approvals), a
+ * streaming indicator, and an auto-growing composer. Brand comes from the
+ * host's tokens: `--primary`, `--card`, `--background`, `--success`, and
+ * `--primary-text`.
  *
  * Presentational only: the host drives it from any streaming chat hook, mapping
  * that hook's messages onto `ChatMessage`/`ChatPart` and passing `status` and
@@ -301,9 +225,18 @@ const AiChatThread = ({
   suggestionCount,
   attachments,
   attachTitle,
+  variant = "plain",
+  title,
+  titleIcon,
+  headerAccessory,
+  onApprove,
+  onDecline,
 }: AiChatThreadProps) => {
-  const endRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
+  const titleId = useId();
+  const isPanel = variant === "panel";
+  const hasHeader = Boolean(title || headerAccessory);
   const showSuggestions =
     messages.length === 0 &&
     input.trim().length === 0 &&
@@ -333,43 +266,90 @@ const AiChatThread = ({
     </div>
   );
 
+  // A panel is compact, so it drops avatars and lets the bubbles carry the roles
   const avatarFor = (message: ChatMessage) =>
-    renderAvatar?.(message) ?? defaultAvatar(message.role);
+    isPanel ? null : (renderAvatar?.(message) ?? defaultAvatar(message.role));
 
-  // Keep the latest message (and the streaming tail) in view
+  // Keep the latest message (and the streaming tail) in view. Scroll the list
+  // itself so a thread embedded in a longer page never moves the page
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll on new messages or stream ticks
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
   }, [messages, status]);
 
+  const Root = title ? "section" : "div";
+
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+    <Root
+      aria-labelledby={title ? titleId : undefined}
+      className={cn(
+        "flex h-full min-h-0 flex-col",
+        isPanel &&
+          "fade-in-0 slide-in-from-bottom-5 animate-in overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl duration-500 motion-reduce:animate-none",
+      )}
+    >
+      {hasHeader && (
+        <div className="border-border flex min-h-12 shrink-0 items-center gap-2.5 border-b px-4 py-2.5">
+          {titleIcon === undefined ? (
+            <MessageSquareMore
+              className="text-muted-foreground size-5 shrink-0"
+              aria-hidden
+            />
+          ) : (
+            titleIcon
+          )}
+          {title && (
+            <h2
+              id={titleId}
+              className="text-foreground min-w-0 truncate text-sm font-semibold"
+            >
+              {title}
+            </h2>
+          )}
+          {headerAccessory && (
+            <div className="text-muted-foreground ml-auto flex shrink-0 items-center gap-2 text-xs font-medium">
+              {headerAccessory}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div
+        ref={listRef}
+        className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4"
+      >
         {messages.length === 0 && emptyState ? (
-          <div className="text-muted-foreground flex h-full items-center justify-center text-center text-sm">
+          <div className="text-muted-foreground flex flex-1 items-center justify-center text-center text-sm">
             {emptyState}
           </div>
         ) : (
           messages.map((message) => {
             const isUser = message.role === "user";
+
             return (
               <div
                 key={message.id}
                 className={cn(
-                  "flex gap-3",
-                  isUser ? "flex-row-reverse" : "flex-row",
+                  "fade-in-0 slide-in-from-bottom-2 flex animate-in gap-3 duration-300 motion-reduce:animate-none",
+                  isUser ? "flex-row-reverse pl-12" : "flex-row",
                 )}
               >
                 {avatarFor(message)}
                 <div
                   className={cn(
-                    "max-w-[80%] rounded-lg px-3 py-2",
+                    "flex min-w-0 max-w-prose flex-col gap-3",
                     isUser
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-foreground",
+                      ? "rounded-2xl rounded-br-sm border border-primary/40 bg-primary/20 px-4 py-2.5 text-foreground"
+                      : "flex-1 text-foreground",
                   )}
                 >
-                  <MessageParts parts={message.parts} renderText={renderText} />
+                  <MessageParts
+                    parts={message.parts}
+                    renderText={renderText}
+                    onApprove={onApprove}
+                    onDecline={onDecline}
+                  />
                 </div>
               </div>
             );
@@ -379,13 +359,11 @@ const AiChatThread = ({
         {status === "streaming" && (
           <div className="flex gap-3">
             {avatarFor({ id: "__streaming__", role: "assistant", parts: [] })}
-            <div className="bg-muted rounded-lg px-3 py-2">
+            <div className="py-1">
               <TypingIndicator />
             </div>
           </div>
         )}
-
-        <div ref={endRef} />
       </div>
 
       {notice && (
@@ -468,7 +446,7 @@ const AiChatThread = ({
             aria-label="Send message"
           >
             {busy ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
             ) : (
               <ArrowUp className="size-4" />
             )}
@@ -481,7 +459,7 @@ const AiChatThread = ({
           </div>
         )}
       </div>
-    </div>
+    </Root>
   );
 };
 

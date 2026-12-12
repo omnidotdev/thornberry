@@ -30,10 +30,10 @@ import {
 import"../../../chunks/ai-describe-panel-yckmtxnx.js";
 import {
   AvatarUpload2
-} from "../../../chunks/ai-describe-panel-xxc3s1nx.js";
+} from "../../../chunks/ai-describe-panel-vzrzj3by.js";
 import {
   BannerUpload2
-} from "../../../chunks/ai-describe-panel-71xvj6dd.js";
+} from "../../../chunks/ai-describe-panel-epcjnp5y.js";
 import {
   Select2,
   SelectControl2,
@@ -50,7 +50,7 @@ import {
 } from "../../../chunks/ai-describe-panel-6t9yeg4q.js";
 import {
   AccountOrganizationTeams2
-} from "../../../chunks/ai-describe-panel-ptwqwjjh.js";
+} from "../../../chunks/ai-describe-panel-gcmk2w59.js";
 import {
   Badge2
 } from "../../../chunks/ai-describe-panel-mn2q46hh.js";

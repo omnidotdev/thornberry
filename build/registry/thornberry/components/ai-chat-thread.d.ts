@@ -1,40 +1,8 @@
 import type { ReactNode } from "react";
+import type { ChatPart } from "../../../registry/thornberry/components/ai-chat-parts";
 import type { AttachmentsController } from "../../../registry/thornberry/components/attachment-composer";
 import type { PromptSuggestion } from "../../../registry/thornberry/components/prompt-suggestions";
-/**
- * One ordered piece of a chat message. Mirrors the typed-parts model common to
- * streaming chat SDKs: plain text, model thinking, a tool call, and its result.
- * Map your SDK's message parts onto this shape
- */
-export type ChatPart = {
-    type: "text";
-    text: string;
-} | {
-    type: "thinking";
-    text: string;
-} | {
-    type: "tool-call";
-    name: string;
-    status?: "pending" | "done" | "error";
-    detail?: string;
-} | {
-    type: "tool-result";
-    name: string;
-    ok?: boolean;
-    detail?: string;
-}
-/** An image sent with the message: a URL or `data:` URL to show */
- | {
-    type: "image";
-    src: string;
-    name?: string;
-}
-/** A file sent with the message, shown by its name */
- | {
-    type: "file";
-    name: string;
-    detail?: string;
-};
+export type { ChatApprovalState, ChatPart, ChatResultItem, ChatToolArg, } from "../../../registry/thornberry/components/ai-chat-parts";
 export interface ChatMessage {
     id: string;
     role: "user" | "assistant";
@@ -108,6 +76,25 @@ export interface AiChatThreadProps {
     attachments?: AttachmentsController;
     /** Tooltip for the attach button: what can be attached and where it goes */
     attachTitle?: string;
+    /**
+     * `plain` (the default) fills its container, with an avatar beside each
+     * message, for a full-page chat. `panel` is a framed card for a drawer or a
+     * dashboard: rounded, bordered, and raised, without avatars
+     */
+    variant?: "plain" | "panel";
+    /** Heading in the title bar. The bar shows when a title or accessory is set */
+    title?: ReactNode;
+    /**
+     * Glyph before the title, e.g. the product's mark. Defaults to a chat bubble;
+     * pass `null` for none
+     */
+    titleIcon?: ReactNode;
+    /** Content at the end of the title bar, e.g. a "Beta" badge or a close button */
+    headerAccessory?: ReactNode;
+    /** Run an approved action: called with the approval part's `id` */
+    onApprove?: (id: string) => void;
+    /** Turn down an action: called with the approval part's `id` */
+    onDecline?: (id: string) => void;
 }
 /** The subset of a keydown event the composer needs */
 export interface ComposerKeyEvent {
@@ -131,13 +118,17 @@ export interface ComposerKeyEvent {
 export declare const shouldSendOnKey: (event: ComposerKeyEvent, touchKeyboard: boolean) => boolean;
 /**
  * Chat thread: the shared conversation surface for the fleet's AI assistants
- * (Beacon's Omni chat) and the agentic describe-validate-repair loop. A
- * scrollable message list with role-aligned bubbles, typed message parts (text,
- * thinking, tool calls), a streaming indicator, and an auto-growing composer.
+ * (Beacon's Omni chat, a product's in-app assistant) and the agentic
+ * describe-validate-repair loop. A scrollable message list with the user's
+ * messages in tinted bubbles and the assistant's as plain prose, typed message
+ * parts (text, thinking, tool-call cards, checked results, approvals), a
+ * streaming indicator, and an auto-growing composer. Brand comes from the
+ * host's tokens: `--primary`, `--card`, `--background`, `--success`, and
+ * `--primary-text`.
  *
  * Presentational only: the host drives it from any streaming chat hook, mapping
  * that hook's messages onto `ChatMessage`/`ChatPart` and passing `status` and
  * the send handler. This owns no network, streaming, or tool-execution logic
  */
-declare const AiChatThread: ({ messages, status, input, onInputChange, onSend, placeholder, emptyState, notice, disabled, renderText, renderAvatar, composerAccessory, composerActions, footerHint, suggestions, suggestionCount, attachments, attachTitle, }: AiChatThreadProps) => import("react/jsx-runtime").JSX.Element;
+declare const AiChatThread: ({ messages, status, input, onInputChange, onSend, placeholder, emptyState, notice, disabled, renderText, renderAvatar, composerAccessory, composerActions, footerHint, suggestions, suggestionCount, attachments, attachTitle, variant, title, titleIcon, headerAccessory, onApprove, onDecline, }: AiChatThreadProps) => import("react/jsx-runtime").JSX.Element;
 export { AiChatThread };
