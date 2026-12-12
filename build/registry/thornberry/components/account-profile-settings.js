@@ -14,7 +14,7 @@ import"../../../chunks/ai-describe-panel-jbj1fzyj.js";
 import"../../../chunks/ai-describe-panel-yckmtxnx.js";
 import {
   AvatarUpload2
-} from "../../../chunks/ai-describe-panel-xxc3s1nx.js";
+} from "../../../chunks/ai-describe-panel-vzrzj3by.js";
 import {
   CardRoot2,
   CardHeader2,

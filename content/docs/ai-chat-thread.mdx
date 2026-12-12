@@ -1,0 +1,225 @@
+---
+title: AI Chat Thread
+description: A conversation surface for an AI assistant, with tool-call cards, checked results, and approvals for actions that change things.
+---
+
+import { AiChatApprovalExample, AiChatThreadExample } from "@/components";
+
+<div className="not-prose my-8 h-140 max-w-2xl">
+  <AiChatThreadExample />
+</div>
+
+## Installation
+
+<InstallationTabs filename="ai-chat-thread.json" />
+
+## Usage
+
+```tsx
+import { AiChatThread } from "@/components/ui/ai-chat-thread";
+```
+
+```tsx
+<AiChatThread
+  messages={messages}
+  status={isStreaming ? "streaming" : "idle"}
+  input={input}
+  onInputChange={setInput}
+  onSend={send}
+/>
+```
+
+The thread is presentational. Map the messages from your chat hook onto `ChatMessage` (an `id`, a `role`, and ordered `parts`), pass the streaming `status`, and handle sending. The thread fills its container, so give the container a height.
+
+## Tokens
+
+The thread takes its brand from the host app's theme. Besides the usual palette (`--foreground`, `--muted-foreground`, `--border`, `--destructive`), define these, and map the two new ones in `@theme`:
+
+| Token | Used for |
+|-------|----------|
+| `--primary` | The user's bubble (a 20% tint with a 40% border) and the tool-card border |
+| `--card` | The panel surface |
+| `--background` | Tool and approval cards, a step darker than the panel |
+| `--success` | Check marks beside finished results |
+| `--primary-text` | Tool ids, targets, and links. A primary-hued text color that holds AA contrast on `--card` at small sizes, where `--primary` often does not |
+
+```css
+@theme inline {
+  --color-success: var(--success);
+  --color-primary-text: var(--primary-text);
+}
+
+:root {
+  --success: oklch(0.56 0.15 150);
+  --primary-text: oklch(0.46 0.1 193);
+}
+
+.dark {
+  --success: oklch(0.72 0.19 150);
+  --primary-text: oklch(0.82 0.1 192);
+}
+```
+
+Without them, check marks and links fall back to the surrounding text color.
+
+## Examples
+
+<br />
+
+#### Panel
+
+`variant="panel"` frames the thread as a raised card with a title bar, for a drawer or a dashboard. A panel shows no avatars. `headerAccessory` sits at the end of the bar, for a badge or a close button, and `titleIcon` replaces the chat-bubble glyph (pass `null` for none).
+
+```tsx
+<AiChatThread
+  variant="panel"
+  title="Fractal assistant"
+  headerAccessory={<Badge variant="outline">Beta</Badge>}
+  messages={messages}
+  input={input}
+  onInputChange={setInput}
+  onSend={send}
+/>
+```
+
+The default, `variant="plain"`, fills a full page and shows an avatar beside each message (see `renderAvatar`).
+
+#### Tool calls and results
+
+A `tool-call` part renders as a card: an optional `icon` and `label` for who runs the tool, the tool id as a chip, and its `args` as rows. A call with only a `detail` shows it as the single row. A `tool-result` part with `items` lists what the tool produced, one checked row each; a row with an `href` renders as a link that opens in a new tab.
+
+```tsx
+const parts: ChatPart[] = [
+  {
+    type: "tool-call",
+    name: "deploy_repo",
+    label: "Fractal",
+    icon: <FractalMark />,
+    status: "done",
+    args: [
+      { name: "repoUrl", value: "github.com/larkspur-bakery/storefront" },
+      { name: "withDatabase", value: "true" },
+    ],
+  },
+  {
+    type: "tool-result",
+    name: "deploy_repo",
+    items: [
+      { label: "Project", value: "storefront" },
+      { label: "PostgreSQL database", value: "storefront-db" },
+      { label: "Web service", value: "storefront" },
+      {
+        label: "URL",
+        value: "https://storefront.fractal.dev",
+        href: "https://storefront.fractal.dev",
+      },
+    ],
+  },
+  { type: "text", text: "Building now. The first build takes a few minutes." },
+];
+```
+
+#### Approvals
+
+An `approval` part holds an action until the user decides. Approve calls `onApprove` and Decline calls `onDecline`, each with the part's `id`. Move the part's `state` to `running` while the action is in flight, then to `approved` or `declined`; on a failure, set it back to `pending` with an `error` so the user can retry.
+
+<div className="not-prose my-8 h-140 max-w-2xl">
+  <AiChatApprovalExample />
+</div>
+
+```tsx
+<AiChatThread
+  messages={messages}
+  input={input}
+  onInputChange={setInput}
+  onSend={send}
+  onApprove={(id) => run(id)}
+  onDecline={(id) => decline(id)}
+/>
+```
+
+```tsx
+const part: ChatPart = {
+  type: "approval",
+  id: "replace-env",
+  tone: "destructive",
+  title: "Replace all environment variables",
+  target: "storefront",
+  args: [
+    { name: "Removes", value: "SESSION_SECRET, LEGACY_API_URL" },
+    { name: "Sets", value: "DATABASE_URL" },
+  ],
+  state: "pending",
+};
+```
+
+A `destructive` approval asks again in a confirmation dialog before `onApprove` runs. The dialog names the target ('Replace all environment variables on "storefront"?', or `confirmTitle`), repeats the changes, says the action cannot be undone, and cannot be dismissed while the action is in flight.
+
+#### Full page
+
+```tsx
+<AiChatThread
+  messages={messages}
+  status={status}
+  input={input}
+  onInputChange={setInput}
+  onSend={send}
+  renderText={(text) => <Markdown content={text} />}
+  renderAvatar={(message) =>
+    message.role === "user" ? <UserAvatar /> : <AssistantAvatar />
+  }
+  footerHint="Shift+Enter for a new line"
+/>
+```
+
+`AiChatThread` also takes example prompts (see [Prompt Suggestions](/prompt-suggestions)) and attachments (see [Attachment Composer](/attachment-composer)).
+
+## Behavior
+
+- Enter sends and Shift+Enter inserts a newline. On touch keyboards Enter inserts a newline and the send button sends. Cmd/Ctrl+Enter always sends
+- The list scrolls itself to the newest message, without moving the page around it
+- Messages, the panel, cards, and result rows ease in, and stay still when the system asks for reduced motion
+- Result links open in a new tab, and only web addresses (`http`, `https`) and site-relative paths become links
+- Approve and Decline are ordinary buttons, reachable by keyboard. After Approve, both stay disabled until the host moves the part's `state`, so a second click never runs the action twice
+- While streaming, a typing indicator announces itself to screen readers
+
+## Props
+
+| Prop | Type | Default |
+|------|------|---------|
+| `messages` | `ChatMessage[]` | |
+| `status` | `"idle" \| "submitting" \| "streaming"` | `"idle"` |
+| `input` | `string` | |
+| `onInputChange` | `(value: string) => void` | |
+| `onSend` | `() => void` | |
+| `variant` | `"plain" \| "panel"` | `"plain"` |
+| `title` | `ReactNode` | |
+| `titleIcon` | `ReactNode` | chat bubble |
+| `headerAccessory` | `ReactNode` | |
+| `onApprove` | `(id: string) => void` | |
+| `onDecline` | `(id: string) => void` | |
+| `placeholder` | `string` | `"Send a message"` |
+| `emptyState` | `ReactNode` | |
+| `notice` | `ReactNode` | |
+| `disabled` | `boolean` | `false` |
+| `renderText` | `(text: string) => ReactNode` | plain text |
+| `renderAvatar` | `(message: ChatMessage) => ReactNode` | role icon |
+| `composerAccessory` | `ReactNode` | |
+| `composerActions` | `ReactNode` | |
+| `footerHint` | `ReactNode` | |
+| `suggestions` | `(string \| PromptSuggestion)[]` | |
+| `suggestionCount` | `number` | `4` |
+| `attachments` | `AttachmentsController` | |
+| `attachTitle` | `string` | |
+
+## Parts
+
+| Part | Fields |
+|------|--------|
+| `text` | `text` |
+| `thinking` | `text` |
+| `tool-call` | `name`, `status?` (`"pending" \| "done" \| "error"`), `label?`, `icon?`, `args?: { name, value }[]`, `detail?` |
+| `tool-result` | `name`, `ok?`, `items?: { label, value, href? }[]`, `detail?` |
+| `approval` | `id`, `title`, `state` (`"pending" \| "running" \| "approved" \| "declined"`), `tone?` (`"write" \| "destructive"`), `target?`, `args?`, `approveLabel?`, `confirmTitle?`, `error?` |
+| `image` | `src`, `name?` |
+| `file` | `name`, `detail?` |

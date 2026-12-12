@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 
 import {
   AiChatThread,
@@ -9,6 +15,7 @@ import {
 
 import type {
   ChatMessage,
+  ChatPart,
   ComposerKeyEvent,
 } from "@/registry/thornberry/components/ai-chat-thread";
 import type { ComposerAttachment } from "@/registry/thornberry/components/attachment-composer";
@@ -338,5 +345,370 @@ describe("AiChatThread attachments", () => {
 
     expect(screen.getByAltText("Attached image: a.png")).toBeTruthy();
     expect(screen.getByText("menu.pdf")).toBeTruthy();
+  });
+});
+
+describe("AiChatThread panel", () => {
+  test("frames the thread with a titled bar and its accessory", () => {
+    render(
+      <AiChatThread
+        messages={messages}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        variant="panel"
+        title="Fractal assistant"
+        headerAccessory={<span>Beta</span>}
+        renderAvatar={(m) => <span>avatar:{m.role}</span>}
+      />,
+    );
+
+    expect(
+      screen.getByRole("region", { name: "Fractal assistant" }),
+    ).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Fractal assistant" }));
+    expect(screen.getByText("Beta")).toBeTruthy();
+    // A panel is compact and shows no avatars
+    expect(screen.queryByText(/^avatar:/)).toBeNull();
+  });
+
+  test("shows no title bar by default", () => {
+    render(
+      <AiChatThread
+        messages={messages}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+      />,
+    );
+
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+});
+
+describe("AiChatThread tool calls and results", () => {
+  const deploy: ChatMessage[] = [
+    {
+      id: "a1",
+      role: "assistant",
+      parts: [
+        {
+          type: "tool-call",
+          name: "deploy_repo",
+          label: "Fractal",
+          status: "done",
+          args: [
+            {
+              name: "repoUrl",
+              value: "github.com/larkspur-bakery/storefront",
+            },
+            { name: "withDatabase", value: "true" },
+          ],
+        },
+        {
+          type: "tool-result",
+          name: "deploy_repo",
+          items: [
+            { label: "Project", value: "storefront" },
+            { label: "PostgreSQL database", value: "storefront-db" },
+            {
+              label: "URL",
+              value: "https://storefront.fractal.dev",
+              href: "https://storefront.fractal.dev",
+            },
+            { label: "Docs", value: "unsafe", href: "javascript:alert(1)" },
+          ],
+        },
+      ],
+    },
+  ];
+
+  test("renders a tool card with its label, id, and argument rows", () => {
+    render(
+      <AiChatThread
+        messages={deploy}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+      />,
+    );
+
+    expect(screen.getByText("Fractal")).toBeTruthy();
+    expect(screen.getByText("deploy_repo")).toBeTruthy();
+
+    const repo = screen.getByText("repoUrl");
+    expect(repo.tagName).toBe("DT");
+    expect(repo.nextElementSibling?.textContent).toBe(
+      "github.com/larkspur-bakery/storefront",
+    );
+    expect(
+      screen.getByText("withDatabase").nextElementSibling?.textContent,
+    ).toBe("true");
+  });
+
+  test("lists result items, linking only safe addresses in a new tab", () => {
+    render(
+      <AiChatThread
+        messages={deploy}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+      />,
+    );
+
+    const results = screen.getByText("Project").closest("dl");
+    expect(results?.getAttribute("aria-label")).toBe("deploy_repo");
+    expect(screen.getByText("storefront-db")).toBeTruthy();
+
+    const link = screen.getByRole("link", {
+      name: /https:\/\/storefront\.fractal\.dev/,
+    });
+    expect(link.getAttribute("href")).toBe("https://storefront.fractal.dev");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toContain("noopener");
+
+    // A script address is never a link
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.getByText("unsafe").closest("a")).toBeNull();
+  });
+
+  test("still renders a detail-only tool call, with the detail as its row", () => {
+    render(
+      <AiChatThread
+        messages={[
+          {
+            id: "a1",
+            role: "assistant",
+            parts: [
+              {
+                type: "tool-call",
+                name: "web_search",
+                status: "pending",
+                detail: 'query: "bakery hours"',
+              },
+              {
+                type: "tool-result",
+                name: "web_search",
+                ok: false,
+                detail: "timed out",
+              },
+            ],
+          },
+        ]}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+      />,
+    );
+
+    expect(screen.getAllByText("web_search")).toHaveLength(2);
+    expect(screen.getByText('query: "bakery hours"')).toBeTruthy();
+    expect(screen.getByText("Running")).toBeTruthy();
+    expect(screen.getByText("timed out")).toBeTruthy();
+    expect(screen.getByText("Failed:")).toBeTruthy();
+  });
+});
+
+describe("AiChatThread approvals", () => {
+  // Poll on real timers: testing-library's `waitFor` takes many seconds to see
+  // an Ark dialog unmount under happy-dom, even for a bare `ConfirmDialog`
+  const until = async (check: () => boolean, timeout = 2000) => {
+    const end = Date.now() + timeout;
+    while (!check() && Date.now() < end)
+      await new Promise((resolve) => setTimeout(resolve, 20));
+  };
+  const dialogClosed = () => screen.queryByRole("alertdialog") === null;
+
+  const approval = (
+    overrides: Partial<Extract<ChatPart, { type: "approval" }>> = {},
+  ): ChatMessage[] => [
+    {
+      id: "a1",
+      role: "assistant",
+      parts: [
+        {
+          type: "approval",
+          id: "act-1",
+          title: "Deploy a new project",
+          target: "storefront",
+          args: [{ name: "repoUrl", value: "github.com/larkspur/storefront" }],
+          state: "pending",
+          ...overrides,
+        },
+      ],
+    },
+  ];
+
+  test("approves and declines a write action by its id", () => {
+    const onApprove = mock();
+    const onDecline = mock();
+
+    render(
+      <AiChatThread
+        messages={approval()}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        onApprove={onApprove}
+        onDecline={onDecline}
+      />,
+    );
+
+    const card = screen.getByRole("group", { name: "Deploy a new project" });
+    expect(within(card).getByText("storefront")).toBeTruthy();
+    expect(within(card).getByText("repoUrl")).toBeTruthy();
+
+    fireEvent.click(within(card).getByRole("button", { name: "Decline" }));
+    expect(onDecline).toHaveBeenCalledWith("act-1");
+
+    fireEvent.click(within(card).getByRole("button", { name: "Approve" }));
+    expect(onApprove).toHaveBeenCalledWith("act-1");
+
+    // A second click before the host moves the state on never fires twice
+    fireEvent.click(within(card).getByRole("button", { name: "Approve" }));
+    expect(onApprove).toHaveBeenCalledTimes(1);
+  });
+
+  test("shows the outcome in place of the buttons once decided", () => {
+    const { rerender } = render(
+      <AiChatThread
+        messages={approval({ state: "running" })}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        onApprove={noop}
+        onDecline={noop}
+      />,
+    );
+
+    expect(
+      (screen.getByRole("button", { name: "Approve" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+    expect(
+      (screen.getByRole("button", { name: "Decline" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+
+    rerender(
+      <AiChatThread
+        messages={approval({ state: "approved" })}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        onApprove={noop}
+        onDecline={noop}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+    expect(screen.getByText("Approved")).toBeTruthy();
+  });
+
+  test("confirms a destructive action in a dialog before it runs", async () => {
+    const onApprove = mock();
+    const destructive = approval({
+      tone: "destructive",
+      title: "Replace all environment variables",
+      args: [{ name: "Removes", value: "API_KEY, OLD_FLAG" }],
+    });
+
+    const { rerender } = render(
+      <AiChatThread
+        messages={destructive}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        onApprove={onApprove}
+        onDecline={noop}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    expect(onApprove).not.toHaveBeenCalled();
+
+    const dialog = await screen.findByRole("alertdialog");
+    expect(
+      within(dialog).getByText(
+        'Replace all environment variables on "storefront"?',
+      ),
+    ).toBeTruthy();
+    expect(within(dialog).getByText("API_KEY, OLD_FLAG")).toBeTruthy();
+    expect(within(dialog).getByText("This cannot be undone.")).toBeTruthy();
+
+    const confirm = within(dialog).getByRole("button", { name: "Approve" });
+    expect(confirm.className).toContain("bg-destructive");
+
+    fireEvent.click(confirm);
+    expect(onApprove).toHaveBeenCalledWith("act-1");
+
+    // While the action is in flight the dialog stays up and cannot be cancelled
+    rerender(
+      <AiChatThread
+        messages={approval({
+          tone: "destructive",
+          title: "Replace all environment variables",
+          state: "running",
+        })}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        onApprove={onApprove}
+        onDecline={noop}
+      />,
+    );
+
+    const pending = screen.getByRole("alertdialog");
+    const cancel = within(pending).getByRole("button", { name: "Cancel" });
+    expect((cancel as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.keyDown(pending, { key: "Escape" });
+    await until(dialogClosed, 200);
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+
+    rerender(
+      <AiChatThread
+        messages={approval({
+          tone: "destructive",
+          title: "Replace all environment variables",
+          state: "approved",
+        })}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        onApprove={onApprove}
+        onDecline={noop}
+      />,
+    );
+
+    await until(dialogClosed);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(onApprove).toHaveBeenCalledTimes(1);
+  });
+
+  test("cancelling the dialog runs nothing", async () => {
+    const onApprove = mock();
+
+    render(
+      <AiChatThread
+        messages={approval({ tone: "destructive" })}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        onApprove={onApprove}
+        onDecline={noop}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "Cancel",
+      }),
+    );
+
+    await until(dialogClosed);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(onApprove).not.toHaveBeenCalled();
   });
 });

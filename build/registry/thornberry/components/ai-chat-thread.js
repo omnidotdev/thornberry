@@ -1,4 +1,14 @@
 import {
+  Button2
+} from "../../../chunks/ai-describe-panel-h4yrvya3.js";
+import"../../../chunks/ai-describe-panel-6bn090ct.js";
+import"../../../chunks/ai-describe-panel-hj664zsh.js";
+import"../../../chunks/ai-describe-panel-fa46q8yp.js";
+import"../../../chunks/ai-describe-panel-jbj1fzyj.js";
+import {
+  MessageParts2
+} from "../../../chunks/ai-describe-panel-hgrtezjv.js";
+import {
   ATTACH_ACCEPT2,
   ATTACH_IMAGES_ACCEPT2,
   AttachButton2,
@@ -7,12 +17,6 @@ import {
   AttachmentDropOverlay2
 } from "../../../chunks/ai-describe-panel-7zrgbtds.js";
 import {
-  Badge2
-} from "../../../chunks/ai-describe-panel-mn2q46hh.js";
-import {
-  Button2
-} from "../../../chunks/ai-describe-panel-h4yrvya3.js";
-import {
   PromptSuggestions2
 } from "../../../chunks/ai-describe-panel-jw4jqx45.js";
 import {
@@ -20,8 +24,8 @@ import {
 } from "../../../chunks/ai-describe-panel-81fr4sax.js";
 
 // src/registry/thornberry/components/ai-chat-thread.tsx
-import { ArrowUp, Bot, FileText, Loader2, User, Wrench } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ArrowUp, Bot, Loader2, MessageSquareMore, User } from "lucide-react";
+import { useEffect, useId, useRef } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
 var shouldSendOnKey = (event, touchKeyboard) => {
   if (event.key !== "Enter")
@@ -36,7 +40,7 @@ var shouldSendOnKey = (event, touchKeyboard) => {
 };
 var isTouchKeyboard = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
 var Composer = ({ className, ...props }) => /* @__PURE__ */ jsx("textarea", {
-  className: cn("flex max-h-40 min-h-11 w-full resize-none rounded-md border border-input bg-transparent px-3 py-2.5 text-sm shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50", className),
+  className: cn("flex max-h-40 min-h-11 w-full resize-none rounded-md border border-input bg-transparent px-3 py-2.5 text-sm shadow-xs outline-none transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50", className),
   ...props
 });
 var TypingIndicator = () => /* @__PURE__ */ jsx("div", {
@@ -44,79 +48,9 @@ var TypingIndicator = () => /* @__PURE__ */ jsx("div", {
   role: "status",
   "aria-label": "Assistant is typing",
   children: [0, 1, 2].map((i) => /* @__PURE__ */ jsx("span", {
-    className: "bg-muted-foreground/60 size-1.5 animate-bounce rounded-full",
+    className: "bg-muted-foreground/60 size-1.5 animate-bounce rounded-full motion-reduce:animate-none",
     style: { animationDelay: `${i * 0.15}s` }
   }, i))
-});
-var toolStatusVariant = (status) => status === "error" ? "destructive" : status === "done" ? "secondary" : "outline";
-var MessageParts = ({
-  parts,
-  renderText
-}) => /* @__PURE__ */ jsx("div", {
-  className: "space-y-1.5",
-  children: parts.map((part, index) => {
-    const key = `${part.type}-${index}`;
-    if (part.type === "text") {
-      return /* @__PURE__ */ jsx("div", {
-        className: "text-sm break-words whitespace-pre-wrap",
-        children: renderText ? renderText(part.text) : part.text
-      }, key);
-    }
-    if (part.type === "thinking") {
-      return /* @__PURE__ */ jsx("div", {
-        className: "text-muted-foreground text-xs break-words whitespace-pre-wrap italic",
-        children: part.text
-      }, key);
-    }
-    if (part.type === "image") {
-      return /* @__PURE__ */ jsx("img", {
-        src: part.src,
-        alt: part.name ? `Attached image: ${part.name}` : "Attached image",
-        className: "border-border max-h-48 max-w-full rounded-md border object-contain"
-      }, key);
-    }
-    if (part.type === "file") {
-      return /* @__PURE__ */ jsxs("div", {
-        className: "border-border bg-background/60 text-foreground flex max-w-full items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs",
-        children: [
-          /* @__PURE__ */ jsx(FileText, {
-            className: "size-4 shrink-0",
-            "aria-hidden": "true"
-          }),
-          /* @__PURE__ */ jsx("span", {
-            className: "truncate",
-            title: part.name,
-            children: part.name
-          }),
-          part.detail && /* @__PURE__ */ jsx("span", {
-            className: "text-muted-foreground shrink-0",
-            children: part.detail
-          })
-        ]
-      }, key);
-    }
-    const isResult = part.type === "tool-result";
-    const variant = isResult ? part.ok === false ? "destructive" : "secondary" : toolStatusVariant(part.status);
-    return /* @__PURE__ */ jsxs("div", {
-      className: "flex items-center gap-2 text-xs",
-      children: [
-        /* @__PURE__ */ jsxs(Badge2, {
-          variant,
-          className: "gap-1",
-          children: [
-            /* @__PURE__ */ jsx(Wrench, {
-              className: "size-3"
-            }),
-            part.name
-          ]
-        }),
-        part.detail && /* @__PURE__ */ jsx("span", {
-          className: "text-muted-foreground truncate",
-          children: part.detail
-        })
-      ]
-    }, key);
-  })
 });
 var AiChatThread = ({
   messages,
@@ -136,10 +70,19 @@ var AiChatThread = ({
   suggestions,
   suggestionCount,
   attachments,
-  attachTitle
+  attachTitle,
+  variant = "plain",
+  title,
+  titleIcon,
+  headerAccessory,
+  onApprove,
+  onDecline
 }) => {
-  const endRef = useRef(null);
+  const listRef = useRef(null);
   const composerRef = useRef(null);
+  const titleId = useId();
+  const isPanel = variant === "panel";
+  const hasHeader = Boolean(title || headerAccessory);
   const showSuggestions = messages.length === 0 && input.trim().length === 0 && Boolean(suggestions?.length);
   const busy = status === "submitting" || status === "streaming";
   const attached = attachments?.attachments.length ?? 0;
@@ -153,30 +96,55 @@ var AiChatThread = ({
       className: "size-4"
     })
   });
-  const avatarFor = (message) => renderAvatar?.(message) ?? defaultAvatar(message.role);
+  const avatarFor = (message) => isPanel ? null : renderAvatar?.(message) ?? defaultAvatar(message.role);
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
+    const list = listRef.current;
+    if (list)
+      list.scrollTop = list.scrollHeight;
   }, [messages, status]);
-  return /* @__PURE__ */ jsxs("div", {
-    className: "flex h-full min-h-0 flex-col",
+  const Root = title ? "section" : "div";
+  return /* @__PURE__ */ jsxs(Root, {
+    "aria-labelledby": title ? titleId : undefined,
+    className: cn("flex h-full min-h-0 flex-col", isPanel && "fade-in-0 slide-in-from-bottom-5 animate-in overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl duration-500 motion-reduce:animate-none"),
     children: [
+      hasHeader && /* @__PURE__ */ jsxs("div", {
+        className: "border-border flex min-h-12 shrink-0 items-center gap-2.5 border-b px-4 py-2.5",
+        children: [
+          titleIcon === undefined ? /* @__PURE__ */ jsx(MessageSquareMore, {
+            className: "text-muted-foreground size-5 shrink-0",
+            "aria-hidden": true
+          }) : titleIcon,
+          title && /* @__PURE__ */ jsx("h2", {
+            id: titleId,
+            className: "text-foreground min-w-0 truncate text-sm font-semibold",
+            children: title
+          }),
+          headerAccessory && /* @__PURE__ */ jsx("div", {
+            className: "text-muted-foreground ml-auto flex shrink-0 items-center gap-2 text-xs font-medium",
+            children: headerAccessory
+          })
+        ]
+      }),
       /* @__PURE__ */ jsxs("div", {
-        className: "min-h-0 flex-1 space-y-4 overflow-y-auto p-4",
+        ref: listRef,
+        className: "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4",
         children: [
           messages.length === 0 && emptyState ? /* @__PURE__ */ jsx("div", {
-            className: "text-muted-foreground flex h-full items-center justify-center text-center text-sm",
+            className: "text-muted-foreground flex flex-1 items-center justify-center text-center text-sm",
             children: emptyState
           }) : messages.map((message) => {
             const isUser = message.role === "user";
             return /* @__PURE__ */ jsxs("div", {
-              className: cn("flex gap-3", isUser ? "flex-row-reverse" : "flex-row"),
+              className: cn("fade-in-0 slide-in-from-bottom-2 flex animate-in gap-3 duration-300 motion-reduce:animate-none", isUser ? "flex-row-reverse pl-12" : "flex-row"),
               children: [
                 avatarFor(message),
                 /* @__PURE__ */ jsx("div", {
-                  className: cn("max-w-[80%] rounded-lg px-3 py-2", isUser ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"),
-                  children: /* @__PURE__ */ jsx(MessageParts, {
+                  className: cn("flex min-w-0 max-w-prose flex-col gap-3", isUser ? "rounded-2xl rounded-br-sm border border-primary/40 bg-primary/20 px-4 py-2.5 text-foreground" : "flex-1 text-foreground"),
+                  children: /* @__PURE__ */ jsx(MessageParts2, {
                     parts: message.parts,
-                    renderText
+                    renderText,
+                    onApprove,
+                    onDecline
                   })
                 })
               ]
@@ -187,13 +155,10 @@ var AiChatThread = ({
             children: [
               avatarFor({ id: "__streaming__", role: "assistant", parts: [] }),
               /* @__PURE__ */ jsx("div", {
-                className: "bg-muted rounded-lg px-3 py-2",
+                className: "py-1",
                 children: /* @__PURE__ */ jsx(TypingIndicator, {})
               })
             ]
-          }),
-          /* @__PURE__ */ jsx("div", {
-            ref: endRef
           })
         ]
       }),
@@ -272,7 +237,7 @@ var AiChatThread = ({
                 disabled: !canSend,
                 "aria-label": "Send message",
                 children: busy ? /* @__PURE__ */ jsx(Loader2, {
-                  className: "size-4 animate-spin"
+                  className: "size-4 animate-spin motion-reduce:animate-none"
                 }) : /* @__PURE__ */ jsx(ArrowUp, {
                   className: "size-4"
                 })
