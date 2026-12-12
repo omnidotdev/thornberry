@@ -15,7 +15,7 @@ import {
   AttachmentList2,
   AttachmentError2,
   AttachmentDropOverlay2
-} from "../../../chunks/ai-describe-panel-7zrgbtds.js";
+} from "../../../chunks/ai-describe-panel-sxg7324a.js";
 import {
   PromptSuggestions2
 } from "../../../chunks/ai-describe-panel-jw4jqx45.js";

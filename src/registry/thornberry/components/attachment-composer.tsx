@@ -234,10 +234,98 @@ const newId = () =>
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
+/** Whether any pixel of RGBA image data is not fully opaque */
+export const hasTransparency = (pixels: ArrayLike<number>): boolean => {
+  for (let i = 3; i < pixels.length; i += 4) {
+    if ((pixels[i] ?? 255) < 255) return true;
+  }
+
+  return false;
+};
+
+/** An image drawn at one size, ready to inspect and encode */
+export interface DrawnImage {
+  /** Its RGBA pixels */
+  pixels: () => ArrayLike<number>;
+  /** It encoded as a `data:` URL of `type` */
+  encode: (type: "image/jpeg" | "image/png", quality?: number) => string;
+}
+
+/** How much smaller each retry draws an image that is still too large */
+const SHRINK = 0.75;
+
+/** Most times a transparent image is drawn smaller to fit the byte limit */
+const MAX_SHRINKS = 4;
+
+/**
+ * An image scaled to fit the limits, as a `data:` URL. A JPEG can't hold
+ * transparency (its clear pixels turn black, so a logo on a clear background
+ * becomes a black box), so an image with any transparent pixel is encoded as
+ * PNG, drawn smaller until it fits the byte limit; an opaque one is a JPEG
+ * @param size - The image's own size.
+ * @param draw - Draws the image at a size.
+ * @param limits - The edge and byte limits.
+ * @param opaque - The source can't be transparent (a JPEG), so its pixels are
+ * not checked.
+ * @returns The encoded image, or null when it can't be made to fit.
+ */
+export const encodeScaled = (
+  size: { width: number; height: number },
+  draw: (width: number, height: number) => DrawnImage,
+  limits: AttachmentLimits = DEFAULT_ATTACHMENT_LIMITS,
+  opaque = false,
+): string | null => {
+  let fitted = fitWithin(size.width, size.height, limits.maxImageEdge);
+  let drawn = draw(fitted.width, fitted.height);
+
+  if (opaque || !hasTransparency(drawn.pixels())) {
+    return drawn.encode("image/jpeg", 0.85);
+  }
+
+  for (let shrinks = 0; ; shrinks++) {
+    const url = drawn.encode("image/png");
+    const parsed = fromDataUrl(url);
+
+    // a browser that can't encode PNG hands back something else
+    if (parsed?.mediaType !== "image/png") return null;
+
+    if (base64Bytes(parsed.data) <= limits.maxImageBytes) return url;
+
+    if (shrinks >= MAX_SHRINKS) return null;
+
+    fitted = {
+      width: Math.max(1, Math.round(fitted.width * SHRINK)),
+      height: Math.max(1, Math.round(fitted.height * SHRINK)),
+    };
+    drawn = draw(fitted.width, fitted.height);
+  }
+};
+
+/** Draws a decoded image on a canvas at a size */
+const drawOnCanvas =
+  (bitmap: ImageBitmap) =>
+  (width: number, height: number): DrawnImage => {
+    const canvas = document.createElement("canvas");
+
+    canvas.width = width;
+    canvas.height = height;
+
+    const context = canvas.getContext("2d");
+
+    context?.drawImage(bitmap, 0, 0, width, height);
+
+    return {
+      pixels: () =>
+        context?.getImageData(0, 0, width, height).data ?? new Uint8Array(),
+      encode: (type, quality) => canvas.toDataURL(type, quality),
+    };
+  };
+
 /**
  * Read a picked or pasted image for sending. One small enough and within the
- * edge limit is sent as it is; a larger one is scaled down and re-encoded as
- * JPEG in the browser, so nothing larger than needed leaves the device
+ * edge limit is sent as it is; a larger one is scaled down and re-encoded in
+ * the browser (see {@link encodeScaled}), so nothing larger than needed
+ * leaves the device and a transparent background stays transparent
  */
 export const prepareImage = async (
   file: File,
@@ -250,7 +338,7 @@ export const prepareImage = async (
   try {
     const bitmap = await createImageBitmap(file);
     const fitted = fitWithin(bitmap.width, bitmap.height, limits.maxImageEdge);
-    let url: string;
+    let url: string | null;
 
     if (
       fitted.width === bitmap.width &&
@@ -259,17 +347,22 @@ export const prepareImage = async (
     ) {
       url = await readDataUrl(file);
     } else {
-      const canvas = document.createElement("canvas");
-
-      canvas.width = fitted.width;
-      canvas.height = fitted.height;
-      canvas
-        .getContext("2d")
-        ?.drawImage(bitmap, 0, 0, fitted.width, fitted.height);
-      url = canvas.toDataURL("image/jpeg", 0.85);
+      url = encodeScaled(
+        bitmap,
+        drawOnCanvas(bitmap),
+        limits,
+        file.type === "image/jpeg",
+      );
     }
 
     bitmap.close();
+
+    if (!url) {
+      return {
+        ok: false,
+        message: "That image is too large. Try a smaller screenshot.",
+      };
+    }
 
     const parsed = fromDataUrl(url);
 

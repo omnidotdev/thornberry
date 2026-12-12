@@ -82,6 +82,7 @@ const files = useAttachments();
 
 - Takes PNG, JPEG, WebP, and GIF images, and PDF, plain text, Markdown, and CSV files (by type, or by extension when the browser labels a file loosely). Pass `documents: false` for images only
 - Up to 3 files per message; each image up to 2 MB after a browser downscale to 1568 px on its longest edge, each PDF up to 5 MB, each text file up to 200 KB. Pass `limits` to lower them
+- A downscaled image with a transparent background (a logo, an icon) stays transparent: it is re-encoded as PNG, drawn smaller until it fits, while an opaque one becomes a JPEG
 - A pasted screenshot attaches; pasted text pastes as usual
 - Removing a preview only takes it off the message, so it needs no confirmation
 - The browser checks are a convenience, not a gate: the server checks every file again by its bytes, and screens images, with `@omnidotdev/providers/attachments`, which shares these limits

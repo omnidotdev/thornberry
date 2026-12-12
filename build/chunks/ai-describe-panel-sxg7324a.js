@@ -93,6 +93,48 @@ var readDataUrl = (blob) => new Promise((resolve, reject) => {
   reader.readAsDataURL(blob);
 });
 var newId = () => typeof crypto !== "undefined" && ("randomUUID" in crypto) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+var hasTransparency2 = (pixels) => {
+  for (let i = 3;i < pixels.length; i += 4) {
+    if ((pixels[i] ?? 255) < 255)
+      return true;
+  }
+  return false;
+};
+var SHRINK = 0.75;
+var MAX_SHRINKS = 4;
+var encodeScaled2 = (size, draw, limits = DEFAULT_ATTACHMENT_LIMITS2, opaque = false) => {
+  let fitted = fitWithin2(size.width, size.height, limits.maxImageEdge);
+  let drawn = draw(fitted.width, fitted.height);
+  if (opaque || !hasTransparency2(drawn.pixels())) {
+    return drawn.encode("image/jpeg", 0.85);
+  }
+  for (let shrinks = 0;; shrinks++) {
+    const url = drawn.encode("image/png");
+    const parsed = fromDataUrl2(url);
+    if (parsed?.mediaType !== "image/png")
+      return null;
+    if (base64Bytes2(parsed.data) <= limits.maxImageBytes)
+      return url;
+    if (shrinks >= MAX_SHRINKS)
+      return null;
+    fitted = {
+      width: Math.max(1, Math.round(fitted.width * SHRINK)),
+      height: Math.max(1, Math.round(fitted.height * SHRINK))
+    };
+    drawn = draw(fitted.width, fitted.height);
+  }
+};
+var drawOnCanvas = (bitmap) => (width, height) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  context?.drawImage(bitmap, 0, 0, width, height);
+  return {
+    pixels: () => context?.getImageData(0, 0, width, height).data ?? new Uint8Array,
+    encode: (type, quality) => canvas.toDataURL(type, quality)
+  };
+};
 var prepareImage2 = async (file, limits = DEFAULT_ATTACHMENT_LIMITS2) => {
   const problem = imageFileProblem2(file, limits);
   if (problem)
@@ -104,13 +146,15 @@ var prepareImage2 = async (file, limits = DEFAULT_ATTACHMENT_LIMITS2) => {
     if (fitted.width === bitmap.width && fitted.height === bitmap.height && file.size <= limits.maxImageBytes) {
       url = await readDataUrl(file);
     } else {
-      const canvas = document.createElement("canvas");
-      canvas.width = fitted.width;
-      canvas.height = fitted.height;
-      canvas.getContext("2d")?.drawImage(bitmap, 0, 0, fitted.width, fitted.height);
-      url = canvas.toDataURL("image/jpeg", 0.85);
+      url = encodeScaled2(bitmap, drawOnCanvas(bitmap), limits, file.type === "image/jpeg");
     }
     bitmap.close();
+    if (!url) {
+      return {
+        ok: false,
+        message: "That image is too large. Try a smaller screenshot."
+      };
+    }
     const parsed = fromDataUrl2(url);
     if (!parsed || !isAttachmentImageType2(parsed.mediaType) || base64Bytes2(parsed.data) > limits.maxImageBytes) {
       return {
@@ -387,4 +431,4 @@ var AttachmentDropOverlay2 = ({
   ]
 }) : null;
 
-export { ATTACHMENT_IMAGE_TYPES2, ATTACHMENT_DOCUMENT_TYPES2, DEFAULT_ATTACHMENT_LIMITS2, ATTACH_ACCEPT2, ATTACH_IMAGES_ACCEPT2, isAttachmentImageType2, documentTypeOf2, documentFileProblem2, imageFileProblem2, fitWithin2, fromDataUrl2, base64Bytes2, prepareImage2, prepareDocument2, prepareAttachment2, attachmentsLabel2, useAttachments2, AttachButton2, AttachmentList2, AttachmentError2, AttachmentDropOverlay2 };
+export { ATTACHMENT_IMAGE_TYPES2, ATTACHMENT_DOCUMENT_TYPES2, DEFAULT_ATTACHMENT_LIMITS2, ATTACH_ACCEPT2, ATTACH_IMAGES_ACCEPT2, isAttachmentImageType2, documentTypeOf2, documentFileProblem2, imageFileProblem2, fitWithin2, fromDataUrl2, base64Bytes2, hasTransparency2, encodeScaled2, prepareImage2, prepareDocument2, prepareAttachment2, attachmentsLabel2, useAttachments2, AttachButton2, AttachmentList2, AttachmentError2, AttachmentDropOverlay2 };
