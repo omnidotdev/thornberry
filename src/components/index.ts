@@ -17,6 +17,7 @@ export { default as Pagination } from "./pagination";
 export { default as RichTextEditorButtons } from "./rich-text-editor-buttons";
 export { default as RichTextEditorImages } from "./rich-text-editor-images";
 export { default as SelectExample } from "./select";
+export { default as ShareDialogExample } from "./share-dialog";
 export { SidebarExample } from "./sidebar";
 export { default as TagsInput } from "./tags-input";
 export { default as Tour } from "./tour";

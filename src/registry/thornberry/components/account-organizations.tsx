@@ -39,6 +39,7 @@ import {
 } from "@/registry/thornberry/components/dialog";
 import { Input } from "@/registry/thornberry/components/input";
 import { Label } from "@/registry/thornberry/components/label";
+import { RoleSelect } from "@/registry/thornberry/components/role-select";
 import {
   Select,
   SelectContent,
@@ -61,11 +62,18 @@ import type {
   AccountOrgRole,
   AccountOrganization,
 } from "@/registry/thornberry/components/account-provider";
+import type { RoleOption } from "@/registry/thornberry/components/role-select";
 
 const memberDisplayName = (member: AccountOrgMember): string =>
   member.user.name ?? member.user.email;
 
-const ROLES: AccountOrgRole[] = ["owner", "admin", "member"];
+const ROLES: RoleOption<AccountOrgRole>[] = [
+  { value: "owner", label: "Owner" },
+  { value: "admin", label: "Admin" },
+  { value: "member", label: "Member" },
+];
+
+const NON_OWNER_ROLES = ROLES.filter((role) => role.value !== "owner");
 
 /**
  * Roles the acting user may assign. Only an owner can grant the `owner` role;
@@ -74,8 +82,8 @@ const ROLES: AccountOrgRole[] = ["owner", "admin", "member"];
  * assigning or modifying the owner role), so the picker never offers an option
  * the server would reject.
  */
-const assignableRoles = (isOwner: boolean): AccountOrgRole[] =>
-  isOwner ? ROLES : ROLES.filter((role) => role !== "owner");
+const assignableRoles = (isOwner: boolean): RoleOption<AccountOrgRole>[] =>
+  isOwner ? ROLES : NON_OWNER_ROLES;
 
 type SlugStatus = "idle" | "checking" | "available" | "taken" | "invalid";
 
@@ -137,75 +145,6 @@ const OrganizationDetailSkeleton = () => (
     </div>
   </div>
 );
-
-/**
- * Styled organization-role picker. `roles` is the set of options the acting
- * user may assign (see `assignableRoles`); it defaults to all roles.
- */
-const RoleSelect = ({
-  value,
-  onValueChange,
-  disabled,
-  size = "sm",
-  roles = ROLES,
-}: {
-  value: AccountOrgRole;
-  onValueChange: (role: AccountOrgRole) => void;
-  disabled?: boolean;
-  size?: "sm" | "md";
-  roles?: AccountOrgRole[];
-}) => {
-  const collection = useMemo(
-    () =>
-      createListCollection({
-        items: roles.map((role) => ({ label: role, value: role })),
-      }),
-    [roles],
-  );
-
-  return (
-    <Select
-      collection={collection}
-      value={[value]}
-      onValueChange={(details) => {
-        const next = details.value[0] as AccountOrgRole | undefined;
-        if (next) onValueChange(next);
-      }}
-      disabled={disabled}
-      positioning={{ strategy: "fixed", placement: "bottom-end" }}
-    >
-      <SelectControl>
-        <SelectTrigger asChild>
-          <Button
-            variant="outline"
-            size={size}
-            className="min-w-28 justify-between gap-2 capitalize"
-          >
-            <SelectValueText className="capitalize" placeholder="Role" />
-            <SelectIndicator>
-              <ChevronsUpDown className="size-3.5 shrink-0 opacity-60" />
-            </SelectIndicator>
-          </Button>
-        </SelectTrigger>
-      </SelectControl>
-
-      <SelectPositioner>
-        <SelectContent className="min-w-[8rem] p-1">
-          <SelectItemGroup className="space-y-0.5">
-            {collection.items.map((item) => (
-              <SelectItem key={item.value} item={item}>
-                <SelectItemText className="capitalize">
-                  {item.label}
-                </SelectItemText>
-                <SelectItemIndicator />
-              </SelectItem>
-            ))}
-          </SelectItemGroup>
-        </SelectContent>
-      </SelectPositioner>
-    </Select>
-  );
-};
 
 type PendingAction =
   | { kind: "remove"; memberIdOrEmail: string; label: string }
@@ -1499,6 +1438,7 @@ const OrganizationDetail = ({
                 onValueChange={setInviteRole}
                 size="md"
                 roles={assignableRoles(isOwner)}
+                aria-label="Role"
               />
               <Button
                 type="submit"
@@ -1679,6 +1619,7 @@ const OrganizationDetail = ({
                         onValueChange={(role) =>
                           handleRoleChange(member.id, role)
                         }
+                        aria-label={`Role for ${memberDisplayName(member)}`}
                       />
                     ) : (
                       <Badge variant="soft" className="capitalize">

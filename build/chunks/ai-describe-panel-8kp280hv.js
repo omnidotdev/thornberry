@@ -13,7 +13,7 @@ import {
 } from "./ai-describe-panel-6bn090ct.js";
 import {
   ConfirmDialog2
-} from "./ai-describe-panel-jbj1fzyj.js";
+} from "./ai-describe-panel-adnf51tj.js";
 import {
   ALLOWED_IMAGE_TYPES,
   MAX_BANNER_IMAGE_SIZE,

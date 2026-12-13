@@ -16,7 +16,7 @@ import {
 } from "../../../chunks/ai-describe-panel-fa46q8yp.js";
 import {
   ConfirmDialog2
-} from "../../../chunks/ai-describe-panel-jbj1fzyj.js";
+} from "../../../chunks/ai-describe-panel-adnf51tj.js";
 import {
   ProgressRoot2,
   ProgressLabel2,

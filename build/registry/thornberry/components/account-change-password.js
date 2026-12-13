@@ -1,7 +1,7 @@
 import {
   ChangePassword2
-} from "../../../chunks/ai-describe-panel-pksssak2.js";
-import"../../../chunks/ai-describe-panel-wt5wbet3.js";
+} from "../../../chunks/ai-describe-panel-jr75qg7w.js";
+import"../../../chunks/ai-describe-panel-k39z9cpa.js";
 import"../../../chunks/ai-describe-panel-tq09kxk4.js";
 import"../../../chunks/ai-describe-panel-6t9yeg4q.js";
 import"../../../chunks/ai-describe-panel-71sfcq15.js";

@@ -45,6 +45,13 @@ interface ConfirmDialogProps {
    * enough. The value resets whenever the dialog closes.
    */
   confirmationText?: string;
+  /**
+   * Element to focus once the dialog closes. Focus returns to the element that
+   * opened it by default; point this elsewhere when a confirmed action removes
+   * that element (e.g. the row a Remove button sat in). Return `null` to keep
+   * the default.
+   */
+  finalFocusEl?: () => HTMLElement | null;
 }
 
 /**
@@ -67,6 +74,7 @@ const ConfirmDialog = ({
   pendingLabel,
   error,
   confirmationText,
+  finalFocusEl,
 }: ConfirmDialogProps) => {
   const [typed, setTyped] = useState("");
 
@@ -87,6 +95,7 @@ const ConfirmDialog = ({
       // version, except while the action is in flight
       closeOnInteractOutside={!isPending}
       closeOnEscape={!isPending}
+      finalFocusEl={finalFocusEl}
       lazyMount
       unmountOnExit
       onOpenChange={(details) => {

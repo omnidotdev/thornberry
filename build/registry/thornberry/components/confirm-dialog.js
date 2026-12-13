@@ -1,6 +1,6 @@
 import {
   ConfirmDialog2
-} from "../../../chunks/ai-describe-panel-jbj1fzyj.js";
+} from "../../../chunks/ai-describe-panel-adnf51tj.js";
 import"../../../chunks/ai-describe-panel-fa46q8yp.js";
 import"../../../chunks/ai-describe-panel-6bn090ct.js";
 import"../../../chunks/ai-describe-panel-hj664zsh.js";

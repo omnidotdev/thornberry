@@ -26,14 +26,14 @@ import {
 } from "../../../chunks/ai-describe-panel-fa46q8yp.js";
 import {
   ConfirmDialog2
-} from "../../../chunks/ai-describe-panel-jbj1fzyj.js";
+} from "../../../chunks/ai-describe-panel-adnf51tj.js";
 import"../../../chunks/ai-describe-panel-yckmtxnx.js";
 import {
   AvatarUpload2
-} from "../../../chunks/ai-describe-panel-vzrzj3by.js";
+} from "../../../chunks/ai-describe-panel-b83hsvsb.js";
 import {
   BannerUpload2
-} from "../../../chunks/ai-describe-panel-epcjnp5y.js";
+} from "../../../chunks/ai-describe-panel-8kp280hv.js";
 import {
   Select2,
   SelectControl2,
@@ -50,10 +50,13 @@ import {
 } from "../../../chunks/ai-describe-panel-6t9yeg4q.js";
 import {
   AccountOrganizationTeams2
-} from "../../../chunks/ai-describe-panel-gcmk2w59.js";
+} from "../../../chunks/ai-describe-panel-hf9yhgbw.js";
 import {
   Badge2
 } from "../../../chunks/ai-describe-panel-mn2q46hh.js";
+import {
+  RoleSelect2
+} from "../../../chunks/ai-describe-panel-7f0pp061.js";
 import {
   Skeleton2
 } from "../../../chunks/ai-describe-panel-htat80e9.js";
@@ -78,8 +81,13 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { jsx, jsxs, Fragment } from "react/jsx-runtime";
 var memberDisplayName = (member) => member.user.name ?? member.user.email;
-var ROLES = ["owner", "admin", "member"];
-var assignableRoles = (isOwner) => isOwner ? ROLES : ROLES.filter((role) => role !== "owner");
+var ROLES = [
+  { value: "owner", label: "Owner" },
+  { value: "admin", label: "Admin" },
+  { value: "member", label: "Member" }
+];
+var NON_OWNER_ROLES = ROLES.filter((role) => role.value !== "owner");
+var assignableRoles = (isOwner) => isOwner ? ROLES : NON_OWNER_ROLES;
 var SLUG_PATTERN = /^[a-z0-9-]+$/;
 var slugify = (value) => value.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50);
 var errorMessage = (error, fallback) => typeof error?.message === "string" ? error.message : fallback;
@@ -160,69 +168,6 @@ var OrganizationDetailSkeleton = () => /* @__PURE__ */ jsxs("div", {
     })
   ]
 });
-var RoleSelect = ({
-  value,
-  onValueChange,
-  disabled,
-  size = "sm",
-  roles = ROLES
-}) => {
-  const collection = useMemo(() => createListCollection2({
-    items: roles.map((role) => ({ label: role, value: role }))
-  }), [roles]);
-  return /* @__PURE__ */ jsxs(Select2, {
-    collection,
-    value: [value],
-    onValueChange: (details) => {
-      const next = details.value[0];
-      if (next)
-        onValueChange(next);
-    },
-    disabled,
-    positioning: { strategy: "fixed", placement: "bottom-end" },
-    children: [
-      /* @__PURE__ */ jsx(SelectControl2, {
-        children: /* @__PURE__ */ jsx(SelectTrigger2, {
-          asChild: true,
-          children: /* @__PURE__ */ jsxs(Button2, {
-            variant: "outline",
-            size,
-            className: "min-w-28 justify-between gap-2 capitalize",
-            children: [
-              /* @__PURE__ */ jsx(SelectValueText2, {
-                className: "capitalize",
-                placeholder: "Role"
-              }),
-              /* @__PURE__ */ jsx(SelectIndicator2, {
-                children: /* @__PURE__ */ jsx(ChevronsUpDown, {
-                  className: "size-3.5 shrink-0 opacity-60"
-                })
-              })
-            ]
-          })
-        })
-      }),
-      /* @__PURE__ */ jsx(SelectPositioner2, {
-        children: /* @__PURE__ */ jsx(SelectContent2, {
-          className: "min-w-[8rem] p-1",
-          children: /* @__PURE__ */ jsx(SelectItemGroup2, {
-            className: "space-y-0.5",
-            children: collection.items.map((item) => /* @__PURE__ */ jsxs(SelectItem2, {
-              item,
-              children: [
-                /* @__PURE__ */ jsx(SelectItemText2, {
-                  className: "capitalize",
-                  children: item.label
-                }),
-                /* @__PURE__ */ jsx(SelectItemIndicator2, {})
-              ]
-            }, item.value))
-          })
-        })
-      })
-    ]
-  });
-};
 var RESEND_COOLDOWN_MS = 30000;
 var ROLE_RANK = { owner: 0, admin: 1, member: 2 };
 var RELATIVE_TIME = new Intl.RelativeTimeFormat(undefined, {
@@ -1345,11 +1290,12 @@ var OrganizationDetail = ({
                     onChange: (event) => setInviteEmail(event.target.value),
                     className: "flex-1"
                   }),
-                  /* @__PURE__ */ jsx(RoleSelect, {
+                  /* @__PURE__ */ jsx(RoleSelect2, {
                     value: inviteRole,
                     onValueChange: setInviteRole,
                     size: "md",
-                    roles: assignableRoles(isOwner)
+                    roles: assignableRoles(isOwner),
+                    "aria-label": "Role"
                   }),
                   /* @__PURE__ */ jsxs(Button2, {
                     type: "submit",
@@ -1567,11 +1513,12 @@ var OrganizationDetail = ({
                     /* @__PURE__ */ jsxs("div", {
                       className: "flex items-center gap-2",
                       children: [
-                        canManageMember ? /* @__PURE__ */ jsx(RoleSelect, {
+                        canManageMember ? /* @__PURE__ */ jsx(RoleSelect2, {
                           value: member.role,
                           disabled: isLastOwner,
                           roles: assignableRoles(isOwner),
-                          onValueChange: (role) => handleRoleChange(member.id, role)
+                          onValueChange: (role) => handleRoleChange(member.id, role),
+                          "aria-label": `Role for ${memberDisplayName(member)}`
                         }) : /* @__PURE__ */ jsx(Badge2, {
                           variant: "soft",
                           className: "capitalize",

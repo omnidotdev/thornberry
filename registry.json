@@ -161,6 +161,46 @@
       ]
     },
     {
+      "name": "role-select",
+      "type": "registry:ui",
+      "title": "Role Select",
+      "description": "A compact role picker for people and access lists: an outline button showing the current role, opening the product's roles with optional descriptions",
+      "dependencies": ["@ark-ui/react", "lucide-react"],
+      "registryDependencies": ["button", "select"],
+      "files": [
+        {
+          "path": "src/registry/thornberry/components/role-select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "share-dialog",
+      "type": "registry:ui",
+      "title": "Share Dialog",
+      "description": "The standard Omni share flow for one resource: add people by @handle or email with a role and an optional end date, see who has access, change roles, remove access behind a confirmation, and resend or cancel pending invitations",
+      "dependencies": ["@ark-ui/react", "lucide-react"],
+      "registryDependencies": [
+        "avatar",
+        "badge",
+        "button",
+        "combobox",
+        "confirm-dialog",
+        "dialog",
+        "input",
+        "label",
+        "role-select",
+        "select",
+        "skeleton"
+      ],
+      "files": [
+        {
+          "path": "src/registry/thornberry/components/share-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "shortcuts-dialog",
       "type": "registry:ui",
       "title": "Shortcuts Dialog",
