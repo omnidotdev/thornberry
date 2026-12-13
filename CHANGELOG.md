@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.12.0
+
+### Minor Changes
+
+- [#166](https://github.com/omnidotdev/thornberry/pull/166) [`b187e9a`](https://github.com/omnidotdev/thornberry/commit/b187e9ad87089a5d93f6b8bc9e7af1e7bd104098) Thanks [@coopbri](https://github.com/coopbri)! - The new `ShareDialog` shares one resource, such as a site, store, repo, or project, with a person instead of adding them to the whole workspace. People are added by `@handle` or email, with suggestions from `searchPeople`, a role from the `roles` the product passes in (each with an optional description), and an optional end date (never, 7 days, 30 days, or a picked date). The "People with access" list shows each person's avatar, name, handle, email, and when their access ends, with a role select and Remove on every row; the signed-in user's row is marked "(you)", and `inheritedAccess` adds a read-only line for access that comes from the workspace. Pending invitations can be resent and canceled. Removing someone or canceling an invitation asks first in a confirmation that names them and says the change is immediate. The dialog never fetches anything: grants, invitations, and every action are passed in, each action shows its own pending state, and a failed one shows a short message inline (throw a `ShareError` to show your own). `SharePanel` is the same flow without the dialog, for a settings page or a sheet. The role picker is also available on its own as `RoleSelect`, and the workspace members screen now uses it, so its role names read "Owner", "Admin", and "Member" as before. `ConfirmDialog` gains `finalFocusEl` to choose where focus lands once it closes
+
 ## 0.11.1
 
 ### Patch Changes
