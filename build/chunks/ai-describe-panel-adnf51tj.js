@@ -33,7 +33,8 @@ var ConfirmDialog2 = ({
   isPending = false,
   pendingLabel,
   error,
-  confirmationText
+  confirmationText,
+  finalFocusEl
 }) => {
   const [typed, setTyped] = useState("");
   useEffect(() => {
@@ -46,6 +47,7 @@ var ConfirmDialog2 = ({
     role: "alertdialog",
     closeOnInteractOutside: !isPending,
     closeOnEscape: !isPending,
+    finalFocusEl,
     lazyMount: true,
     unmountOnExit: true,
     onOpenChange: (details) => {

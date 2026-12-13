@@ -3,7 +3,7 @@ import {
 } from "./ai-describe-panel-h4yrvya3.js";
 import {
   ConfirmDialog2
-} from "./ai-describe-panel-jbj1fzyj.js";
+} from "./ai-describe-panel-adnf51tj.js";
 import {
   cn
 } from "./ai-describe-panel-81fr4sax.js";

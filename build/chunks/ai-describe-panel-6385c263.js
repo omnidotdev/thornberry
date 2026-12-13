@@ -21,7 +21,7 @@ import {
 } from "./ai-describe-panel-fa46q8yp.js";
 import {
   ConfirmDialog2
-} from "./ai-describe-panel-jbj1fzyj.js";
+} from "./ai-describe-panel-adnf51tj.js";
 import {
   Table2,
   TableHeader2,

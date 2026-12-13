@@ -28,6 +28,13 @@ interface ConfirmDialogProps {
      * enough. The value resets whenever the dialog closes.
      */
     confirmationText?: string;
+    /**
+     * Element to focus once the dialog closes. Focus returns to the element that
+     * opened it by default; point this elsewhere when a confirmed action removes
+     * that element (e.g. the row a Remove button sat in). Return `null` to keep
+     * the default.
+     */
+    finalFocusEl?: () => HTMLElement | null;
 }
 /**
  * Confirmation gate for a destructive or irreversible action. The confirm
@@ -36,5 +43,5 @@ interface ConfirmDialogProps {
  * that it cannot be undone. Pass `confirmationText` to require the user to type
  * the target's name before the action can fire.
  */
-declare const ConfirmDialog: ({ open, onOpenChange, title, description, confirmLabel, cancelLabel, confirmVariant, onConfirm, isPending, pendingLabel, error, confirmationText, }: ConfirmDialogProps) => import("react/jsx-runtime").JSX.Element;
+declare const ConfirmDialog: ({ open, onOpenChange, title, description, confirmLabel, cancelLabel, confirmVariant, onConfirm, isPending, pendingLabel, error, confirmationText, finalFocusEl, }: ConfirmDialogProps) => import("react/jsx-runtime").JSX.Element;
 export { ConfirmDialog };

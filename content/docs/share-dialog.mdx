@@ -1,0 +1,129 @@
+---
+title: Share Dialog
+description: The standard Omni share flow for one resource, such as a site, store, repo, or project.
+---
+
+import { ShareDialogExample } from "@/components";
+
+<div className="my-8 flex justify-center">
+  <ShareDialogExample />
+</div>
+
+## Installation
+
+<InstallationTabs filename="share-dialog.json" />
+
+## Usage
+
+```tsx
+import { ShareDialog, ShareError } from "@omnidotdev/thornberry/share-dialog";
+```
+
+```tsx
+const ROLES = [
+  { value: "viewer", label: "Viewer", description: "Can view the site" },
+  { value: "editor", label: "Editor", description: "Can edit pages" },
+  { value: "admin", label: "Admin", description: "Can edit, publish, and share" },
+];
+
+<ShareDialog
+  open={open}
+  onOpenChange={setOpen}
+  resourceName={site.name}
+  roles={ROLES}
+  grants={grants}
+  invites={invites}
+  currentUserId={session.user.id}
+  inheritedAccess={`Everyone in ${workspace.name} can edit`}
+  canManage={viewerRole === "admin"}
+  searchPeople={(query) => api.searchPeople(query)}
+  onShare={({ identifier, role, expiresAt }) =>
+    api.share(site.id, { identifier, role, expiresAt })
+  }
+  onChangeRole={(grant, role) => api.changeRole(site.id, grant.id, role)}
+  onRevoke={(grant) => api.revoke(site.id, grant.id)}
+  onResendInvite={(invite) => api.resendInvite(invite.id)}
+  onCancelInvite={(invite) => api.cancelInvite(invite.id)}
+/>
+```
+
+Use it to give one person access to one resource without adding them to the whole workspace. The dialog never fetches anything: pass the current grants and pending invitations, and refresh them after each callback resolves.
+
+- **Add people**: the input takes an `@handle` or an email. With `searchPeople`, suggestions appear as you type (debounced, stale responses dropped); arrow keys and Enter pick one, and Enter again shares. People who already have access are listed but cannot be picked
+- **Role and end date**: the role select offers `roles` with their descriptions, starting on `defaultRole` (or the first role). "Access ends" offers never, 7 days, 30 days, or a picked date, which ends at the close of that day in local time. Set `allowExpiry={false}` to hide it
+- **People with access**: each row shows the avatar, name, handle and email, when access ends, a role select, and Remove. The signed-in user's row is marked "(you)" and stays read-only, as does any grant with `readOnly`. `inheritedAccess` adds a read-only summary line for access that comes from the workspace
+- **Pending invitations**: email, role, and when it was sent, with Resend (held for 30 seconds after sending) and Cancel when `onResendInvite` and `onCancelInvite` are set
+
+Removing someone and canceling an invitation both open a confirmation that names the target, says the change is immediate, and cannot be dismissed while it runs. A role change shows the new role right away and reverts if `onChangeRole` rejects.
+
+### Errors
+
+Every action shows its own pending state and, when its callback rejects, a short inline message with a next step (for example "Couldn't remove access. Try again."). The raw error is never shown. To show a specific message instead, throw a `ShareError` with user-safe copy:
+
+```tsx
+onShare={async (request) => {
+  const result = await api.share(site.id, request);
+  if (result.code === "unknown_handle") {
+    throw new ShareError("No one has that handle. Check it, or share by email.");
+  }
+}}
+```
+
+When sharing is unavailable, for example at a plan limit, pass `shareDisabledReason` to disable the form and say why. When the limit comes from a plan, name the plan, so free users see what upgrading unlocks.
+
+### Read-only viewers
+
+With `canManage={false}`, the dialog lists who has access with no form, role selects, or remove buttons. Enforce every action server-side as well: the dialog only hides controls.
+
+## Examples
+
+<br />
+
+#### Embedded panel
+
+`SharePanel` is the dialog's body on its own, for a settings page or a sheet. It takes the same props except the dialog ones.
+
+```tsx
+import { SharePanel } from "@omnidotdev/thornberry/share-dialog";
+
+<SharePanel roles={ROLES} grants={grants} onShare={share} onChangeRole={changeRole} onRevoke={revoke} />
+```
+
+#### Role select
+
+The role picker is also available on its own, for any list of people and roles.
+
+```tsx
+import { RoleSelect } from "@omnidotdev/thornberry/role-select";
+
+<RoleSelect value={role} roles={ROLES} onValueChange={setRole} aria-label="Role" />
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `boolean` | | Whether the dialog is open |
+| `onOpenChange` | `(open: boolean) => void` | | Called to open or close it |
+| `roles` | `ShareRole[]` | | `{ value, label, description?, disabled? }` for each role, in display order |
+| `defaultRole` | `string` | first role | Role preselected for a new share |
+| `grants` | `ShareGrant[]` | | `{ id, name?, handle?, avatarUrl?, email?, role, expiresAt?, readOnly? }` for each person with access |
+| `invites` | `ShareInvite[]` | | `{ id, email, role, sentAt, expiresAt? }` for each pending invitation |
+| `resourceName` | `string` | | Used in the title and confirmation copy |
+| `title` | `string` | `"Share <resourceName>"` | Dialog title |
+| `description` | `ReactNode` | | Text under the title |
+| `footer` | `ReactNode` | | Content beside Done, such as a "Copy link" button |
+| `inheritedAccess` | `ReactNode` | | Read-only summary of workspace access |
+| `currentUserId` | `string` | | Marks the signed-in user's row "(you)" |
+| `canManage` | `boolean` | `true` | Show the form, role selects, and remove buttons |
+| `allowExpiry` | `boolean` | `true` | Offer an "Access ends" choice |
+| `shareDisabledReason` | `ReactNode` | | Disables the form and explains why |
+| `isLoading` | `boolean` | | Placeholder rows while grants load |
+| `isError` | `boolean` | | Shows a load error in place of the list |
+| `onRetry` | `() => void` | | Adds "Try again" to the load error |
+| `searchPeople` | `(query: string) => Promise<SharePerson[]>` | | Suggestions as the viewer types |
+| `onShare` | `(request: ShareRequest) => void \| Promise<void>` | | `{ identifier, kind, role, expiresAt?, person? }`; `identifier` is a lowercased email or `@handle` |
+| `onChangeRole` | `(grant, role) => void \| Promise<void>` | | |
+| `onRevoke` | `(grant) => void \| Promise<void>` | | Called once the removal is confirmed |
+| `onResendInvite` | `(invite) => void \| Promise<void>` | | Shows Resend on each invitation |
+| `onCancelInvite` | `(invite) => void \| Promise<void>` | | Shows Cancel on each invitation, confirmed first |

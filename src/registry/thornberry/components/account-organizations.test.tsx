@@ -347,8 +347,8 @@ describe("AccountOrganizations role-assignment restriction", () => {
     const options = await openRoleOptions(
       row("Mia Member").getByRole("combobox"),
     );
-    expect(options).not.toContain("owner");
-    expect(options).toEqual(["admin", "member"]);
+    expect(options).not.toContain("Owner");
+    expect(options).toEqual(["Admin", "Member"]);
   });
 
   test("an admin cannot promote their own row to owner", async () => {
@@ -362,7 +362,7 @@ describe("AccountOrganizations role-assignment restriction", () => {
     const options = await openRoleOptions(
       row("Adam Admin").getByRole("combobox"),
     );
-    expect(options).not.toContain("owner");
+    expect(options).not.toContain("Owner");
   });
 
   test("an admin is not offered the owner role when inviting", async () => {
@@ -379,8 +379,8 @@ describe("AccountOrganizations role-assignment restriction", () => {
         .closest('[class~="p-5"]') as HTMLElement,
     );
     const options = await openRoleOptions(inviteCard.getByRole("combobox"));
-    expect(options).not.toContain("owner");
-    expect(options).toEqual(["admin", "member"]);
+    expect(options).not.toContain("Owner");
+    expect(options).toEqual(["Admin", "Member"]);
   });
 
   test("an owner is still offered the owner role", async () => {
@@ -394,7 +394,7 @@ describe("AccountOrganizations role-assignment restriction", () => {
     const options = await openRoleOptions(
       row("Mia Member").getByRole("combobox"),
     );
-    expect(options).toContain("owner");
+    expect(options).toContain("Owner");
   });
 });
 
