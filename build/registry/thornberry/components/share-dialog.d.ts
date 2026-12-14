@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode, Ref, RefObject } from "react";
 import type { RoleOption } from "../../../registry/thornberry/components/role-select";
 /** A role a person can hold on the shared resource, as the product defines it */
 type ShareRole<TRole extends string = string> = RoleOption<TRole>;
@@ -94,9 +94,16 @@ interface SharePanelProps<TRole extends string = string> {
     onCancelInvite?: (invite: ShareInvite<TRole>) => void | Promise<void>;
     /** Ref to the share input, e.g. to focus it first */
     inputRef?: Ref<HTMLInputElement>;
+    /**
+     * Receives a function that shares what is typed or picked, resolving true
+     * once it is shared, e.g. for a dialog's own close button
+     */
+    shareRef?: RefObject<(() => Promise<boolean>) | null>;
+    /** Called when something is typed or picked but not shared yet, and again when it clears */
+    onPendingChange?: (pending: boolean) => void;
     className?: string;
 }
-interface ShareDialogProps<TRole extends string = string> extends Omit<SharePanelProps<TRole>, "inputRef" | "className"> {
+interface ShareDialogProps<TRole extends string = string> extends Omit<SharePanelProps<TRole>, "inputRef" | "shareRef" | "onPendingChange" | "className"> {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     /** Defaults to "Share <resourceName>", or "Share" without one */
@@ -113,11 +120,13 @@ interface ShareDialogProps<TRole extends string = string> extends Omit<SharePane
  * and actions are passed in, so the panel works for any product; use
  * `ShareDialog` for the standard dialog around it.
  */
-declare const SharePanel: <TRole extends string = string>({ roles, defaultRole, grants, invites, resourceName, inheritedAccess, currentUserId, canManage, allowExpiry, shareDisabledReason, isLoading, isError, onRetry, searchPeople, onShare, onChangeRole, onRevoke, onResendInvite, onCancelInvite, inputRef, className, }: SharePanelProps<TRole>) => import("react/jsx-runtime").JSX.Element;
+declare const SharePanel: <TRole extends string = string>({ roles, defaultRole, grants, invites, resourceName, inheritedAccess, currentUserId, canManage, allowExpiry, shareDisabledReason, isLoading, isError, onRetry, searchPeople, onShare, onChangeRole, onRevoke, onResendInvite, onCancelInvite, inputRef, shareRef, onPendingChange, className, }: SharePanelProps<TRole>) => import("react/jsx-runtime").JSX.Element;
 /**
  * The standard Omni share dialog: `SharePanel` in a dialog with a title, the
  * share input focused on open, and a Done button. Controlled by `open` and
- * `onOpenChange`; closing it discards anything typed but not yet shared.
+ * `onOpenChange`. With a person typed or picked but not shared yet, Done reads
+ * "Share and close" and shares them first, closing only once that succeeds;
+ * the close button and Escape still discard it.
  */
 declare const ShareDialog: <TRole extends string = string>({ open, onOpenChange, title, description, footer, className, ...panelProps }: ShareDialogProps<TRole>) => import("react/jsx-runtime").JSX.Element;
 export { ShareDialog, type ShareDialogProps, ShareError, type ShareGrant, type ShareInvite, SharePanel, type SharePanelProps, type SharePerson, type ShareRequest, type ShareRole, };

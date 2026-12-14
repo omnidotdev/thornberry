@@ -243,6 +243,8 @@ var SharePanel = ({
   onResendInvite,
   onCancelInvite,
   inputRef,
+  shareRef,
+  onPendingChange,
   className
 }) => {
   const id = useId();
@@ -355,10 +357,9 @@ var SharePanel = ({
   const formDisabled = Boolean(shareDisabledReason);
   const visibleGrants = grants.filter((grant) => !removedIds.has(grant.id));
   const visibleInvites = invites.filter((invite) => !canceledIds.has(invite.id));
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  const shareNow = async () => {
     if (justPicked.current || isSharing || formDisabled)
-      return;
+      return false;
     const target = selected ? {
       identifier: identifierOf(selected),
       kind: selected.handle ? "handle" : "email"
@@ -366,22 +367,22 @@ var SharePanel = ({
     if (!target) {
       setShareError(ERRORS.invalid);
       localInputRef.current?.focus();
-      return;
+      return false;
     }
     const existing = visibleGrants.find((grant) => selected ? grant.id === selected.id : target.kind === "email" ? grant.email?.toLowerCase() === target.identifier : Boolean(grant.handle) && identifierOf(grant) === target.identifier);
     if (existing) {
       setShareError(`${displayName(existing)} already has access. Change their role below.`);
-      return;
+      return false;
     }
     const invited = target.kind === "email" && visibleInvites.find((invite) => invite.email.toLowerCase() === target.identifier);
     if (invited) {
       setShareError(`${invited.email} already has a pending invitation. Resend it below.`);
-      return;
+      return false;
     }
     const expiresAt = allowExpiry ? resolveExpiry(expiry, customDate) : undefined;
     if (expiresAt === null) {
       setShareError(ERRORS.date);
-      return;
+      return false;
     }
     setIsSharing(true);
     setShareError(null);
@@ -397,12 +398,27 @@ var SharePanel = ({
       setResults([]);
       announce(`Shared with ${selected ? displayName(selected) : target.identifier}`);
       localInputRef.current?.focus();
+      return true;
     } catch (error) {
       setShareError(userMessage(error, ERRORS.share));
+      return false;
     } finally {
       setIsSharing(false);
     }
   };
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    await shareNow();
+  };
+  const pending = Boolean(selected) || Boolean(query.trim());
+  useEffect(() => {
+    onPendingChange?.(pending);
+  }, [onPendingChange, pending]);
+  useEffect(() => {
+    if (!shareRef)
+      return;
+    shareRef.current = shareNow;
+  });
   const handleRoleChange = async (grant, next) => {
     rolePendingRef.current.add(grant.id);
     setRolePending(new Set(rolePendingRef.current));
@@ -912,6 +928,16 @@ var ShareDialog = ({
   ...panelProps
 }) => {
   const inputRef = useRef(null);
+  const shareRef = useRef(null);
+  const [pending, setPending] = useState(false);
+  const finish = async () => {
+    if (pending && shareRef.current) {
+      if (await shareRef.current())
+        onOpenChange(false);
+      return;
+    }
+    onOpenChange(false);
+  };
   return /* @__PURE__ */ jsx(DialogRoot2, {
     open,
     onOpenChange: (details) => onOpenChange(details.open),
@@ -938,7 +964,9 @@ var ShareDialog = ({
               }),
               /* @__PURE__ */ jsx(SharePanel, {
                 ...panelProps,
-                inputRef
+                inputRef,
+                shareRef,
+                onPendingChange: setPending
               }),
               /* @__PURE__ */ jsxs("div", {
                 className: "flex flex-wrap items-center justify-between gap-2",
@@ -948,9 +976,9 @@ var ShareDialog = ({
                     children: footer
                   }),
                   /* @__PURE__ */ jsx(Button2, {
-                    variant: "outline",
-                    onClick: () => onOpenChange(false),
-                    children: "Done"
+                    variant: pending ? "solid" : "outline",
+                    onClick: () => void finish(),
+                    children: pending ? "Share and close" : "Done"
                   })
                 ]
               }),
