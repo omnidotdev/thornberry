@@ -1,9 +1,9 @@
 import {
   Button2
-} from "../../../chunks/ai-describe-panel-h4yrvya3.js";
+} from "../../../chunks/accordion-h4yrvya3.js";
 import {
   Input2
-} from "../../../chunks/ai-describe-panel-hj664zsh.js";
+} from "../../../chunks/accordion-hj664zsh.js";
 import {
   SheetRoot2,
   SheetPortal2,
@@ -13,19 +13,19 @@ import {
   SheetContent2,
   SheetTitle2,
   SheetDescription2
-} from "../../../chunks/ai-describe-panel-whq36bbk.js";
+} from "../../../chunks/accordion-whq36bbk.js";
 import {
   TooltipRoot2,
   TooltipTrigger2,
   TooltipPositioner2,
   TooltipContent2
-} from "../../../chunks/ai-describe-panel-my2xd6yt.js";
+} from "../../../chunks/accordion-my2xd6yt.js";
 import {
   GLOBAL_HOTKEYS2
-} from "../../../chunks/ai-describe-panel-vea3rdsy.js";
+} from "../../../chunks/accordion-vea3rdsy.js";
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/sidebar.tsx
 import { ark } from "@ark-ui/react/factory";

@@ -12,7 +12,7 @@ import {
   ProgressCircleRange2,
   Progress2,
   CircularProgress2
-} from "../../../chunks/ai-describe-panel-ymknvxsd.js";
+} from "../../../chunks/accordion-ymknvxsd.js";
 export {
   CircularProgress2 as CircularProgress,
   Progress2 as Progress,

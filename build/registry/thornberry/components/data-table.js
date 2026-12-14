@@ -3,10 +3,10 @@ import {
   CheckboxControl2,
   CheckboxIndicator2,
   CheckboxHiddenInput2
-} from "../../../chunks/ai-describe-panel-71sfcq15.js";
+} from "../../../chunks/accordion-71sfcq15.js";
 import {
   Input2
-} from "../../../chunks/ai-describe-panel-hj664zsh.js";
+} from "../../../chunks/accordion-hj664zsh.js";
 import {
   Table2,
   TableHeader2,
@@ -14,10 +14,10 @@ import {
   TableRow2,
   TableHead2,
   TableCell2
-} from "../../../chunks/ai-describe-panel-233f93y5.js";
+} from "../../../chunks/accordion-233f93y5.js";
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // node_modules/@tanstack/react-table/build/lib/index.mjs
 import * as React from "react";

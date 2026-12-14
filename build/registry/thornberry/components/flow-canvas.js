@@ -1,9 +1,9 @@
 import {
   BaseNode2
-} from "../../../chunks/ai-describe-panel-xd5xc81t.js";
+} from "../../../chunks/accordion-xd5xc81t.js";
 import {
   SmartEdge2
-} from "../../../chunks/ai-describe-panel-fhrr4xka.js";
+} from "../../../chunks/accordion-fhrr4xka.js";
 
 // src/registry/thornberry/components/flow-canvas.tsx
 import {

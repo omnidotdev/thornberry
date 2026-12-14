@@ -1,56 +1,56 @@
 import {
   useAccountContext2
-} from "../../../chunks/ai-describe-panel-b60vh03c.js";
+} from "../../../chunks/accordion-b60vh03c.js";
 import {
   Button2
-} from "../../../chunks/ai-describe-panel-h4yrvya3.js";
-import"../../../chunks/ai-describe-panel-6bn090ct.js";
-import"../../../chunks/ai-describe-panel-hj664zsh.js";
-import"../../../chunks/ai-describe-panel-fa46q8yp.js";
+} from "../../../chunks/accordion-h4yrvya3.js";
+import"../../../chunks/accordion-6bn090ct.js";
+import"../../../chunks/accordion-hj664zsh.js";
+import"../../../chunks/accordion-fa46q8yp.js";
 import {
   AddPasskey2
-} from "../../../chunks/ai-describe-panel-k64s5whz.js";
-import"../../../chunks/ai-describe-panel-516n6cnr.js";
-import"../../../chunks/ai-describe-panel-adnf51tj.js";
-import"../../../chunks/ai-describe-panel-yckmtxnx.js";
+} from "../../../chunks/accordion-ekvbzcjp.js";
+import"../../../chunks/accordion-516n6cnr.js";
+import"../../../chunks/accordion-qaxqs3gw.js";
+import"../../../chunks/accordion-yckmtxnx.js";
 import {
   AvatarUpload2
-} from "../../../chunks/ai-describe-panel-b83hsvsb.js";
-import"../../../chunks/ai-describe-panel-h7z0b3ps.js";
-import"../../../chunks/ai-describe-panel-k39z9cpa.js";
-import"../../../chunks/ai-describe-panel-71sfcq15.js";
-import"../../../chunks/ai-describe-panel-xqxz7ze0.js";
-import"../../../chunks/ai-describe-panel-6t9yeg4q.js";
-import"../../../chunks/ai-describe-panel-tq09kxk4.js";
+} from "../../../chunks/accordion-dkgsth1z.js";
+import"../../../chunks/accordion-h7z0b3ps.js";
+import"../../../chunks/accordion-3n936p82.js";
+import"../../../chunks/accordion-71sfcq15.js";
+import"../../../chunks/accordion-xqxz7ze0.js";
+import"../../../chunks/accordion-6t9yeg4q.js";
+import"../../../chunks/accordion-tq09kxk4.js";
 import {
   ChangePassword2
-} from "../../../chunks/ai-describe-panel-jr75qg7w.js";
+} from "../../../chunks/accordion-51nfq8ca.js";
 import {
   EditProfile2
-} from "../../../chunks/ai-describe-panel-6zfm0hfq.js";
+} from "../../../chunks/accordion-eqrcdp8n.js";
 import {
   UserActiveSessions2
-} from "../../../chunks/ai-describe-panel-aejdbmss.js";
-import"../../../chunks/ai-describe-panel-pce08k8f.js";
-import"../../../chunks/ai-describe-panel-htat80e9.js";
+} from "../../../chunks/accordion-3sn9d94t.js";
+import"../../../chunks/accordion-pce08k8f.js";
+import"../../../chunks/accordion-htat80e9.js";
 import {
   UserTwoFactorAuthentication2
-} from "../../../chunks/ai-describe-panel-am10nwgd.js";
-import"../../../chunks/ai-describe-panel-233f93y5.js";
+} from "../../../chunks/accordion-9meyvk8g.js";
+import"../../../chunks/accordion-233f93y5.js";
 import {
   ViewPasskeys2
-} from "../../../chunks/ai-describe-panel-6385c263.js";
+} from "../../../chunks/accordion-2fktan5x.js";
 import {
   AlertRoot2,
   AlertTitle2,
   AlertDescription2
-} from "../../../chunks/ai-describe-panel-gpsrwaf6.js";
+} from "../../../chunks/accordion-gpsrwaf6.js";
 import {
   CardRoot2,
   CardHeader2,
   CardContent2,
   CardFooter2
-} from "../../../chunks/ai-describe-panel-6x8c66n6.js";
+} from "../../../chunks/accordion-6x8c66n6.js";
 
 // src/registry/thornberry/components/account-console.tsx
 import { Loader2, StopCircle } from "lucide-react";

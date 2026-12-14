@@ -10,7 +10,7 @@ import {
   DialogTitle2,
   DialogDescription2,
   DialogCloseTrigger2
-} from "../../../chunks/ai-describe-panel-6bn090ct.js";
+} from "../../../chunks/accordion-6bn090ct.js";
 export {
   DialogBackdrop2 as DialogBackdrop,
   DialogCloseTrigger2 as DialogCloseTrigger,

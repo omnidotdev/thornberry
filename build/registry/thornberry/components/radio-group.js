@@ -1,6 +1,6 @@
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/radio-group.tsx
 import { RadioGroup as ArkRadioGroup } from "@ark-ui/react/radio-group";

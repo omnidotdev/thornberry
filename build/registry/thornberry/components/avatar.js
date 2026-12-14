@@ -5,7 +5,7 @@ import {
   AvatarFallback2,
   AvatarImage2,
   Avatar2
-} from "../../../chunks/ai-describe-panel-516n6cnr.js";
+} from "../../../chunks/accordion-516n6cnr.js";
 export {
   Avatar2 as Avatar,
   AvatarFallback2 as AvatarFallback,

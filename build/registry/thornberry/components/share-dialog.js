@@ -1,12 +1,12 @@
 import {
   Avatar2
-} from "../../../chunks/ai-describe-panel-516n6cnr.js";
+} from "../../../chunks/accordion-516n6cnr.js";
 import {
   Badge2
-} from "../../../chunks/ai-describe-panel-mn2q46hh.js";
+} from "../../../chunks/accordion-mn2q46hh.js";
 import {
   Button2
-} from "../../../chunks/ai-describe-panel-h4yrvya3.js";
+} from "../../../chunks/accordion-h4yrvya3.js";
 import {
   ComboboxRoot2,
   ComboboxLabel2,
@@ -15,7 +15,7 @@ import {
   ComboboxPositioner2,
   ComboboxContent2,
   ComboboxItem2
-} from "../../../chunks/ai-describe-panel-b5f55850.js";
+} from "../../../chunks/accordion-b5f55850.js";
 import {
   DialogRoot2,
   DialogPortal2,
@@ -25,28 +25,28 @@ import {
   DialogTitle2,
   DialogDescription2,
   DialogCloseTrigger2
-} from "../../../chunks/ai-describe-panel-6bn090ct.js";
+} from "../../../chunks/accordion-6bn090ct.js";
 import {
   Input2
-} from "../../../chunks/ai-describe-panel-hj664zsh.js";
+} from "../../../chunks/accordion-hj664zsh.js";
 import {
   Label2
-} from "../../../chunks/ai-describe-panel-fa46q8yp.js";
+} from "../../../chunks/accordion-fa46q8yp.js";
 import {
   ConfirmDialog2
-} from "../../../chunks/ai-describe-panel-adnf51tj.js";
+} from "../../../chunks/accordion-qaxqs3gw.js";
 import {
   OptionsSelect2
-} from "../../../chunks/ai-describe-panel-6t9yeg4q.js";
+} from "../../../chunks/accordion-6t9yeg4q.js";
 import {
   RoleSelect2
-} from "../../../chunks/ai-describe-panel-7f0pp061.js";
+} from "../../../chunks/accordion-7f0pp061.js";
 import {
   Skeleton2
-} from "../../../chunks/ai-describe-panel-htat80e9.js";
+} from "../../../chunks/accordion-htat80e9.js";
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/share-dialog.tsx
 import { createListCollection } from "@ark-ui/react/combobox";

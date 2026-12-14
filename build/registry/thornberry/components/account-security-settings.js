@@ -1,34 +1,34 @@
 import {
   useAccountContext2
-} from "../../../chunks/ai-describe-panel-b60vh03c.js";
+} from "../../../chunks/accordion-b60vh03c.js";
 import {
   Button2
-} from "../../../chunks/ai-describe-panel-h4yrvya3.js";
-import"../../../chunks/ai-describe-panel-6bn090ct.js";
+} from "../../../chunks/accordion-h4yrvya3.js";
+import"../../../chunks/accordion-6bn090ct.js";
 import {
   Input2
-} from "../../../chunks/ai-describe-panel-hj664zsh.js";
-import"../../../chunks/ai-describe-panel-fa46q8yp.js";
+} from "../../../chunks/accordion-hj664zsh.js";
+import"../../../chunks/accordion-fa46q8yp.js";
 import {
   AddPasskey2
-} from "../../../chunks/ai-describe-panel-k64s5whz.js";
+} from "../../../chunks/accordion-ekvbzcjp.js";
 import {
   PasswordRequirements2
-} from "../../../chunks/ai-describe-panel-h7z0b3ps.js";
-import"../../../chunks/ai-describe-panel-adnf51tj.js";
+} from "../../../chunks/accordion-h7z0b3ps.js";
+import"../../../chunks/accordion-qaxqs3gw.js";
 import {
   UserActiveSessions2
-} from "../../../chunks/ai-describe-panel-aejdbmss.js";
-import"../../../chunks/ai-describe-panel-xqxz7ze0.js";
-import"../../../chunks/ai-describe-panel-pce08k8f.js";
-import"../../../chunks/ai-describe-panel-htat80e9.js";
+} from "../../../chunks/accordion-3sn9d94t.js";
+import"../../../chunks/accordion-xqxz7ze0.js";
+import"../../../chunks/accordion-pce08k8f.js";
+import"../../../chunks/accordion-htat80e9.js";
 import {
   UserTwoFactorAuthentication2
-} from "../../../chunks/ai-describe-panel-am10nwgd.js";
-import"../../../chunks/ai-describe-panel-233f93y5.js";
+} from "../../../chunks/accordion-9meyvk8g.js";
+import"../../../chunks/accordion-233f93y5.js";
 import {
   ViewPasskeys2
-} from "../../../chunks/ai-describe-panel-6385c263.js";
+} from "../../../chunks/accordion-2fktan5x.js";
 import {
   CardRoot2,
   CardHeader2,
@@ -36,7 +36,7 @@ import {
   CardDescription2,
   CardContent2,
   CardFooter2
-} from "../../../chunks/ai-describe-panel-6x8c66n6.js";
+} from "../../../chunks/accordion-6x8c66n6.js";
 
 // src/registry/thornberry/components/account-security-settings.tsx
 import { KeyRound, Loader2 } from "lucide-react";

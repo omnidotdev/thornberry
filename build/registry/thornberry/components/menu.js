@@ -20,7 +20,7 @@ import {
   MenuTriggerItem2,
   MenuItemShortcut2,
   ContextMenu2
-} from "../../../chunks/ai-describe-panel-1gzajcsh.js";
+} from "../../../chunks/accordion-1gzajcsh.js";
 export {
   ContextMenu2 as ContextMenu,
   MenuArrow2 as MenuArrow,

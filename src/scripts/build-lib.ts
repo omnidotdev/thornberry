@@ -71,6 +71,9 @@ const build = async () => {
     if (/\.test\.tsx?$/.test(file)) continue;
     entrypoints.push(`${COMPONENTS_DIR}/${file}`);
   }
+  // Shared chunks are named after an entrypoint, and the scan order depends on
+  // the filesystem, so sort to keep build/ byte-identical on every machine
+  entrypoints.sort();
 
   console.warn(`Bundling ${entrypoints.length} components...`);
   const result = await Bun.build({

@@ -7,8 +7,8 @@ import {
   QrCodeOverlay2,
   QrCodeDownloadTrigger2,
   QrCode2
-} from "../../../chunks/ai-describe-panel-pce08k8f.js";
-import"../../../chunks/ai-describe-panel-h4yrvya3.js";
+} from "../../../chunks/accordion-pce08k8f.js";
+import"../../../chunks/accordion-h4yrvya3.js";
 export {
   QrCode2 as QrCode,
   QrCodeContext2 as QrCodeContext,

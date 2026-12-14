@@ -6,10 +6,10 @@ import {
   WorkspaceRow2,
   WorkspaceSwitcher2,
   WorkspaceMenu2
-} from "../../../chunks/ai-describe-panel-dyb228ee.js";
-import"../../../chunks/ai-describe-panel-1gzajcsh.js";
-import"../../../chunks/ai-describe-panel-516n6cnr.js";
-import"../../../chunks/ai-describe-panel-h4yrvya3.js";
+} from "../../../chunks/accordion-12v0cna2.js";
+import"../../../chunks/accordion-h4yrvya3.js";
+import"../../../chunks/accordion-1gzajcsh.js";
+import"../../../chunks/accordion-516n6cnr.js";
 export {
   WorkspaceAvatar2 as WorkspaceAvatar,
   WorkspaceLabel2 as WorkspaceLabel,

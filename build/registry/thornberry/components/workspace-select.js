@@ -10,18 +10,18 @@ import {
   SelectItemGroupLabel2,
   SelectItem2,
   SelectItemIndicator2
-} from "../../../chunks/ai-describe-panel-6t9yeg4q.js";
-import"../../../chunks/ai-describe-panel-516n6cnr.js";
-import"../../../chunks/ai-describe-panel-h4yrvya3.js";
-import"../../../chunks/ai-describe-panel-1gzajcsh.js";
+} from "../../../chunks/accordion-6t9yeg4q.js";
+import"../../../chunks/accordion-516n6cnr.js";
+import"../../../chunks/accordion-h4yrvya3.js";
+import"../../../chunks/accordion-1gzajcsh.js";
 import {
   WorkspaceAvatar2,
   WorkspaceStatus2,
   WorkspaceLabel2
-} from "../../../chunks/ai-describe-panel-dyb228ee.js";
+} from "../../../chunks/accordion-12v0cna2.js";
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/workspace-select.tsx
 import { createListCollection } from "@ark-ui/react/collection";

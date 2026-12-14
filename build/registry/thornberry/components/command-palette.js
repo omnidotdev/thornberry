@@ -1,4 +1,4 @@
-import"../../../chunks/ai-describe-panel-6bn090ct.js";
+import"../../../chunks/accordion-6bn090ct.js";
 import {
   CommandDialog2,
   CommandInput2,
@@ -8,10 +8,10 @@ import {
   CommandSeparator2,
   CommandItem2,
   CommandShortcut2
-} from "../../../chunks/ai-describe-panel-b480kxfq.js";
+} from "../../../chunks/accordion-b480kxfq.js";
 import {
   Kbd2
-} from "../../../chunks/ai-describe-panel-ym1fwyxy.js";
+} from "../../../chunks/accordion-ym1fwyxy.js";
 
 // src/registry/thornberry/components/command-palette.tsx
 import { Fragment, useEffect, useState } from "react";

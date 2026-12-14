@@ -1,4 +1,4 @@
-import"../../../chunks/ai-describe-panel-h4yrvya3.js";
+import"../../../chunks/accordion-h4yrvya3.js";
 import {
   DatePickerContext2,
   DatePickerPositioner2,
@@ -20,10 +20,10 @@ import {
   DatePickerTableHeader2,
   DatePickerTableCell2,
   DatePickerTableCellTrigger2
-} from "../../../chunks/ai-describe-panel-wkyzhkz3.js";
+} from "../../../chunks/accordion-wkyzhkz3.js";
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/date-time-picker.tsx
 import {

@@ -1,9 +1,9 @@
 import {
   Skeleton2
-} from "../../../chunks/ai-describe-panel-htat80e9.js";
+} from "../../../chunks/accordion-htat80e9.js";
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/board.tsx
 import {

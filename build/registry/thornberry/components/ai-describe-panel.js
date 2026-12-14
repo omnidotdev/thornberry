@@ -1,6 +1,6 @@
 import {
   Button2
-} from "../../../chunks/ai-describe-panel-h4yrvya3.js";
+} from "../../../chunks/accordion-h4yrvya3.js";
 import {
   DialogRoot2,
   DialogPortal2,
@@ -9,20 +9,20 @@ import {
   DialogContent2,
   DialogTitle2,
   DialogDescription2
-} from "../../../chunks/ai-describe-panel-6bn090ct.js";
+} from "../../../chunks/accordion-6bn090ct.js";
 import {
   Label2
-} from "../../../chunks/ai-describe-panel-fa46q8yp.js";
-import"../../../chunks/ai-describe-panel-hj664zsh.js";
+} from "../../../chunks/accordion-fa46q8yp.js";
+import"../../../chunks/accordion-hj664zsh.js";
 import {
   PasswordInput2
-} from "../../../chunks/ai-describe-panel-xqxz7ze0.js";
+} from "../../../chunks/accordion-xqxz7ze0.js";
 import {
   PromptSuggestions2
-} from "../../../chunks/ai-describe-panel-jw4jqx45.js";
+} from "../../../chunks/accordion-jw4jqx45.js";
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/ai-describe-panel.tsx
 import { Loader2 } from "lucide-react";

@@ -1,14 +1,14 @@
 import {
   useAccountContext2
-} from "../../../chunks/ai-describe-panel-b60vh03c.js";
+} from "../../../chunks/accordion-b60vh03c.js";
 import {
   AvatarRoot2,
   AvatarFallback2,
   AvatarImage2
-} from "../../../chunks/ai-describe-panel-516n6cnr.js";
+} from "../../../chunks/accordion-516n6cnr.js";
 import {
   Button2
-} from "../../../chunks/ai-describe-panel-h4yrvya3.js";
+} from "../../../chunks/accordion-h4yrvya3.js";
 import {
   DialogRoot2,
   DialogPortal2,
@@ -17,23 +17,23 @@ import {
   DialogContent2,
   DialogTitle2,
   DialogDescription2
-} from "../../../chunks/ai-describe-panel-6bn090ct.js";
+} from "../../../chunks/accordion-6bn090ct.js";
 import {
   Input2
-} from "../../../chunks/ai-describe-panel-hj664zsh.js";
+} from "../../../chunks/accordion-hj664zsh.js";
 import {
   Label2
-} from "../../../chunks/ai-describe-panel-fa46q8yp.js";
+} from "../../../chunks/accordion-fa46q8yp.js";
 import {
   ConfirmDialog2
-} from "../../../chunks/ai-describe-panel-adnf51tj.js";
-import"../../../chunks/ai-describe-panel-yckmtxnx.js";
+} from "../../../chunks/accordion-qaxqs3gw.js";
+import"../../../chunks/accordion-yckmtxnx.js";
 import {
   AvatarUpload2
-} from "../../../chunks/ai-describe-panel-b83hsvsb.js";
+} from "../../../chunks/accordion-dkgsth1z.js";
 import {
   BannerUpload2
-} from "../../../chunks/ai-describe-panel-8kp280hv.js";
+} from "../../../chunks/accordion-swzg1tf6.js";
 import {
   Select2,
   SelectControl2,
@@ -47,19 +47,19 @@ import {
   SelectItemText2,
   SelectItemIndicator2,
   createListCollection2
-} from "../../../chunks/ai-describe-panel-6t9yeg4q.js";
+} from "../../../chunks/accordion-6t9yeg4q.js";
 import {
   AccountOrganizationTeams2
-} from "../../../chunks/ai-describe-panel-hf9yhgbw.js";
+} from "../../../chunks/accordion-rfce88mj.js";
 import {
   Badge2
-} from "../../../chunks/ai-describe-panel-mn2q46hh.js";
+} from "../../../chunks/accordion-mn2q46hh.js";
 import {
   RoleSelect2
-} from "../../../chunks/ai-describe-panel-7f0pp061.js";
+} from "../../../chunks/accordion-7f0pp061.js";
 import {
   Skeleton2
-} from "../../../chunks/ai-describe-panel-htat80e9.js";
+} from "../../../chunks/accordion-htat80e9.js";
 
 // src/registry/thornberry/components/account-organizations.tsx
 import {
