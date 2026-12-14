@@ -1,0 +1,129 @@
+---
+title: Presence
+description: Show who else is in a shared space, such as a site editor or a group chat, with their avatars and who is typing.
+---
+
+import { PresenceExample } from "@/components";
+
+<div className="my-8 flex justify-center">
+  <PresenceExample />
+</div>
+
+## Installation
+
+<InstallationTabs filename="presence.json" />
+
+## Usage
+
+```tsx
+import {
+  PresenceAvatars,
+  TypingIndicator,
+  usePresence,
+} from "@omnidotdev/thornberry/presence";
+```
+
+```tsx
+const subscribe = useCallback(
+  (onEvent) => realtime.subscribe(`site:${site.id}:presence`, onEvent),
+  [site.id],
+);
+
+const announce = useCallback(
+  (update) => api.announcePresence(site.id, update),
+  [site.id],
+);
+
+const { people, typing, setTyping, stopTyping } = usePresence({
+  selfId: session.user.id,
+  subscribe,
+  announce,
+  activity: currentPage.title,
+});
+
+<PresenceAvatars people={people} />
+
+<Textarea
+  onChange={(event) => (event.target.value ? setTyping() : stopTyping())}
+/>
+<TypingIndicator people={typing} />
+```
+
+Presence never talks to a server itself. The product brings the transport: `subscribe` starts listening for other people's events and returns a function that stops, and `announce` tells everyone else what this user is doing. Memoize both: a new `subscribe` is treated as a new room, which says goodbye in the old one and starts from an empty list.
+
+### What the hook does
+
+- **Announcing**: sends `{ state: "viewing", activity }` right away and on every heartbeat (15 seconds) while the page is visible, and again on return to the page and whenever `activity` changes. Heartbeats pause while the tab is hidden, so a background tab drops out for others once it expires. On leaving (unmount, a new room, or the page closing) it sends `{ state: "left" }`. When someone new arrives, it announces again about a second later, once for any number of arrivals, so newcomers see everyone already here without waiting for a heartbeat. A failed `announce` is ignored
+- **Typing**: call `setTyping()` on each keystroke in a shared composer. It announces `typing` at most once every 2 seconds while typing continues, and `viewing` once there have been no keystrokes for `typingMs`. Call `stopTyping()` when the message is sent or cleared to announce `viewing` straight away
+- **Listening**: the signed-in user's own events are ignored. `people` keeps everyone else in the order they arrived, updated in place as their name, avatar, state, or activity changes; a `left` event removes them, and anyone not heard from for `expireMs` is dropped. `typing` lists the people whose latest state is `typing`, in the order they started, until that event is older than `typingMs` plus a second (a lost "stopped typing" still clears)
+
+Without `announce` the hook only listens. Without `subscribe` it does nothing. It is safe to render on the server: it only touches the page in effects, and it clears every timer and listener on unmount.
+
+### Events
+
+`subscribe` delivers one `PresenceEvent` per update from another person:
+
+```ts
+interface PresenceEvent {
+  userId: string;
+  name?: string | null;
+  handle?: string | null; // without the leading @
+  avatarUrl?: string | null;
+  state: "viewing" | "typing" | "left" | (string & {});
+  activity?: string | null;
+}
+```
+
+A field left out of an event keeps its last value, so a small typing event does not need to repeat the name and avatar. A state other than `viewing`, `typing`, or `left` (for example `"editing"`) is kept and shown in the avatar's label.
+
+## Examples
+
+<br />
+
+#### Avatars
+
+`PresenceAvatars` overlaps the avatars, ringed in the background color so they stay apart, with the person's initial when there is no image. Each one has a tooltip naming the person and what they are doing ("Audrey Lorea (@audrey), typing" or "Audrey Lorea, Home page"), and anyone typing gets a small dot that pulses (and holds still under reduced motion). Past `max` the rest collapse into a "+N" chip whose tooltip names them. Screen readers hear the group as "3 people here: Audrey Lorea, Brian, and Sam". It renders nothing when no one else is here.
+
+```tsx
+<PresenceAvatars people={people} max={3} size="sm" />
+```
+
+#### Typing line
+
+`TypingIndicator` is a polite live region with three dots, by first name: "Audrey is typing…", "Audrey and Brian are typing…", "Audrey, Brian, and Sam are typing…", then "Audrey, Brian, and 2 others are typing…". The dots hold still under reduced motion, and it renders nothing when no one is typing.
+
+```tsx
+<TypingIndicator people={typing} className="px-3" />
+```
+
+## API
+
+### usePresence
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `selfId` | `string \| undefined` | | The signed-in user's id; their own events are ignored |
+| `subscribe` | `(onEvent) => () => void` | | Start listening and return a function that stops. Null or unset disables presence |
+| `announce` | `(update: PresenceUpdate) => void \| Promise<void>` | | Send `{ state: "viewing" \| "typing" \| "left", activity? }` to everyone else. Failures are ignored |
+| `activity` | `string \| null` | | Where this user is, such as the page they are editing; re-announced when it changes |
+| `heartbeatMs` | `number` | `15000` | How often to re-announce while the page is visible |
+| `expireMs` | `number` | `40000` | Drop a person not heard from for this long |
+| `typingMs` | `number` | `5000` | How long typing lasts after the last keystroke |
+
+It returns `{ people, typing, setTyping, stopTyping }`.
+
+### PresenceAvatars
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `people` | `PresencePerson[]` | | `{ id, name?, handle?, avatarUrl?, state?, activity? }` for each person, usually `people` from the hook |
+| `max` | `number` | `4` | Avatars shown before the "+N" chip |
+| `size` | `"xs" \| "sm"` | `"xs"` | Avatar size |
+| `className` | `string` | | |
+
+### TypingIndicator
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `people` | `PresencePerson[]` | | Who is typing, usually `typing` from the hook |
+| `className` | `string` | | |
