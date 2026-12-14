@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.12.2
+
+### Patch Changes
+
+- [#171](https://github.com/omnidotdev/thornberry/pull/171) [`aa166b5`](https://github.com/omnidotdev/thornberry/commit/aa166b52dfe090b1adf6677434dc3bd781d1aee0) Thanks [@coopbri](https://github.com/coopbri)! - Ship the built Share dialog with the "Share and close" fix from 0.12.1, whose package build still carried the old dialog
+
 ## 0.12.1
 
 ### Patch Changes
