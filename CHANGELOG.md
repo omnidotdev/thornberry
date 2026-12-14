@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.12.1
+
+### Patch Changes
+
+- [#169](https://github.com/omnidotdev/thornberry/pull/169) [`940016f`](https://github.com/omnidotdev/thornberry/commit/940016f2e295f09f28eb901cd5d0ffcdf70f35a8) Thanks [@coopbri](https://github.com/coopbri)! - Share dialog: with a person typed or picked but not shared yet, Done reads "Share and close" and shares them before closing, instead of closing and silently dropping them. The close button and Escape still discard
+
 ## 0.12.0
 
 ### Minor Changes
