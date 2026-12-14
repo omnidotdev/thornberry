@@ -11,25 +11,44 @@ var measure = (el) => ({
 var sameSize = (a, b) => a.scrollHeight === b.scrollHeight && a.clientHeight === b.clientHeight && a.clientWidth === b.clientWidth;
 var isShown = (el) => el.isConnected && el.clientHeight > 0 && el.getClientRects().length > 0;
 var distanceFromBottom = (el) => el.scrollHeight - el.scrollTop - el.clientHeight;
+var jumpTo = (el, top) => {
+  if (typeof el.scrollTo === "function")
+    el.scrollTo({ top, behavior: "instant" });
+  else
+    el.scrollTop = top;
+};
+var takesSpace = (rect) => rect.height > 0 || rect.width > 0;
+var firstBelow = (rows, edge) => {
+  let low = 0;
+  let high = rows.length - 1;
+  let found = -1;
+  while (low <= high) {
+    const mid = low + high >> 1;
+    let probe = mid;
+    let rect = rows[probe].getBoundingClientRect();
+    while (!takesSpace(rect) && probe > low) {
+      probe -= 1;
+      rect = rows[probe].getBoundingClientRect();
+    }
+    if (takesSpace(rect) && rect.bottom > edge) {
+      found = probe;
+      high = probe - 1;
+    } else {
+      low = mid + 1;
+    }
+  }
+  return found;
+};
 var findAnchor = (el) => {
   const top = el.getBoundingClientRect().top;
   const path = [];
   let candidates = el.children;
   for (let depth = 0;depth < MAX_ANCHOR_DEPTH; depth++) {
-    let found = null;
-    let foundTop = 0;
-    for (const child of candidates) {
-      const rect = child.getBoundingClientRect();
-      if (rect.height === 0 && rect.width === 0)
-        continue;
-      if (rect.bottom > top + 1) {
-        found = child;
-        foundTop = rect.top;
-        break;
-      }
-    }
-    if (!found)
+    const index = firstBelow(candidates, top + 1);
+    if (index < 0)
       break;
+    const found = candidates[index];
+    const foundTop = found.getBoundingClientRect().top;
     path.push({ node: found, offset: foundTop - top });
     if (foundTop >= top || found.children.length === 0)
       break;
@@ -62,17 +81,17 @@ var useScrollAnchor2 = (ref, {
       if (!isShown(el))
         return;
       if (pinnedRef.current && followRef.current) {
-        el.scrollTop = el.scrollHeight;
+        jumpTo(el, el.scrollHeight);
       } else {
         const point = [...anchorRef.current].reverse().find(({ node }) => el.contains(node));
         if (point) {
           const now = point.node.getBoundingClientRect().top - el.getBoundingClientRect().top;
           const drift = now - point.offset;
           if (Math.abs(drift) >= 1)
-            el.scrollTop += drift;
+            jumpTo(el, el.scrollTop + drift);
         } else if (anchorRef.current.length && followRef.current) {
           pinnedRef.current = true;
-          el.scrollTop = el.scrollHeight;
+          jumpTo(el, el.scrollHeight);
         }
       }
       save();
@@ -125,7 +144,7 @@ var useScrollAnchor2 = (ref, {
     window.addEventListener("pointercancel", onPointerUp);
     if (isShown(el)) {
       if (pinnedRef.current)
-        el.scrollTop = el.scrollHeight;
+        jumpTo(el, el.scrollHeight);
       save();
     }
     return () => {
@@ -155,7 +174,7 @@ var useScrollAnchor2 = (ref, {
     pinnedRef.current = true;
     const el = ref.current;
     if (el && isShown(el))
-      el.scrollTop = el.scrollHeight;
+      jumpTo(el, el.scrollHeight);
   }, [ref]);
   const isPinned = useCallback(() => pinnedRef.current, []);
   return { scrollToBottom, isPinned };
