@@ -13,6 +13,7 @@ import {
 } from "@/registry/thornberry/components/attachment-composer";
 import { Button } from "@/registry/thornberry/components/button";
 import { PromptSuggestions } from "@/registry/thornberry/components/prompt-suggestions";
+import { useScrollAnchor } from "@/registry/thornberry/components/use-scroll-anchor";
 
 import type { ComponentProps, ReactNode } from "react";
 import type { ChatPart } from "@/registry/thornberry/components/ai-chat-parts";
@@ -270,13 +271,21 @@ const AiChatThread = ({
   const avatarFor = (message: ChatMessage) =>
     isPanel ? null : (renderAvatar?.(message) ?? defaultAvatar(message.role));
 
-  // Keep the latest message (and the streaming tail) in view. Scroll the list
-  // itself so a thread embedded in a longer page never moves the page
-  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll on new messages or stream ticks
+  // Follow the latest message (and the streaming tail) while the reader is at
+  // the bottom, and keep their place through resizes and reflows when they
+  // scrolled up. Only the list scrolls, so a thread embedded in a longer page
+  // never moves the page
+  const { scrollToBottom } = useScrollAnchor(listRef);
+
+  // A different conversation, or the user's own new turn, always starts at
+  // the newest message
+  const firstId = messages[0]?.id;
+  const last = messages.at(-1);
+  const ownTurn = last?.role === "user" ? last.id : undefined;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: jump on a new conversation or a sent message only
   useEffect(() => {
-    const list = listRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
-  }, [messages, status]);
+    scrollToBottom();
+  }, [firstId, ownTurn, scrollToBottom]);
 
   const Root = title ? "section" : "div";
 

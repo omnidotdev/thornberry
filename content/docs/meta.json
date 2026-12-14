@@ -65,6 +65,7 @@
     "tooltip",
     "tour",
     "tree-view",
+    "use-scroll-anchor",
     "workspace-select",
     "workspace-switcher"
   ]

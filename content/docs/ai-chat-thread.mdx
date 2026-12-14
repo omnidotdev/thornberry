@@ -177,7 +177,7 @@ A `destructive` approval asks again in a confirmation dialog before `onApprove` 
 ## Behavior
 
 - Enter sends and Shift+Enter inserts a newline. On touch keyboards Enter inserts a newline and the send button sends. Cmd/Ctrl+Enter always sends
-- The list scrolls itself to the newest message, without moving the page around it
+- The list follows the newest message while the reader is at the bottom, and keeps their place when they scroll up, the window is resized, or the thread is hidden and shown again (see [Use Scroll Anchor](/use-scroll-anchor)). Sending a message or opening another conversation jumps to the newest message. Only the list scrolls, never the page around it
 - Messages, the panel, cards, and result rows ease in, and stay still when the system asks for reduced motion
 - Result links open in a new tab, and only web addresses (`http`, `https`) and site-relative paths become links
 - Approve and Decline are ordinary buttons, reachable by keyboard. After Approve, both stay disabled until the host moves the part's `state`, so a second click never runs the action twice
