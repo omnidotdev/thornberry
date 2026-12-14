@@ -21,7 +21,7 @@ import {
 } from "../../../chunks/accordion-jw4jqx45.js";
 import {
   useScrollAnchor2
-} from "../../../chunks/accordion-t9wbkpd9.js";
+} from "../../../chunks/accordion-hkyn8wh2.js";
 import {
   cn
 } from "../../../chunks/accordion-81fr4sax.js";

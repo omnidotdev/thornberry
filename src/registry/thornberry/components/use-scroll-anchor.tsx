@@ -73,6 +73,49 @@ const isShown = (el: HTMLElement) =>
 const distanceFromBottom = (el: HTMLElement) =>
   el.scrollHeight - el.scrollTop - el.clientHeight;
 
+// Move at once even when the pane sets `scroll-behavior: smooth`: an animated
+// correction would be read back as the reader scrolling, mid-animation
+const jumpTo = (el: HTMLElement, top: number) => {
+  if (typeof el.scrollTo === "function")
+    el.scrollTo({ top, behavior: "instant" });
+  else el.scrollTop = top;
+};
+
+// Elements that take no space (hidden rows, empty wrappers) hold no place
+const takesSpace = (rect: DOMRect) => rect.height > 0 || rect.width > 0;
+
+/**
+ * Index of the first element whose bottom is below `edge`. Rows stack top to
+ * bottom, so a binary search keeps this cheap on a log of thousands of lines
+ */
+const firstBelow = (rows: HTMLCollection, edge: number) => {
+  let low = 0;
+  let high = rows.length - 1;
+  let found = -1;
+
+  while (low <= high) {
+    const mid = (low + high) >> 1;
+
+    // A row that takes no space reports no position, so judge by the nearest
+    // row before it that does
+    let probe = mid;
+    let rect = (rows[probe] as Element).getBoundingClientRect();
+    while (!takesSpace(rect) && probe > low) {
+      probe -= 1;
+      rect = (rows[probe] as Element).getBoundingClientRect();
+    }
+
+    if (takesSpace(rect) && rect.bottom > edge) {
+      found = probe;
+      high = probe - 1;
+    } else {
+      low = mid + 1;
+    }
+  }
+
+  return found;
+};
+
 /**
  * The first element visible at the pane's top edge, as a path from the pane's
  * direct child down to the finest element inside it that crosses the edge (a
@@ -86,21 +129,11 @@ const findAnchor = (el: HTMLElement): AnchorPoint[] => {
   let candidates: HTMLCollection = el.children;
 
   for (let depth = 0; depth < MAX_ANCHOR_DEPTH; depth++) {
-    let found: Element | null = null;
-    let foundTop = 0;
+    const index = firstBelow(candidates, top + 1);
+    if (index < 0) break;
 
-    for (const child of candidates) {
-      const rect = child.getBoundingClientRect();
-      // Skip elements that take no space (hidden rows, empty wrappers)
-      if (rect.height === 0 && rect.width === 0) continue;
-      if (rect.bottom > top + 1) {
-        found = child;
-        foundTop = rect.top;
-        break;
-      }
-    }
-
-    if (!found) break;
+    const found = candidates[index] as Element;
+    const foundTop = found.getBoundingClientRect().top;
 
     path.push({ node: found, offset: foundTop - top });
 
@@ -165,7 +198,7 @@ const useScrollAnchor = (
       if (!isShown(el)) return;
 
       if (pinnedRef.current && followRef.current) {
-        el.scrollTop = el.scrollHeight;
+        jumpTo(el, el.scrollHeight);
       } else {
         const point = [...anchorRef.current]
           .reverse()
@@ -176,12 +209,12 @@ const useScrollAnchor = (
             point.node.getBoundingClientRect().top -
             el.getBoundingClientRect().top;
           const drift = now - point.offset;
-          if (Math.abs(drift) >= 1) el.scrollTop += drift;
+          if (Math.abs(drift) >= 1) jumpTo(el, el.scrollTop + drift);
         } else if (anchorRef.current.length && followRef.current) {
           // Everything the reader was looking at is gone (a new conversation,
           // a loading placeholder replaced), so start from the newest content
           pinnedRef.current = true;
-          el.scrollTop = el.scrollHeight;
+          jumpTo(el, el.scrollHeight);
         }
       }
 
@@ -253,7 +286,7 @@ const useScrollAnchor = (
 
     // Open on the newest content, or record the starting place
     if (isShown(el)) {
-      if (pinnedRef.current) el.scrollTop = el.scrollHeight;
+      if (pinnedRef.current) jumpTo(el, el.scrollHeight);
       save();
     }
 
@@ -291,7 +324,7 @@ const useScrollAnchor = (
   const scrollToBottom = useCallback(() => {
     pinnedRef.current = true;
     const el = ref.current;
-    if (el && isShown(el)) el.scrollTop = el.scrollHeight;
+    if (el && isShown(el)) jumpTo(el, el.scrollHeight);
   }, [ref]);
 
   const isPinned = useCallback(() => pinnedRef.current, []);

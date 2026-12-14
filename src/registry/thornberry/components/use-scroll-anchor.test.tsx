@@ -180,10 +180,12 @@ beforeEach(() => {
     }
     const top = model.offsetOf(this) - pane.el.scrollTop;
     const height = shown ? model.heightOf(this) : 0;
+    // A row under display: none (here, any row of height 0) reports zeros
+    if (height === 0) return DOMRect.fromRect({ x: 0, y: 0, width: 0, height });
     return DOMRect.fromRect({
       x: 0,
-      y: shown ? top : 0,
-      width: shown ? pane.el.clientWidth : 0,
+      y: top,
+      width: pane.el.clientWidth,
       height,
     });
   };
@@ -285,6 +287,42 @@ describe("useScrollAnchor", () => {
     expect(pane.topOf(row)).toBe(-50);
 
     pane.setHeights(150);
+    fireResize();
+
+    expect(pane.topOf(row)).toBe(-50);
+  });
+
+  test("finds the right row in a long log", () => {
+    const pane = createPane({ rows: Array(2000).fill(20) });
+    mount(pane);
+
+    act(() => pane.readerScroll(15_010));
+    const row = pane.rows()[750] as HTMLElement;
+    expect(pane.topOf(row)).toBe(-10);
+
+    pane.setHeights(30);
+    fireResize();
+
+    expect(pane.topOf(row)).toBe(-10);
+  });
+
+  test("skips rows that take no space, wherever the search lands", () => {
+    const pane = tenRows();
+    mount(pane);
+
+    // Row 4 is where the search starts; rows 4 and 5 are hidden
+    const hidden = [4, 5];
+    for (const index of hidden) {
+      pane.setRowHeight(pane.rows()[index] as HTMLElement, 0);
+    }
+    act(() => pane.readerScroll(250));
+    const row = pane.rows()[2] as HTMLElement;
+    expect(pane.topOf(row)).toBe(-50);
+
+    pane.setHeights(150);
+    for (const index of hidden) {
+      pane.setRowHeight(pane.rows()[index] as HTMLElement, 0);
+    }
     fireResize();
 
     expect(pane.topOf(row)).toBe(-50);
