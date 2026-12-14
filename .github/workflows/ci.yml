@@ -44,3 +44,21 @@ jobs:
 
       - name: Test
         run: bun test
+
+  build:
+    name: Library Build Freshness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # Pinned to the release workflow's Bun so the rebuild is byte-identical
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: "1.4.4"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Apps import the committed build/, so it must match the sources
+      - name: Check build/ is fresh
+        run: bun run build:check

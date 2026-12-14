@@ -1,34 +1,34 @@
 import {
   Button2
-} from "../../../chunks/ai-describe-panel-h4yrvya3.js";
+} from "../../../chunks/accordion-h4yrvya3.js";
 import {
   CardRoot2,
   CardHeader2,
   CardTitle2,
   CardContent2
-} from "../../../chunks/ai-describe-panel-6x8c66n6.js";
-import"../../../chunks/ai-describe-panel-6bn090ct.js";
+} from "../../../chunks/accordion-6x8c66n6.js";
+import"../../../chunks/accordion-6bn090ct.js";
 import {
   Input2
-} from "../../../chunks/ai-describe-panel-hj664zsh.js";
+} from "../../../chunks/accordion-hj664zsh.js";
 import {
   Label2
-} from "../../../chunks/ai-describe-panel-fa46q8yp.js";
+} from "../../../chunks/accordion-fa46q8yp.js";
 import {
   ConfirmDialog2
-} from "../../../chunks/ai-describe-panel-adnf51tj.js";
+} from "../../../chunks/accordion-qaxqs3gw.js";
 import {
   ProgressRoot2,
   ProgressLabel2,
   ProgressTrack2,
   ProgressRange2
-} from "../../../chunks/ai-describe-panel-ymknvxsd.js";
+} from "../../../chunks/accordion-ymknvxsd.js";
 import {
   Skeleton2
-} from "../../../chunks/ai-describe-panel-htat80e9.js";
+} from "../../../chunks/accordion-htat80e9.js";
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/spending-limit-card.tsx
 import { AlertTriangle } from "lucide-react";

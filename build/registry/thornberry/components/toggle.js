@@ -3,7 +3,7 @@ import {
   ToggleContext2,
   Toggle2,
   ToggleIndicator2
-} from "../../../chunks/ai-describe-panel-39jw4qp5.js";
+} from "../../../chunks/accordion-39jw4qp5.js";
 export {
   Toggle2 as Toggle,
   ToggleContext2 as ToggleContext,

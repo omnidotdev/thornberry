@@ -1,6 +1,6 @@
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/tags-input.tsx
 import { TagsInput as ArkTagsInput } from "@ark-ui/react/tags-input";

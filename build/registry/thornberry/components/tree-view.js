@@ -1,9 +1,9 @@
 import {
   cva
-} from "../../../chunks/ai-describe-panel-g7wczx51.js";
+} from "../../../chunks/accordion-g7wczx51.js";
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/tree-view.tsx
 import {

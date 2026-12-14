@@ -1,25 +1,25 @@
 import {
   Button2
-} from "../../../chunks/ai-describe-panel-h4yrvya3.js";
+} from "../../../chunks/accordion-h4yrvya3.js";
 import {
   checkImageSrc2,
   RichTextImageNode2,
   getRichTextImageSummary2,
   RichTextImages2,
   RichTextImageToolbarControls2
-} from "../../../chunks/ai-describe-panel-c8a5m8f5.js";
+} from "../../../chunks/accordion-c8a5m8f5.js";
 import {
   checkButtonHref2,
   RichTextButtonNode2,
   RichTextButtons2,
   RichTextButtonToolbarControl2
-} from "../../../chunks/ai-describe-panel-dp27a35v.js";
+} from "../../../chunks/accordion-dp27a35v.js";
 import {
   Skeleton2
-} from "../../../chunks/ai-describe-panel-htat80e9.js";
+} from "../../../chunks/accordion-htat80e9.js";
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/rich-text-editor.tsx
 import { $generateHtmlFromNodes, $generateNodesFromDOM } from "@lexical/html";

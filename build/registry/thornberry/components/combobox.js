@@ -16,8 +16,8 @@ import {
   ComboboxItemText2,
   ComboboxEmpty2,
   OptionsCombobox2
-} from "../../../chunks/ai-describe-panel-b5f55850.js";
-import"../../../chunks/ai-describe-panel-h4yrvya3.js";
+} from "../../../chunks/accordion-b5f55850.js";
+import"../../../chunks/accordion-h4yrvya3.js";
 export {
   ComboboxClearTrigger2 as ComboboxClearTrigger,
   ComboboxContent2 as ComboboxContent,

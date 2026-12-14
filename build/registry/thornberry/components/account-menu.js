@@ -2,7 +2,7 @@ import {
   AvatarRoot2,
   AvatarFallback2,
   AvatarImage2
-} from "../../../chunks/ai-describe-panel-516n6cnr.js";
+} from "../../../chunks/accordion-516n6cnr.js";
 import {
   MenuRoot2,
   MenuTrigger2,
@@ -13,10 +13,10 @@ import {
   MenuItemGroupLabel2,
   MenuItemText2,
   MenuSeparator2
-} from "../../../chunks/ai-describe-panel-1gzajcsh.js";
+} from "../../../chunks/accordion-1gzajcsh.js";
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/account-menu.tsx
 import {

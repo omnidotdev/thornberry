@@ -7,15 +7,15 @@ import {
   DialogTitle2,
   DialogDescription2,
   DialogCloseTrigger2
-} from "../../../chunks/ai-describe-panel-6bn090ct.js";
+} from "../../../chunks/accordion-6bn090ct.js";
 import {
   Kbd2
-} from "../../../chunks/ai-describe-panel-ym1fwyxy.js";
+} from "../../../chunks/accordion-ym1fwyxy.js";
 import {
   useHotkeys2,
   GLOBAL_HOTKEYS2,
   hotkeyLabel2
-} from "../../../chunks/ai-describe-panel-vea3rdsy.js";
+} from "../../../chunks/accordion-vea3rdsy.js";
 
 // src/registry/thornberry/components/shortcuts-dialog.tsx
 import { useState } from "react";

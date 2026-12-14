@@ -1,9 +1,9 @@
 import {
   Button2
-} from "../../../chunks/ai-describe-panel-h4yrvya3.js";
+} from "../../../chunks/accordion-h4yrvya3.js";
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/carousel.tsx
 import { Carousel as ArkCarousel } from "@ark-ui/react/carousel";

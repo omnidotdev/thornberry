@@ -1,20 +1,20 @@
 import {
   useAccountContext2
-} from "../../../chunks/ai-describe-panel-b60vh03c.js";
-import"../../../chunks/ai-describe-panel-516n6cnr.js";
+} from "../../../chunks/accordion-b60vh03c.js";
+import"../../../chunks/accordion-516n6cnr.js";
 import {
   Button2
-} from "../../../chunks/ai-describe-panel-h4yrvya3.js";
-import"../../../chunks/ai-describe-panel-6bn090ct.js";
+} from "../../../chunks/accordion-h4yrvya3.js";
+import"../../../chunks/accordion-6bn090ct.js";
 import {
   Input2
-} from "../../../chunks/ai-describe-panel-hj664zsh.js";
-import"../../../chunks/ai-describe-panel-fa46q8yp.js";
-import"../../../chunks/ai-describe-panel-adnf51tj.js";
-import"../../../chunks/ai-describe-panel-yckmtxnx.js";
+} from "../../../chunks/accordion-hj664zsh.js";
+import"../../../chunks/accordion-fa46q8yp.js";
+import"../../../chunks/accordion-qaxqs3gw.js";
+import"../../../chunks/accordion-yckmtxnx.js";
 import {
   AvatarUpload2
-} from "../../../chunks/ai-describe-panel-b83hsvsb.js";
+} from "../../../chunks/accordion-dkgsth1z.js";
 import {
   CardRoot2,
   CardHeader2,
@@ -22,7 +22,7 @@ import {
   CardDescription2,
   CardContent2,
   CardFooter2
-} from "../../../chunks/ai-describe-panel-6x8c66n6.js";
+} from "../../../chunks/accordion-6x8c66n6.js";
 
 // src/registry/thornberry/components/account-profile-settings.tsx
 import { Check, Loader2, X } from "lucide-react";

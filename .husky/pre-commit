@@ -1,3 +1,15 @@
 bun knip
 bun check --staged --no-errors-on-unmatched
 bunx tsc --noEmit
+
+# build/ is a committed artifact: apps import components from it through the
+# package exports, so a library source change committed without a rebuild ships
+# the old component to every app (v0.12.1 shipped a stale share dialog this
+# way). Rebuild and stage it whenever a file feeding build:lib is staged
+# (deletions included, so a removed component leaves no stale output). CI and
+# the release job run `bun run build:check` as the backstop
+if git diff --cached --name-only | grep -qE '^(src/(registry|lib)/|src/scripts/build-lib\.ts$|tsconfig(\.build)?\.json$|package\.json$|bun\.lock$)'; then
+  echo "pre-commit: library sources changed, rebuilding build/"
+  bun run build:lib
+  git add build
+fi

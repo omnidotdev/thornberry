@@ -1,6 +1,6 @@
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/collapsible.tsx
 import { Collapsible as ArkCollapsible } from "@ark-ui/react/collapsible";

@@ -1,13 +1,13 @@
 import {
   Button2
-} from "../../../chunks/ai-describe-panel-h4yrvya3.js";
-import"../../../chunks/ai-describe-panel-6bn090ct.js";
-import"../../../chunks/ai-describe-panel-hj664zsh.js";
-import"../../../chunks/ai-describe-panel-fa46q8yp.js";
-import"../../../chunks/ai-describe-panel-adnf51tj.js";
+} from "../../../chunks/accordion-h4yrvya3.js";
+import"../../../chunks/accordion-6bn090ct.js";
+import"../../../chunks/accordion-hj664zsh.js";
+import"../../../chunks/accordion-fa46q8yp.js";
+import"../../../chunks/accordion-qaxqs3gw.js";
 import {
   MessageParts2
-} from "../../../chunks/ai-describe-panel-4j3z32ae.js";
+} from "../../../chunks/accordion-dgf823nz.js";
 import {
   ATTACH_ACCEPT2,
   ATTACH_IMAGES_ACCEPT2,
@@ -15,13 +15,13 @@ import {
   AttachmentList2,
   AttachmentError2,
   AttachmentDropOverlay2
-} from "../../../chunks/ai-describe-panel-sxg7324a.js";
+} from "../../../chunks/accordion-sxg7324a.js";
 import {
   PromptSuggestions2
-} from "../../../chunks/ai-describe-panel-jw4jqx45.js";
+} from "../../../chunks/accordion-jw4jqx45.js";
 import {
   cn
-} from "../../../chunks/ai-describe-panel-81fr4sax.js";
+} from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/ai-chat-thread.tsx
 import { ArrowUp, Bot, Loader2, MessageSquareMore, User } from "lucide-react";
