@@ -20,6 +20,9 @@ import {
   PromptSuggestions2
 } from "../../../chunks/accordion-jw4jqx45.js";
 import {
+  useScrollAnchor2
+} from "../../../chunks/accordion-0tekad0p.js";
+import {
   cn
 } from "../../../chunks/accordion-81fr4sax.js";
 
@@ -97,11 +100,13 @@ var AiChatThread = ({
     })
   });
   const avatarFor = (message) => isPanel ? null : renderAvatar?.(message) ?? defaultAvatar(message.role);
+  const { scrollToBottom } = useScrollAnchor2(listRef);
+  const firstId = messages[0]?.id;
+  const last = messages.at(-1);
+  const ownTurn = last?.role === "user" ? last.id : undefined;
   useEffect(() => {
-    const list = listRef.current;
-    if (list)
-      list.scrollTop = list.scrollHeight;
-  }, [messages, status]);
+    scrollToBottom();
+  }, [firstId, ownTurn, scrollToBottom]);
   const Root = title ? "section" : "div";
   return /* @__PURE__ */ jsxs(Root, {
     "aria-labelledby": title ? titleId : undefined,

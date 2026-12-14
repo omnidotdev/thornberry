@@ -13,7 +13,8 @@
         "button",
         "confirm-dialog",
         "prompt-suggestions",
-        "attachment-composer"
+        "attachment-composer",
+        "use-scroll-anchor"
       ],
       "files": [
         {
@@ -534,6 +535,18 @@
       "files": [
         {
           "path": "src/registry/thornberry/components/use-hotkeys.tsx",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-scroll-anchor",
+      "type": "registry:hook",
+      "title": "Use Scroll Anchor",
+      "description": "Keeps a scrolling pane's place, such as a chat, transcript, or log: at the bottom it stays at the bottom through window resizes, reflows, new content, and being hidden and shown again; reading further up, the message at the top stays where it was",
+      "files": [
+        {
+          "path": "src/registry/thornberry/components/use-scroll-anchor.tsx",
           "type": "registry:hook"
         }
       ]

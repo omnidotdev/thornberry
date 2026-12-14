@@ -1,0 +1,64 @@
+---
+title: Use Scroll Anchor
+description: Keep a chat, transcript, or log pane in place when the window is resized, the pane is hidden and shown, or new content arrives.
+---
+
+import { ScrollAnchorExample } from "@/components";
+
+<div className="not-prose my-8 max-w-xl">
+  <ScrollAnchorExample />
+</div>
+
+Drag the pane's corner to resize it, or hide and show it. At the bottom, it stays at the bottom. Scrolled up, the message at the top stays where it was.
+
+## Installation
+
+<InstallationTabs filename="use-scroll-anchor.json" />
+
+## Usage
+
+```tsx
+import { useScrollAnchor } from "@omnidotdev/thornberry/use-scroll-anchor";
+```
+
+```tsx
+const pane = useRef<HTMLDivElement>(null);
+const { scrollToBottom } = useScrollAnchor(pane);
+
+const send = (text: string) => {
+  addMessage(text);
+  // The user's own turn is always in view, wherever they were reading
+  scrollToBottom();
+};
+
+<div ref={pane} className="flex flex-1 flex-col overflow-y-auto">
+  {messages.map((message) => (
+    <Message key={message.id} message={message} />
+  ))}
+</div>
+```
+
+Pass the ref that is already on the scrolling element. The hook needs no other wiring: new messages, streamed text, and images that load are picked up as the pane's rows change size. [AI Chat Thread](/ai-chat-thread) uses it for its message list.
+
+## Behavior
+
+- **At the bottom** (within `threshold` pixels): the pane stays at the bottom when the window is resized, text reflows, the pane is shown again after being hidden, or new content arrives
+- **Scrolled up**: the message at the top of the pane stays where it was while text reflows around it, and new content arriving below does not move the reader. Inside a tall row, such as a long message or a list, it holds the first visible line rather than the row's top
+- **Hidden**: a pane under `display: none` (a tab on a narrow screen, a collapsed panel) reports no size and a scroll offset of 0. Nothing is saved while it is hidden, and the last real place comes back when it is shown
+- **Following**: scrolling away from the bottom stops following new content, and scrolling back to it resumes. A scroll the browser makes because the layout changed (clamping after a resize) never counts as the reader's
+- **Replaced content**: when everything the reader was looking at is gone, such as on opening another conversation, the pane starts from the newest content
+- Call `scrollToBottom()` when the user sends a message. It is safe to call before the new message renders; the pane follows it in
+
+It holds its place the same way in every browser, including those without native scroll anchoring. It only touches the page in effects, so it is safe to render on the server.
+
+## API
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `threshold` | `number` | `48` | How close to the bottom, in pixels, still counts as at the bottom |
+| `startAtBottom` | `boolean` | `true` | Open on the newest content. When false, the pane opens at the top and follows the bottom once the reader scrolls there |
+
+| Returns | Type | Description |
+|---------|------|-------------|
+| `scrollToBottom` | `() => void` | Jump to the newest content and keep following it |
+| `isPinned` | `() => boolean` | Whether the pane is following the newest content right now |
