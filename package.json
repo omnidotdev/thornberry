@@ -22,6 +22,7 @@
     "lint": "biome lint",
     "registry:build": "bun src/scripts/build-registry.ts && biome format --write public/r",
     "build:lib": "NODE_ENV=production bun src/scripts/build-lib.ts",
+    "build:check": "bun src/scripts/check-build.ts",
     "test": "bun test --conditions production",
     "knip": "knip-bun",
     "prepare": "husky",
