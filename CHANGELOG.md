@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.15.1
+
+### Patch Changes
+
+- [#180](https://github.com/omnidotdev/thornberry/pull/180) [`48d11dd`](https://github.com/omnidotdev/thornberry/commit/48d11dd32eb26626ced5f388a3c6d9484e8f0b51) Thanks [@coopbri](https://github.com/coopbri)! - `useScrollAnchor` keeps its place in panes styled with `scroll-behavior: smooth`, where its corrections used to animate and read back as the reader scrolling away, and stays quick on logs of thousands of lines
+
 ## 0.15.0
 
 ### Minor Changes
