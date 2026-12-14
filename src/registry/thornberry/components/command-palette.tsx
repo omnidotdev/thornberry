@@ -1,6 +1,9 @@
+import { defaultFilter } from "cmdk";
+import { Search } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
+import { cn } from "@/lib/utils";
 import {
   CommandDialog,
   CommandEmpty,
@@ -8,12 +11,17 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandLoading,
   CommandSeparator,
   CommandShortcut,
 } from "@/registry/thornberry/components/command";
 import { Kbd } from "@/registry/thornberry/components/kbd";
+import {
+  GLOBAL_HOTKEYS,
+  hotkeyLabel,
+} from "@/registry/thornberry/components/use-hotkeys";
 
-import type { ComponentType } from "react";
+import type { ComponentProps, ComponentType } from "react";
 
 /** Window event any UI can dispatch to open the shared command palette. */
 export const OPEN_COMMAND_PALETTE_EVENT = "open-command-palette";
@@ -30,10 +38,15 @@ export const openCommandPalette = () => {
 
 /** A single selectable action in the palette. */
 export interface CommandAction {
-  /** Stable identifier. */
+  /** Stable identifier, unique across the list. */
   id: string;
-  /** Visible label. */
+  /** Visible label. Two actions may share one; each stays selectable. */
   label: string;
+  /**
+   * Secondary text shown muted after the label (a project's workspace, say),
+   * so actions with the same label can be told apart. Matched by search.
+   */
+  description?: string;
   /** Group heading this action is listed under. Ungrouped actions list first. */
   group?: string;
   /** Optional leading icon. */
@@ -53,6 +66,13 @@ export interface CommandPaletteProps {
   placeholder?: string;
   /** Empty-state text. */
   emptyMessage?: string;
+  /**
+   * Whether more actions are still loading (fetched when the palette opens,
+   * say). Shows {@link loadingMessage} below the actions listed so far.
+   */
+  loading?: boolean;
+  /** Text shown while {@link loading}. */
+  loadingMessage?: string;
   /** Shortcut that toggles the palette. Defaults to `mod+k`. */
   triggerKey?: string;
   /** Controlled open state. Omit for self-managed (uncontrolled) mode. */
@@ -67,6 +87,20 @@ interface CommandGroupModel {
 }
 
 /**
+ * The terms an action is found by: its label, description, and keywords. The
+ * item's cmdk value is its id, which keeps same-named actions apart, so the
+ * id is left out of matching
+ */
+const searchTerms = (command: CommandAction) =>
+  [command.label, command.description, ...(command.keywords ?? [])].filter(
+    (term): term is string => Boolean(term),
+  );
+
+/** Score an item on its search terms alone, never its id value. */
+const matchTerms = (_value: string, search: string, keywords?: string[]) =>
+  defaultFilter(keywords?.join(" ") ?? "", search);
+
+/**
  * Opinionated command palette shared across Omni apps. Owns the global toggle
  * shortcut (defaults to `mod+k`) and an `open-command-palette` window event (so
  * any trigger can open it via {@link openCommandPalette}), then renders grouped,
@@ -78,7 +112,9 @@ const CommandPalette = ({
   commands,
   placeholder = "Search commands...",
   emptyMessage = "No results found.",
-  triggerKey = "mod+k",
+  loading = false,
+  loadingMessage = "Loading...",
+  triggerKey = GLOBAL_HOTKEYS.commandPalette,
   open: openProp,
   onOpenChange,
 }: CommandPaletteProps) => {
@@ -123,10 +159,12 @@ const CommandPalette = ({
     <CommandDialog
       open={open}
       onOpenChange={(details) => setOpen(details.open)}
+      filter={matchTerms}
     >
       <CommandInput placeholder={placeholder} />
       <CommandList>
-        <CommandEmpty>{emptyMessage}</CommandEmpty>
+        {/* While loading, "no results" may only mean "not loaded yet" */}
+        {!loading && <CommandEmpty>{emptyMessage}</CommandEmpty>}
         {groups.map((group, index) => (
           <Fragment key={group.name || "__ungrouped"}>
             {index > 0 && <CommandSeparator />}
@@ -136,14 +174,22 @@ const CommandPalette = ({
                 return (
                   <CommandItem
                     key={command.id}
-                    value={`${command.label} ${command.keywords?.join(" ") ?? ""}`}
+                    value={command.id}
+                    keywords={searchTerms(command)}
                     onSelect={() => {
                       setOpen(false);
                       command.onSelect();
                     }}
                   >
                     {Icon && <Icon className="size-4" />}
-                    <span className="flex-1 truncate">{command.label}</span>
+                    <span className="flex min-w-0 flex-1 items-baseline gap-2">
+                      <span className="truncate">{command.label}</span>
+                      {command.description && (
+                        <span className="text-muted-foreground truncate text-xs">
+                          {command.description}
+                        </span>
+                      )}
+                    </span>
                     {command.shortcut && (
                       <CommandShortcut>
                         <Kbd>{command.shortcut}</Kbd>
@@ -155,9 +201,103 @@ const CommandPalette = ({
             </CommandGroup>
           </Fragment>
         ))}
+        {loading && <CommandLoading>{loadingMessage}</CommandLoading>}
       </CommandList>
     </CommandDialog>
   );
 };
 
-export { CommandPalette };
+/** Breakpoint below which a trigger keeps only its icon. */
+type TriggerCollapse = "sm" | "md" | "lg" | "xl";
+
+/** Static class names per breakpoint, so Tailwind can see each in full. */
+const COLLAPSE_LABEL: Record<TriggerCollapse, string> = {
+  sm: "max-sm:sr-only",
+  md: "max-md:sr-only",
+  lg: "max-lg:sr-only",
+  xl: "max-xl:sr-only",
+};
+
+/** A collapsed trigger drops its outline and padding to sit like an icon. */
+const COLLAPSE_BUTTON: Record<TriggerCollapse, string> = {
+  sm: "max-sm:border-transparent max-sm:px-0",
+  md: "max-md:border-transparent max-md:px-0",
+  lg: "max-lg:border-transparent max-lg:px-0",
+  xl: "max-xl:border-transparent max-xl:px-0",
+};
+
+const COLLAPSE_SHORTCUT: Record<TriggerCollapse, string> = {
+  sm: "max-sm:hidden",
+  md: "max-md:hidden",
+  lg: "max-lg:hidden",
+  xl: "max-xl:hidden",
+};
+
+export interface CommandPaletteTriggerProps
+  extends Omit<ComponentProps<"button">, "children"> {
+  /** Visible label, and the button's accessible name. Defaults to "Search". */
+  label?: string;
+  /**
+   * Shortcut the palette opens with, shown as a chip. Match the palette's
+   * `triggerKey`. Defaults to `mod+k`; pass `null` to hide the chip.
+   */
+  shortcut?: string | null;
+  /**
+   * Keep only the icon below this breakpoint, for tight headers. The label
+   * stays as the accessible name. Omit to always show the label.
+   */
+  collapse?: TriggerCollapse;
+}
+
+/**
+ * A visible button that opens the shared {@link CommandPalette}, labeled with
+ * its shortcut (`⌘K` on Apple platforms, `Ctrl+K` elsewhere). Put it in a
+ * header so the palette is found by more than those who know the shortcut.
+ */
+const CommandPaletteTrigger = ({
+  label = "Search",
+  shortcut = GLOBAL_HOTKEYS.commandPalette,
+  collapse,
+  className,
+  onClick,
+  ...rest
+}: CommandPaletteTriggerProps) => {
+  // The platform decides the chip's text, so it is read after hydration to
+  // keep the server and first client render identical
+  const [shortcutLabel, setShortcutLabel] = useState<string | null>(null);
+
+  useEffect(() => {
+    setShortcutLabel(shortcut ? hotkeyLabel(shortcut) : null);
+  }, [shortcut]);
+
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      title={shortcutLabel ? `${label} (${shortcutLabel})` : label}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) openCommandPalette();
+      }}
+      className={cn(
+        "inline-flex min-h-9 min-w-9 items-center justify-center gap-2 rounded-md border bg-background px-2.5 text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        collapse && COLLAPSE_BUTTON[collapse],
+        className,
+      )}
+      {...rest}
+    >
+      <Search className="size-4 shrink-0" aria-hidden="true" />
+      <span className={cn(collapse && COLLAPSE_LABEL[collapse])}>{label}</span>
+      {shortcutLabel && (
+        <Kbd
+          aria-hidden="true"
+          className={cn(collapse && COLLAPSE_SHORTCUT[collapse])}
+        >
+          {shortcutLabel}
+        </Kbd>
+      )}
+    </button>
+  );
+};
+
+export { CommandPalette, CommandPaletteTrigger };

@@ -7,8 +7,9 @@ import {
   CommandGroup2,
   CommandSeparator2,
   CommandItem2,
+  CommandLoading2,
   CommandShortcut2
-} from "../../../chunks/accordion-b480kxfq.js";
+} from "../../../chunks/accordion-875nbnmz.js";
 import"../../../chunks/accordion-6bn090ct.js";
 export {
   Command2 as Command,
@@ -18,6 +19,7 @@ export {
   CommandInput2 as CommandInput,
   CommandItem2 as CommandItem,
   CommandList2 as CommandList,
+  CommandLoading2 as CommandLoading,
   CommandSeparator2 as CommandSeparator,
   CommandShortcut2 as CommandShortcut
 };
