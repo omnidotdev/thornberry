@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.16.0
+
+### Minor Changes
+
+- [#182](https://github.com/omnidotdev/thornberry/pull/182) [`27407c1`](https://github.com/omnidotdev/thornberry/commit/27407c11f6624285a110acf58506adca59fab6fc) Thanks [@coopbri](https://github.com/coopbri)! - Command palette: a new `CommandPaletteTrigger` button opens the palette from a header, labeled with its shortcut (`⌘K` on Apple platforms, `Ctrl+K` elsewhere), and can collapse to its icon below a breakpoint. An action can now carry a `description`, shown muted after its label and matched by search, and actions that share a label stay separately selectable (before, the second of two same-named actions could not be picked from the keyboard). Search matches labels, descriptions, and keywords, never ids. Pass `loading` while actions are still being fetched to show a loading line in place of "No results found." The palette now has a docs page
+
 ## 0.15.1
 
 ### Patch Changes
