@@ -1,0 +1,73 @@
+---
+title: Command Palette
+description: The standard Omni command palette, opened with ⌘K or Ctrl+K, plus a header button that opens it.
+---
+
+## Installation
+
+<InstallationTabs filename="command-palette.json" />
+
+## Usage
+
+```tsx
+import {
+  CommandPalette,
+  CommandPaletteTrigger,
+} from "@omnidotdev/thornberry/command-palette";
+```
+
+Mount `CommandPalette` once in the app root and pass it the app's actions. It binds `GLOBAL_HOTKEYS.commandPalette` (`mod+k`) itself, and opens on the `open-command-palette` window event, so nothing else needs its state.
+
+```tsx
+<CommandPalette
+  placeholder="Search actions..."
+  commands={[
+    {
+      id: "home",
+      label: "Home",
+      group: "Navigation",
+      icon: HomeIcon,
+      onSelect: () => navigate({ to: "/" }),
+    },
+    {
+      id: "project:4f1c",
+      label: "Portfolio",
+      description: "Acme",
+      group: "Projects",
+      keywords: ["site"],
+      onSelect: () => navigate({ to: "/projects/4f1c" }),
+    },
+  ]}
+/>
+```
+
+Each action lists under its `group` heading, in the order groups first appear. Search matches the `label`, the `description`, and the `keywords`, never the `id`, so an id can be anything unique. Two actions may share a label (two projects with the same name in different workspaces, say): each stays separately selectable, and a `description` tells them apart.
+
+A `shortcut` renders as a trailing chip for display; bind the key yourself with `useHotkeys`.
+
+### Loading actions on open
+
+To fetch a long list only when someone opens the palette, control it with `open` and `onOpenChange`, and pass `loading` while the list arrives. The palette then shows `loadingMessage` (default "Loading...") below the actions already listed, in place of the empty state.
+
+```tsx
+const [open, setOpen] = useState(false);
+const { data, isPending } = useQuery({ ...projectsQuery, enabled: open });
+
+<CommandPalette
+  open={open}
+  onOpenChange={setOpen}
+  loading={open && isPending}
+  loadingMessage="Loading projects..."
+  commands={[...navigation, ...projectCommands(data)]}
+/>;
+```
+
+### Header trigger
+
+`CommandPaletteTrigger` is a button that opens the palette, labeled with its shortcut (`⌘K` on Apple platforms, `Ctrl+K` elsewhere; the chip appears after hydration so server and client render the same). Put it in the app header so the palette is found by more than those who know the shortcut.
+
+```tsx
+<CommandPaletteTrigger label="Search" collapse="xl" />
+```
+
+`collapse` keeps only the icon below a breakpoint (`sm`, `md`, `lg`, or `xl`) for tight headers, with the label kept as the accessible name. Pass `shortcut={null}` to hide the chip, or the palette's own `triggerKey` when it binds a different key. To open the palette from anything else, call `openCommandPalette()`.

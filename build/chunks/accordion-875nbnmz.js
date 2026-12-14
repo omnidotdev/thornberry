@@ -26,6 +26,7 @@ var CommandDialog2 = ({
   children,
   title = "Command Palette",
   description = "Search for a command to run",
+  filter,
   ...rest
 }) => /* @__PURE__ */ jsx(DialogRoot2, {
   ...rest,
@@ -46,6 +47,7 @@ var CommandDialog2 = ({
             }),
             /* @__PURE__ */ jsx(Command2, {
               loop: true,
+              filter,
               className: "[&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group]]:px-2 [&_[cmdk-input-wrapper]_svg]:size-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:size-5",
               children
             })
@@ -103,8 +105,15 @@ var CommandItem2 = ({
   className: cn("relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-muted data-[selected=true]:text-foreground data-[disabled=true]:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground", className),
   ...rest
 });
+var CommandLoading2 = ({
+  className,
+  ...rest
+}) => /* @__PURE__ */ jsx(CommandPrimitive.Loading, {
+  className: cn("text-muted-foreground px-4 py-3 text-sm", className),
+  ...rest
+});
 var CommandShortcut2 = ({ className, ...rest }) => /* @__PURE__ */ jsx("span", {
   className: cn("ml-auto text-muted-foreground text-xs tracking-widest", className),
   ...rest
 });
-export { Command2, CommandDialog2, CommandInput2, CommandList2, CommandEmpty2, CommandGroup2, CommandSeparator2, CommandItem2, CommandShortcut2 };
+export { Command2, CommandDialog2, CommandInput2, CommandList2, CommandEmpty2, CommandGroup2, CommandSeparator2, CommandItem2, CommandLoading2, CommandShortcut2 };

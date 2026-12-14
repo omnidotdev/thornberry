@@ -38,12 +38,15 @@ interface CommandDialogProps extends ComponentProps<typeof DialogRoot> {
   title?: string;
   /** Accessible description (visually hidden). */
   description?: string;
+  /** Custom match scoring, passed to the cmdk root (defaults to cmdk's). */
+  filter?: ComponentProps<typeof CommandPrimitive>["filter"];
 }
 
 const CommandDialog = ({
   children,
   title = "Command Palette",
   description = "Search for a command to run",
+  filter,
   ...rest
 }: CommandDialogProps) => (
   <DialogRoot {...rest}>
@@ -57,6 +60,7 @@ const CommandDialog = ({
           </DialogDescription>
           <Command
             loop
+            filter={filter}
             className="[&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group]]:px-2 [&_[cmdk-input-wrapper]_svg]:size-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:size-5"
           >
             {children}
@@ -139,6 +143,17 @@ const CommandItem = ({
   />
 );
 
+/** A muted line shown while more items are still loading. */
+const CommandLoading = ({
+  className,
+  ...rest
+}: ComponentProps<typeof CommandPrimitive.Loading>) => (
+  <CommandPrimitive.Loading
+    className={cn("text-muted-foreground px-4 py-3 text-sm", className)}
+    {...rest}
+  />
+);
+
 /** A trailing shortcut hint inside a command item. */
 const CommandShortcut = ({ className, ...rest }: ComponentProps<"span">) => (
   <span
@@ -158,6 +173,7 @@ export {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandLoading,
   CommandSeparator,
   CommandShortcut,
 };
