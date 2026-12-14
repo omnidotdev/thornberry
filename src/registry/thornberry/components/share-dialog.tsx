@@ -40,7 +40,7 @@ import { RoleSelect } from "@/registry/thornberry/components/role-select";
 import { OptionsSelect } from "@/registry/thornberry/components/select";
 import { Skeleton } from "@/registry/thornberry/components/skeleton";
 
-import type { FormEvent, ReactNode, Ref } from "react";
+import type { FormEvent, ReactNode, Ref, RefObject } from "react";
 import type { RoleOption } from "@/registry/thornberry/components/role-select";
 
 /** A role a person can hold on the shared resource, as the product defines it */
@@ -143,11 +143,21 @@ interface SharePanelProps<TRole extends string = string> {
   onCancelInvite?: (invite: ShareInvite<TRole>) => void | Promise<void>;
   /** Ref to the share input, e.g. to focus it first */
   inputRef?: Ref<HTMLInputElement>;
+  /**
+   * Receives a function that shares what is typed or picked, resolving true
+   * once it is shared, e.g. for a dialog's own close button
+   */
+  shareRef?: RefObject<(() => Promise<boolean>) | null>;
+  /** Called when something is typed or picked but not shared yet, and again when it clears */
+  onPendingChange?: (pending: boolean) => void;
   className?: string;
 }
 
 interface ShareDialogProps<TRole extends string = string>
-  extends Omit<SharePanelProps<TRole>, "inputRef" | "className"> {
+  extends Omit<
+    SharePanelProps<TRole>,
+    "inputRef" | "shareRef" | "onPendingChange" | "className"
+  > {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Defaults to "Share <resourceName>", or "Share" without one */
@@ -396,6 +406,8 @@ const SharePanel = <TRole extends string = string>({
   onResendInvite,
   onCancelInvite,
   inputRef,
+  shareRef,
+  onPendingChange,
   className,
 }: SharePanelProps<TRole>) => {
   const id = useId();
@@ -574,9 +586,9 @@ const SharePanel = <TRole extends string = string>({
     (invite) => !canceledIds.has(invite.id),
   );
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (justPicked.current || isSharing || formDisabled) return;
+  /** Share what is typed or picked; true once it is shared */
+  const shareNow = async (): Promise<boolean> => {
+    if (justPicked.current || isSharing || formDisabled) return false;
 
     const target = selected
       ? {
@@ -588,7 +600,7 @@ const SharePanel = <TRole extends string = string>({
     if (!target) {
       setShareError(ERRORS.invalid);
       localInputRef.current?.focus();
-      return;
+      return false;
     }
 
     const existing = visibleGrants.find((grant) =>
@@ -602,7 +614,7 @@ const SharePanel = <TRole extends string = string>({
       setShareError(
         `${displayName(existing)} already has access. Change their role below.`,
       );
-      return;
+      return false;
     }
 
     const invited =
@@ -614,7 +626,7 @@ const SharePanel = <TRole extends string = string>({
       setShareError(
         `${invited.email} already has a pending invitation. Resend it below.`,
       );
-      return;
+      return false;
     }
 
     const expiresAt = allowExpiry
@@ -622,7 +634,7 @@ const SharePanel = <TRole extends string = string>({
       : undefined;
     if (expiresAt === null) {
       setShareError(ERRORS.date);
-      return;
+      return false;
     }
 
     setIsSharing(true);
@@ -641,12 +653,30 @@ const SharePanel = <TRole extends string = string>({
         `Shared with ${selected ? displayName(selected) : target.identifier}`,
       );
       localInputRef.current?.focus();
+      return true;
     } catch (error) {
       setShareError(userMessage(error, ERRORS.share));
+      return false;
     } finally {
       setIsSharing(false);
     }
   };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await shareNow();
+  };
+
+  const pending = Boolean(selected) || Boolean(query.trim());
+
+  useEffect(() => {
+    onPendingChange?.(pending);
+  }, [onPendingChange, pending]);
+
+  useEffect(() => {
+    if (!shareRef) return;
+    shareRef.current = shareNow;
+  });
 
   const handleRoleChange = async (grant: ShareGrant<TRole>, next: TRole) => {
     rolePendingRef.current.add(grant.id);
@@ -1157,7 +1187,9 @@ const SharePanel = <TRole extends string = string>({
 /**
  * The standard Omni share dialog: `SharePanel` in a dialog with a title, the
  * share input focused on open, and a Done button. Controlled by `open` and
- * `onOpenChange`; closing it discards anything typed but not yet shared.
+ * `onOpenChange`. With a person typed or picked but not shared yet, Done reads
+ * "Share and close" and shares them first, closing only once that succeeds;
+ * the close button and Escape still discard it.
  */
 const ShareDialog = <TRole extends string = string>({
   open,
@@ -1169,6 +1201,19 @@ const ShareDialog = <TRole extends string = string>({
   ...panelProps
 }: ShareDialogProps<TRole>) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const shareRef = useRef<(() => Promise<boolean>) | null>(null);
+  // Something typed or picked but not shared yet: Done shares it first, so
+  // closing never quietly drops a person the viewer meant to add
+  const [pending, setPending] = useState(false);
+
+  const finish = async () => {
+    if (pending && shareRef.current) {
+      if (await shareRef.current()) onOpenChange(false);
+      return;
+    }
+
+    onOpenChange(false);
+  };
 
   return (
     <DialogRoot
@@ -1199,12 +1244,20 @@ const ShareDialog = <TRole extends string = string>({
               )}
             </div>
 
-            <SharePanel {...panelProps} inputRef={inputRef} />
+            <SharePanel
+              {...panelProps}
+              inputRef={inputRef}
+              shareRef={shareRef}
+              onPendingChange={setPending}
+            />
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">{footer}</div>
-              <Button variant="outline" onClick={() => onOpenChange(false)}>
-                Done
+              <Button
+                variant={pending ? "solid" : "outline"}
+                onClick={() => void finish()}
+              >
+                {pending ? "Share and close" : "Done"}
               </Button>
             </div>
 

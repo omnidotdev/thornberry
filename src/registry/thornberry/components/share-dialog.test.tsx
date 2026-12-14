@@ -398,6 +398,52 @@ describe("ShareDialog sharing", () => {
   });
 });
 
+describe("ShareDialog closing with a person typed", () => {
+  test("Done closes when nothing is typed, sharing nothing", async () => {
+    const props = await renderDialog();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    });
+
+    expect(props.onOpenChange).toHaveBeenCalledWith(false);
+    expect(props.onShare).not.toHaveBeenCalled();
+  });
+
+  test("Done becomes Share and close, sharing the typed person first", async () => {
+    const props = await renderDialog();
+
+    await type("new.person@example.com");
+    expect(screen.queryByRole("button", { name: "Done" })).toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Share and close" }));
+    });
+
+    await waitFor(() => expect(props.onShare).toHaveBeenCalledTimes(1));
+    expect(props.onShare.mock.calls[0]?.[0]).toMatchObject({
+      identifier: "new.person@example.com",
+      kind: "email",
+    });
+    await waitFor(() => expect(props.onOpenChange).toHaveBeenCalledWith(false));
+  });
+
+  test("stays open with the reason when that share fails", async () => {
+    const props = await renderDialog({
+      onShare: mock(async () => {
+        throw new ShareError("No account uses that email.");
+      }),
+    });
+
+    await type("someone@example.com");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Share and close" }));
+    });
+
+    expect(await screen.findByText("No account uses that email.")).toBeTruthy();
+    expect(props.onOpenChange).not.toHaveBeenCalledWith(false);
+  });
+});
+
 describe("ShareDialog suggestions", () => {
   const GRACE: SharePerson = {
     id: "u-grace",
