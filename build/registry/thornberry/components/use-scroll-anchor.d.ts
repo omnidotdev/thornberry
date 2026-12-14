@@ -11,6 +11,11 @@ interface UseScrollAnchorOptions {
      * reader scrolls there. Default true
      */
     startAtBottom?: boolean;
+    /**
+     * Follow new content while at the bottom. Turn it off to pause a live log:
+     * the pane then only holds the reader's place. Default true
+     */
+    follow?: boolean;
 }
 interface UseScrollAnchorResult {
     /**
@@ -40,6 +45,6 @@ interface UseScrollAnchorResult {
  * when the user sends a message so their own turn is always in view. Works in
  * browsers without native scroll anchoring, and agrees with it where present
  */
-declare const useScrollAnchor: (ref: RefObject<HTMLElement | null>, { threshold, startAtBottom }?: UseScrollAnchorOptions) => UseScrollAnchorResult;
+declare const useScrollAnchor: (ref: RefObject<HTMLElement | null>, { threshold, startAtBottom, follow, }?: UseScrollAnchorOptions) => UseScrollAnchorResult;
 export type { UseScrollAnchorOptions, UseScrollAnchorResult };
 export { useScrollAnchor };

@@ -14,6 +14,11 @@ interface UseScrollAnchorOptions {
    * reader scrolls there. Default true
    */
   startAtBottom?: boolean;
+  /**
+   * Follow new content while at the bottom. Turn it off to pause a live log:
+   * the pane then only holds the reader's place. Default true
+   */
+  follow?: boolean;
 }
 
 interface UseScrollAnchorResult {
@@ -128,12 +133,18 @@ const findAnchor = (el: HTMLElement): AnchorPoint[] => {
  */
 const useScrollAnchor = (
   ref: RefObject<HTMLElement | null>,
-  { threshold = 48, startAtBottom = true }: UseScrollAnchorOptions = {},
+  {
+    threshold = 48,
+    startAtBottom = true,
+    follow = true,
+  }: UseScrollAnchorOptions = {},
 ): UseScrollAnchorResult => {
   const pinnedRef = useRef(startAtBottom);
   const anchorRef = useRef<AnchorPoint[]>([]);
   const thresholdRef = useRef(threshold);
   thresholdRef.current = threshold;
+  const followRef = useRef(follow);
+  followRef.current = follow;
 
   const bound = useRef<{ el: HTMLElement; unbind: () => void } | null>(null);
 
@@ -153,7 +164,7 @@ const useScrollAnchor = (
     const restore = () => {
       if (!isShown(el)) return;
 
-      if (pinnedRef.current) {
+      if (pinnedRef.current && followRef.current) {
         el.scrollTop = el.scrollHeight;
       } else {
         const point = [...anchorRef.current]
@@ -166,7 +177,7 @@ const useScrollAnchor = (
             el.getBoundingClientRect().top;
           const drift = now - point.offset;
           if (Math.abs(drift) >= 1) el.scrollTop += drift;
-        } else if (anchorRef.current.length) {
+        } else if (anchorRef.current.length && followRef.current) {
           // Everything the reader was looking at is gone (a new conversation,
           // a loading placeholder replaced), so start from the newest content
           pinnedRef.current = true;

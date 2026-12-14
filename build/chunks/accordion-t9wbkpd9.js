@@ -37,11 +37,17 @@ var findAnchor = (el) => {
   }
   return path;
 };
-var useScrollAnchor2 = (ref, { threshold = 48, startAtBottom = true } = {}) => {
+var useScrollAnchor2 = (ref, {
+  threshold = 48,
+  startAtBottom = true,
+  follow = true
+} = {}) => {
   const pinnedRef = useRef(startAtBottom);
   const anchorRef = useRef([]);
   const thresholdRef = useRef(threshold);
   thresholdRef.current = threshold;
+  const followRef = useRef(follow);
+  followRef.current = follow;
   const bound = useRef(null);
   const bind = useCallback((el) => {
     let size = measure(el);
@@ -55,7 +61,7 @@ var useScrollAnchor2 = (ref, { threshold = 48, startAtBottom = true } = {}) => {
     const restore = () => {
       if (!isShown(el))
         return;
-      if (pinnedRef.current) {
+      if (pinnedRef.current && followRef.current) {
         el.scrollTop = el.scrollHeight;
       } else {
         const point = [...anchorRef.current].reverse().find(({ node }) => el.contains(node));
@@ -64,7 +70,7 @@ var useScrollAnchor2 = (ref, { threshold = 48, startAtBottom = true } = {}) => {
           const drift = now - point.offset;
           if (Math.abs(drift) >= 1)
             el.scrollTop += drift;
-        } else if (anchorRef.current.length) {
+        } else if (anchorRef.current.length && followRef.current) {
           pinnedRef.current = true;
           el.scrollTop = el.scrollHeight;
         }

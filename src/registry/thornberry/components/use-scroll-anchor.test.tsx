@@ -419,6 +419,18 @@ describe("useScrollAnchor", () => {
     expect(pane.bottomGap()).toBe(0);
   });
 
+  test("with follow off, new content does not move a reader at the bottom", async () => {
+    const pane = tenRows();
+    const { result } = mount(pane, { follow: false });
+
+    expect(pane.el.scrollTop).toBe(700);
+    pane.addRow(100);
+    await flush();
+
+    expect(pane.el.scrollTop).toBe(700);
+    expect(result.current.isPinned()).toBe(false);
+  });
+
   test("stops observing once unmounted", () => {
     const pane = tenRows();
     const { unmount } = mount(pane);

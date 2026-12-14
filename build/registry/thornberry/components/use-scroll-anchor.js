@@ -1,6 +1,6 @@
 import {
   useScrollAnchor2
-} from "../../../chunks/accordion-0tekad0p.js";
+} from "../../../chunks/accordion-t9wbkpd9.js";
 export {
   useScrollAnchor2 as useScrollAnchor
 };
