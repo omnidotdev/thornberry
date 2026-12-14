@@ -37,10 +37,10 @@ import {
 } from "../../../chunks/accordion-qaxqs3gw.js";
 import {
   OptionsSelect2
-} from "../../../chunks/accordion-6t9yeg4q.js";
+} from "../../../chunks/accordion-dsy3yw1c.js";
 import {
   RoleSelect2
-} from "../../../chunks/accordion-7f0pp061.js";
+} from "../../../chunks/accordion-64b3x443.js";
 import {
   Skeleton2
 } from "../../../chunks/accordion-htat80e9.js";
@@ -693,22 +693,6 @@ var SharePanel = ({
             ]
           }) : isLoading ? /* @__PURE__ */ jsx(ListSkeleton, {}) : /* @__PURE__ */ jsxs(Fragment, {
             children: [
-              inheritedAccess && /* @__PURE__ */ jsxs("div", {
-                className: "flex items-center gap-3 py-2",
-                children: [
-                  /* @__PURE__ */ jsx("span", {
-                    className: "bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-full",
-                    children: /* @__PURE__ */ jsx(Users, {
-                      className: "size-4",
-                      "aria-hidden": "true"
-                    })
-                  }),
-                  /* @__PURE__ */ jsx("p", {
-                    className: "min-w-0 text-sm",
-                    children: inheritedAccess
-                  })
-                ]
-              }),
               isEmpty && /* @__PURE__ */ jsx("p", {
                 className: "text-muted-foreground py-2 text-sm",
                 children: "Not shared with anyone yet."
@@ -762,7 +746,7 @@ var SharePanel = ({
                             ]
                           }) : /* @__PURE__ */ jsx(Badge2, {
                             variant: "soft",
-                            children: roleLabel(grant.role)
+                            children: grant.readOnly && grant.roleLabel || roleLabel(grant.role)
                           })
                         ]
                       }),
@@ -774,6 +758,22 @@ var SharePanel = ({
                     ]
                   }, grant.id);
                 })
+              }),
+              inheritedAccess && /* @__PURE__ */ jsxs("div", {
+                className: cn("flex items-center gap-3 py-2", visibleGrants.length > 0 && "border-t"),
+                children: [
+                  /* @__PURE__ */ jsx("span", {
+                    className: "bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-full",
+                    children: /* @__PURE__ */ jsx(Users, {
+                      className: "size-4",
+                      "aria-hidden": "true"
+                    })
+                  }),
+                  /* @__PURE__ */ jsx("p", {
+                    className: "min-w-0 text-sm",
+                    children: inheritedAccess
+                  })
+                ]
               })
             ]
           })

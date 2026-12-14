@@ -18,7 +18,7 @@ import {
 } from "./accordion-6bn090ct.js";
 import {
   useAppForm2
-} from "./accordion-3n936p82.js";
+} from "./accordion-je3j5kfh.js";
 
 // src/registry/thornberry/components/account-change-password.tsx
 import { Lock } from "lucide-react";

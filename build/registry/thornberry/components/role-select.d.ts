@@ -23,8 +23,9 @@ interface RoleSelectProps<TRole extends string = string> {
     className?: string;
 }
 /**
- * Compact role picker: an outline button showing the current role, opening a
- * list of roles with optional descriptions. Roles are passed in, so each
+ * Compact role picker: the standard select field showing the current role
+ * (the same trigger as `OptionsSelect`, so the two match side by side),
+ * opening a list of roles with optional descriptions. Roles are passed in, so each
  * product decides what they are called and what they allow. The list is
  * portaled and mounted on open, so it layers above a dialog it sits in.
  */

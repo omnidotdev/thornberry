@@ -20,6 +20,19 @@ declare const SelectItem: ({ className, children, ...rest }: ComponentProps<type
 declare const SelectItemText: ({ className, ...rest }: ComponentProps<typeof ArkSelect.ItemText>) => import("react/jsx-runtime").JSX.Element;
 declare const SelectItemIndicator: ({ className, children, ...rest }: ComponentProps<typeof ArkSelect.ItemIndicator>) => import("react/jsx-runtime").JSX.Element;
 declare const SelectSeparator: ({ className, ...rest }: HTMLAttributes<HTMLDivElement>) => import("react/jsx-runtime").JSX.Element;
+interface SelectFieldTriggerProps extends Omit<ComponentProps<typeof ArkSelect.Trigger>, "children"> {
+    /** Shown while nothing is selected */
+    placeholder?: string;
+    /** `sm` is a compact trigger for toolbars and dense rows */
+    size?: "sm" | "md";
+}
+/**
+ * The trigger every form select shares: bordered like an input, the chosen
+ * value, and a down chevron. `OptionsSelect` and `RoleSelect` both use it, so
+ * selects side by side in a form look the same. Fills its container; pass a
+ * width class to size it
+ */
+declare const SelectFieldTrigger: ({ placeholder, size, className, ...rest }: SelectFieldTriggerProps) => import("react/jsx-runtime").JSX.Element;
 interface SelectOption {
     value: string;
     label: string;
@@ -71,4 +84,4 @@ interface OptionsSelectProps {
  */
 declare const OptionsSelect: ({ value, options, onValueChange, placeholder, label, "aria-label": ariaLabel, id, name, disabled, required, sameWidth, title, size, open, onOpenChange, className, triggerClassName, contentClassName, positionerClassName, }: OptionsSelectProps) => import("react/jsx-runtime").JSX.Element;
 export { createListCollection } from "@ark-ui/react";
-export { OptionsSelect, type OptionsSelectProps, Select, SelectClearTrigger, SelectContent, SelectContext, SelectControl, SelectHiddenSelect, SelectIndicator, SelectItem, SelectItemGroup, SelectItemGroupLabel, SelectItemIndicator, SelectItemText, SelectLabel, type SelectOption, SelectPositioner, SelectRoot, SelectRootProvider, SelectSeparator, SelectTrigger, SelectValueText, };
+export { OptionsSelect, type OptionsSelectProps, Select, SelectClearTrigger, SelectContent, SelectContext, SelectControl, SelectFieldTrigger, type SelectFieldTriggerProps, SelectHiddenSelect, SelectIndicator, SelectItem, SelectItemGroup, SelectItemGroupLabel, SelectItemIndicator, SelectItemText, SelectLabel, type SelectOption, SelectPositioner, SelectRoot, SelectRootProvider, SelectSeparator, SelectTrigger, SelectValueText, };

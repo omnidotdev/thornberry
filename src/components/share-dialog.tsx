@@ -43,6 +43,14 @@ const ShareDialogExample = () => {
   const [open, setOpen] = useState(false);
   const [grants, setGrants] = useState<ShareGrant<Role>[]>([
     {
+      id: "u-grace",
+      name: "Grace Hopper",
+      handle: "grace",
+      role: "admin",
+      readOnly: true,
+      roleLabel: "Owner",
+    },
+    {
       id: "u-you",
       name: "You",
       handle: "you",

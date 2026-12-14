@@ -65,6 +65,11 @@ interface ShareGrant<TRole extends string = string> extends SharePerson {
   expiresAt?: string | Date | null;
   /** Show the role as a static badge with no remove, e.g. the resource's owner */
   readOnly?: boolean;
+  /**
+   * Shown in place of the role's label while the row is read-only, e.g.
+   * "Owner" for the person whose resource it is
+   */
+  roleLabel?: string;
 }
 
 /** An invitation sent to an email address with no account yet */
@@ -112,7 +117,7 @@ interface SharePanelProps<TRole extends string = string> {
   resourceName?: string;
   /**
    * Read-only summary of access inherited from the workspace, e.g. "Everyone
-   * in Acme can edit". Shown above the people list, never as editable rows.
+   * in Acme can edit". Shown under the people listed, never as editable rows.
    */
   inheritedAccess?: ReactNode;
   /** The signed-in user's id: marks their row "(you)" and keeps it read-only */
@@ -956,15 +961,6 @@ const SharePanel = <TRole extends string = string>({
           <ListSkeleton />
         ) : (
           <>
-            {inheritedAccess && (
-              <div className="flex items-center gap-3 py-2">
-                <span className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-full">
-                  <Users className="size-4" aria-hidden="true" />
-                </span>
-                <p className="min-w-0 text-sm">{inheritedAccess}</p>
-              </div>
-            )}
-
             {isEmpty && (
               <p className="text-muted-foreground py-2 text-sm">
                 Not shared with anyone yet.
@@ -1024,7 +1020,10 @@ const SharePanel = <TRole extends string = string>({
                             </Button>
                           </>
                         ) : (
-                          <Badge variant="soft">{roleLabel(grant.role)}</Badge>
+                          <Badge variant="soft">
+                            {(grant.readOnly && grant.roleLabel) ||
+                              roleLabel(grant.role)}
+                          </Badge>
                         )}
                       </div>
 
@@ -1040,6 +1039,20 @@ const SharePanel = <TRole extends string = string>({
                   );
                 })}
               </ul>
+            )}
+
+            {inheritedAccess && (
+              <div
+                className={cn(
+                  "flex items-center gap-3 py-2",
+                  visibleGrants.length > 0 && "border-t",
+                )}
+              >
+                <span className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-full">
+                  <Users className="size-4" aria-hidden="true" />
+                </span>
+                <p className="min-w-0 text-sm">{inheritedAccess}</p>
+              </div>
             )}
           </>
         )}

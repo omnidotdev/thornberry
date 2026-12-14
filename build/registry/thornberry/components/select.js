@@ -18,9 +18,10 @@ import {
   SelectItemText2,
   SelectItemIndicator2,
   SelectSeparator2,
+  SelectFieldTrigger2,
   OptionsSelect2,
   createListCollection2
-} from "../../../chunks/accordion-6t9yeg4q.js";
+} from "../../../chunks/accordion-dsy3yw1c.js";
 export {
   OptionsSelect2 as OptionsSelect,
   Select2 as Select,
@@ -28,6 +29,7 @@ export {
   SelectContent2 as SelectContent,
   SelectContext2 as SelectContext,
   SelectControl2 as SelectControl,
+  SelectFieldTrigger2 as SelectFieldTrigger,
   SelectHiddenSelect2 as SelectHiddenSelect,
   SelectIndicator2 as SelectIndicator,
   SelectItem2 as SelectItem,

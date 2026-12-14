@@ -185,6 +185,69 @@ describe("ShareDialog people with access", () => {
     expect(ada.queryByRole("button", { name: /Remove/ })).toBeNull();
   });
 
+  test("a read-only grant can name its role, e.g. the owner, and is listed where given", async () => {
+    const OWNER: ShareGrant<Role> = {
+      id: "u-owner",
+      name: "Wanda Owner",
+      handle: "wanda",
+      role: "admin",
+      readOnly: true,
+      roleLabel: "Owner",
+    };
+
+    await renderDialog({ grants: [OWNER, ME, ADA] });
+
+    const owner = row("Wanda Owner");
+    expect(owner.getByText("Owner")).toBeTruthy();
+    expect(owner.queryByText("Admin")).toBeNull();
+    expect(owner.queryByRole("combobox")).toBeNull();
+    expect(owner.queryByRole("button", { name: /Remove/ })).toBeNull();
+
+    const names = screen
+      .getAllByRole("listitem")
+      .map((item) => item.textContent ?? "");
+    expect(names[0]).toContain("Wanda Owner");
+    expect(names[1]).toContain("Olivia Owner");
+  });
+
+  test("a role label is ignored on a row the viewer can edit", async () => {
+    await renderDialog({ grants: [ME, { ...ADA, roleLabel: "Owner" }] });
+
+    const ada = row("Ada Lovelace");
+    expect(ada.queryByText("Owner")).toBeNull();
+    expect(
+      ada.getByRole("combobox", { name: "Role for Ada Lovelace" }),
+    ).toBeTruthy();
+  });
+
+  test("sums up workspace access under the people listed", async () => {
+    await renderDialog({ inheritedAccess: "Everyone in Acme can view" });
+
+    const summary = screen.getByText("Everyone in Acme can view");
+    const lastRow = screen.getAllByRole("listitem").at(-1) as HTMLElement;
+    expect(
+      lastRow.compareDocumentPosition(summary) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  test("every select uses the same field trigger: role, access ends, and each row's role", async () => {
+    await renderDialog();
+
+    const triggers = [
+      screen.getByRole("combobox", { name: "Role" }),
+      screen.getByRole("combobox", { name: "Access ends" }),
+      screen.getByRole("combobox", { name: "Role for Ada Lovelace" }),
+    ];
+
+    for (const trigger of triggers) {
+      expect(trigger.className).toContain("border-input");
+      expect(trigger.className).toContain("bg-transparent");
+      expect(trigger.querySelector(".lucide-chevron-down")).toBeTruthy();
+      expect(trigger.querySelector(".lucide-chevrons-up-down")).toBeNull();
+    }
+  });
+
   test("without manage rights there is no form, role picker, or remove", async () => {
     await renderDialog({ canManage: false });
 
