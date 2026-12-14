@@ -201,6 +201,19 @@
       ]
     },
     {
+      "name": "presence",
+      "type": "registry:ui",
+      "title": "Presence",
+      "description": "Live presence for a shared space: a usePresence hook that keeps who else is here and who is typing from events the product's transport delivers (heartbeats while the page is visible, a goodbye on leave, silent people dropped), overlapping avatars with a +N overflow chip, and a polite typing line such as \"Audrey is typing…\"",
+      "registryDependencies": ["avatar", "tooltip"],
+      "files": [
+        {
+          "path": "src/registry/thornberry/components/presence.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "shortcuts-dialog",
       "type": "registry:ui",
       "title": "Shortcuts Dialog",
