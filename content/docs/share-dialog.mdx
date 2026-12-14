@@ -56,6 +56,10 @@ Use it to give one person access to one resource without adding them to the whol
 
 Removing someone and canceling an invitation both open a confirmation that names the target, says the change is immediate, and cannot be dismissed while it runs. A role change shows the new role right away and reverts if `onChangeRole` rejects.
 
+### Closing
+
+With a person typed or picked but not shared yet, **Done** reads **Share and close**: it shares them first and closes only once that succeeds, so nobody is dropped by accident. The close button and Escape still close without sharing.
+
 ### Errors
 
 Every action shows its own pending state and, when its callback rejects, a short inline message with a next step (for example "Couldn't remove access. Try again."). The raw error is never shown. To show a specific message instead, throw a `ShareError` with user-safe copy:
