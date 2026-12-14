@@ -126,6 +126,28 @@ var SelectSeparator2 = ({
   className: cn("pointer-events-none -mx-1 my-1 h-px bg-border", className),
   ...rest
 });
+var SelectFieldTrigger2 = ({
+  placeholder,
+  size = "md",
+  className,
+  ...rest
+}) => /* @__PURE__ */ jsxs(SelectTrigger2, {
+  "data-size": size === "sm" ? "sm" : "default",
+  className: cn("w-full border border-input bg-transparent shadow-sm focus-visible:ring-2 focus-visible:ring-primary data-placeholder-shown:text-muted-foreground", className),
+  ...rest,
+  children: [
+    /* @__PURE__ */ jsx(SelectValueText2, {
+      placeholder,
+      className: "data-placeholder-shown:text-muted-foreground min-w-0 truncate"
+    }),
+    /* @__PURE__ */ jsx(SelectIndicator2, {
+      className: "text-muted-foreground",
+      children: /* @__PURE__ */ jsx(ChevronDown, {
+        "aria-hidden": "true"
+      })
+    })
+  ]
+});
 var OptionsSelect2 = ({
   value,
   options,
@@ -176,23 +198,12 @@ var OptionsSelect2 = ({
       }),
       /* @__PURE__ */ jsx(SelectControl2, {
         className: "min-w-0",
-        children: /* @__PURE__ */ jsxs(SelectTrigger2, {
+        children: /* @__PURE__ */ jsx(SelectFieldTrigger2, {
           "aria-label": label ? undefined : ariaLabel,
           title,
-          "data-size": size === "sm" ? "sm" : "default",
-          className: cn("w-full border border-input bg-transparent shadow-sm focus-visible:ring-2 focus-visible:ring-primary data-placeholder-shown:text-muted-foreground", triggerClassName),
-          children: [
-            /* @__PURE__ */ jsx(SelectValueText2, {
-              placeholder,
-              className: "data-placeholder-shown:text-muted-foreground min-w-0 truncate"
-            }),
-            /* @__PURE__ */ jsx(SelectIndicator2, {
-              className: "text-muted-foreground",
-              children: /* @__PURE__ */ jsx(ChevronDown, {
-                "aria-hidden": "true"
-              })
-            })
-          ]
+          placeholder,
+          size,
+          className: triggerClassName
         })
       }),
       /* @__PURE__ */ jsx(Portal, {
@@ -223,4 +234,4 @@ var OptionsSelect2 = ({
     ]
   });
 };
-export { SelectRoot2, SelectRootProvider2, SelectContext2, SelectHiddenSelect2, Select2, SelectLabel2, SelectControl2, SelectTrigger2, SelectValueText2, SelectIndicator2, SelectClearTrigger2, SelectPositioner2, SelectContent2, SelectItemGroup2, SelectItemGroupLabel2, SelectItem2, SelectItemText2, SelectItemIndicator2, SelectSeparator2, OptionsSelect2, createListCollection2 };
+export { SelectRoot2, SelectRootProvider2, SelectContext2, SelectHiddenSelect2, Select2, SelectLabel2, SelectControl2, SelectTrigger2, SelectValueText2, SelectIndicator2, SelectClearTrigger2, SelectPositioner2, SelectContent2, SelectItemGroup2, SelectItemGroupLabel2, SelectItem2, SelectItemText2, SelectItemIndicator2, SelectSeparator2, SelectFieldTrigger2, OptionsSelect2, createListCollection2 };

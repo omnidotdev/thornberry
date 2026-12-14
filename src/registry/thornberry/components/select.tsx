@@ -184,6 +184,44 @@ const SelectSeparator = ({
   />
 );
 
+interface SelectFieldTriggerProps
+  extends Omit<ComponentProps<typeof ArkSelect.Trigger>, "children"> {
+  /** Shown while nothing is selected */
+  placeholder?: string;
+  /** `sm` is a compact trigger for toolbars and dense rows */
+  size?: "sm" | "md";
+}
+
+/**
+ * The trigger every form select shares: bordered like an input, the chosen
+ * value, and a down chevron. `OptionsSelect` and `RoleSelect` both use it, so
+ * selects side by side in a form look the same. Fills its container; pass a
+ * width class to size it
+ */
+const SelectFieldTrigger = ({
+  placeholder,
+  size = "md",
+  className,
+  ...rest
+}: SelectFieldTriggerProps) => (
+  <SelectTrigger
+    data-size={size === "sm" ? "sm" : "default"}
+    className={cn(
+      "w-full border border-input bg-transparent shadow-sm focus-visible:ring-2 focus-visible:ring-primary data-placeholder-shown:text-muted-foreground",
+      className,
+    )}
+    {...rest}
+  >
+    <SelectValueText
+      placeholder={placeholder}
+      className="data-placeholder-shown:text-muted-foreground min-w-0 truncate"
+    />
+    <SelectIndicator className="text-muted-foreground">
+      <ChevronDown aria-hidden="true" />
+    </SelectIndicator>
+  </SelectTrigger>
+);
+
 // Re-export createListCollection for convenience
 interface SelectOption {
   value: string;
@@ -295,23 +333,13 @@ const OptionsSelect = ({
     >
       {label && <SelectLabel>{label}</SelectLabel>}
       <SelectControl className="min-w-0">
-        <SelectTrigger
+        <SelectFieldTrigger
           aria-label={label ? undefined : ariaLabel}
           title={title}
-          data-size={size === "sm" ? "sm" : "default"}
-          className={cn(
-            "w-full border border-input bg-transparent shadow-sm focus-visible:ring-2 focus-visible:ring-primary data-placeholder-shown:text-muted-foreground",
-            triggerClassName,
-          )}
-        >
-          <SelectValueText
-            placeholder={placeholder}
-            className="data-placeholder-shown:text-muted-foreground min-w-0 truncate"
-          />
-          <SelectIndicator className="text-muted-foreground">
-            <ChevronDown aria-hidden="true" />
-          </SelectIndicator>
-        </SelectTrigger>
+          placeholder={placeholder}
+          size={size}
+          className={triggerClassName}
+        />
       </SelectControl>
       <Portal>
         <SelectPositioner className={positionerClassName}>
@@ -356,6 +384,8 @@ export {
   SelectContent,
   SelectContext,
   SelectControl,
+  SelectFieldTrigger,
+  type SelectFieldTriggerProps,
   SelectHiddenSelect,
   SelectIndicator,
   SelectItem,

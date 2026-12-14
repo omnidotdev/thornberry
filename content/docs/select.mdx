@@ -108,6 +108,21 @@ import { OptionsSelect } from "@omnidotdev/thornberry/select";
 />
 ```
 
+### Field trigger
+
+`SelectFieldTrigger` is the trigger `OptionsSelect` and `RoleSelect` share: bordered like an input, the chosen value, and a down chevron, with `placeholder` and `size` (`"md"` or `"sm"`). Use it inside a composed `Select` so a custom select matches the others in the same form.
+
+```tsx
+import { Select, SelectControl, SelectFieldTrigger } from "@omnidotdev/thornberry/select";
+
+<Select collection={collection}>
+  <SelectControl>
+    <SelectFieldTrigger placeholder="Pick one" aria-label="Plan" className="w-40" />
+  </SelectControl>
+  {/* content */}
+</Select>
+```
+
 ## Examples
 
 <p className="py-4">Coming Soon</p>

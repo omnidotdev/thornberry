@@ -1,21 +1,17 @@
 import { Portal } from "@ark-ui/react/portal";
-import { ChevronsUpDown } from "lucide-react";
 import { useMemo } from "react";
 
 import { cn } from "@/lib/utils";
-import { Button } from "@/registry/thornberry/components/button";
 import {
   Select,
   SelectContent,
   SelectControl,
-  SelectIndicator,
+  SelectFieldTrigger,
   SelectItem,
   SelectItemGroup,
   SelectItemIndicator,
   SelectItemText,
   SelectPositioner,
-  SelectTrigger,
-  SelectValueText,
   createListCollection,
 } from "@/registry/thornberry/components/select";
 
@@ -46,8 +42,9 @@ interface RoleSelectProps<TRole extends string = string> {
 }
 
 /**
- * Compact role picker: an outline button showing the current role, opening a
- * list of roles with optional descriptions. Roles are passed in, so each
+ * Compact role picker: the standard select field showing the current role
+ * (the same trigger as `OptionsSelect`, so the two match side by side),
+ * opening a list of roles with optional descriptions. Roles are passed in, so each
  * product decides what they are called and what they allow. The list is
  * portaled and mounted on open, so it layers above a dialog it sits in.
  */
@@ -88,19 +85,12 @@ const RoleSelect = <TRole extends string = string>({
       loopFocus
     >
       <SelectControl>
-        <SelectTrigger asChild>
-          <Button
-            variant="outline"
-            size={size}
-            aria-label={ariaLabel}
-            className={cn("min-w-28 justify-between gap-2", className)}
-          >
-            <SelectValueText placeholder="Role" />
-            <SelectIndicator>
-              <ChevronsUpDown className="size-3.5 shrink-0 opacity-60" />
-            </SelectIndicator>
-          </Button>
-        </SelectTrigger>
+        <SelectFieldTrigger
+          placeholder="Role"
+          size={size}
+          aria-label={ariaLabel}
+          className={cn("w-auto min-w-28", className)}
+        />
       </SelectControl>
 
       <Portal>

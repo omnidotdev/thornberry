@@ -1,27 +1,21 @@
 import {
-  Button2
-} from "./accordion-h4yrvya3.js";
-import {
   Select2,
   SelectControl2,
-  SelectTrigger2,
-  SelectValueText2,
-  SelectIndicator2,
   SelectPositioner2,
   SelectContent2,
   SelectItemGroup2,
   SelectItem2,
   SelectItemText2,
   SelectItemIndicator2,
+  SelectFieldTrigger2,
   createListCollection2
-} from "./accordion-6t9yeg4q.js";
+} from "./accordion-dsy3yw1c.js";
 import {
   cn
 } from "./accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/role-select.tsx
 import { Portal } from "@ark-ui/react/portal";
-import { ChevronsUpDown } from "lucide-react";
 import { useMemo } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
 var RoleSelect2 = ({
@@ -55,24 +49,11 @@ var RoleSelect2 = ({
     loopFocus: true,
     children: [
       /* @__PURE__ */ jsx(SelectControl2, {
-        children: /* @__PURE__ */ jsx(SelectTrigger2, {
-          asChild: true,
-          children: /* @__PURE__ */ jsxs(Button2, {
-            variant: "outline",
-            size,
-            "aria-label": ariaLabel,
-            className: cn("min-w-28 justify-between gap-2", className),
-            children: [
-              /* @__PURE__ */ jsx(SelectValueText2, {
-                placeholder: "Role"
-              }),
-              /* @__PURE__ */ jsx(SelectIndicator2, {
-                children: /* @__PURE__ */ jsx(ChevronsUpDown, {
-                  className: "size-3.5 shrink-0 opacity-60"
-                })
-              })
-            ]
-          })
+        children: /* @__PURE__ */ jsx(SelectFieldTrigger2, {
+          placeholder: "Role",
+          size,
+          "aria-label": ariaLabel,
+          className: cn("w-auto min-w-28", className)
         })
       }),
       /* @__PURE__ */ jsx(Portal, {

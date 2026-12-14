@@ -28,7 +28,7 @@ import {
   SelectItemText2,
   SelectItemIndicator2,
   createListCollection2
-} from "./accordion-6t9yeg4q.js";
+} from "./accordion-dsy3yw1c.js";
 import {
   Textarea2
 } from "./accordion-tq09kxk4.js";

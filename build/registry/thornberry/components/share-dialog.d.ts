@@ -20,6 +20,11 @@ interface ShareGrant<TRole extends string = string> extends SharePerson {
     expiresAt?: string | Date | null;
     /** Show the role as a static badge with no remove, e.g. the resource's owner */
     readOnly?: boolean;
+    /**
+     * Shown in place of the role's label while the row is read-only, e.g.
+     * "Owner" for the person whose resource it is
+     */
+    roleLabel?: string;
 }
 /** An invitation sent to an email address with no account yet */
 interface ShareInvite<TRole extends string = string> {
@@ -63,7 +68,7 @@ interface SharePanelProps<TRole extends string = string> {
     resourceName?: string;
     /**
      * Read-only summary of access inherited from the workspace, e.g. "Everyone
-     * in Acme can edit". Shown above the people list, never as editable rows.
+     * in Acme can edit". Shown under the people listed, never as editable rows.
      */
     inheritedAccess?: ReactNode;
     /** The signed-in user's id: marks their row "(you)" and keeps it read-only */

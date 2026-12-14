@@ -10,7 +10,7 @@ import {
   SelectItemGroupLabel2,
   SelectItem2,
   SelectItemIndicator2
-} from "../../../chunks/accordion-6t9yeg4q.js";
+} from "../../../chunks/accordion-dsy3yw1c.js";
 import"../../../chunks/accordion-516n6cnr.js";
 import"../../../chunks/accordion-h4yrvya3.js";
 import"../../../chunks/accordion-1gzajcsh.js";
