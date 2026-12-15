@@ -1,0 +1,79 @@
+---
+title: Product Mark
+description: Any Omni product's logo mark by catalog id, in brand colors or the text color.
+---
+
+import { ProductMark } from "@/registry/thornberry/components/product-mark";
+
+<div className="my-8 flex items-center gap-4">
+  <ProductMark product="fractal" size="lg" label="Fractal" />
+  <ProductMark product="herald" size="lg" label="Herald" />
+  <ProductMark product="halo" size="lg" label="Halo" />
+  <ProductMark product="arbor" size="lg" label="Arbor" />
+  <ProductMark product="herald" size="lg" variant="mono" label="Herald" />
+</div>
+
+## Installation
+
+<InstallationTabs filename="product-mark.json" />
+
+## Usage
+
+```tsx
+import { ProductMark } from "@/components/ui/product-mark";
+```
+
+```tsx
+<ProductMark product="herald" />
+```
+
+## Where the logos come from
+
+omni-api's product catalog owns every product logo. It uploads each product's logo kit to the public catalog-assets bucket under a content-hashed path and lists the URLs on the product. Thornberry keeps a generated map of every public product's id, name, and mark URLs (`lib/product-marks.ts`), so a mark renders with no catalog request at runtime and a hand-written id is checked at compile time. Never copy another product's logo into an app.
+
+Regenerate the map when a product or logo is added or changed, then release it with a changeset:
+
+```bash
+bun marks:sync
+```
+
+A changed logo gets new URLs while the old ones keep working, so an app on an older Thornberry release shows the previous logo, never a broken image.
+
+## Examples
+
+<br />
+
+#### Single-color
+
+`variant="mono"` draws the product's single-color mark in the surrounding text color, for a mark on a filled or tinted surface where brand colors would clash. A product with no single-color mark falls back to its brand colors.
+
+```tsx
+<span className="text-primary-foreground">
+  <ProductMark product="fractal" variant="mono" />
+</span>
+```
+
+#### Ids from outside the code
+
+Check an id that comes from a model's answer or an API response with `isProductId` before naming the product, and drop it when it is not a catalog id. `ProductMark` itself renders nothing for an unknown id.
+
+```tsx
+import { isProductId, productName } from "@/components/ui/product-mark";
+
+const product = isProductId(raw.product) ? raw.product : undefined;
+const name = product && productName(product);
+```
+
+## Behavior
+
+- Decorative by default (`aria-hidden`), since the product is usually named in text beside it. Pass `label` for a mark that stands alone
+- Renders nothing for an id the catalog does not list, for a product with no logo yet, or when the image fails to load
+
+## Props
+
+| Prop | Type | Default |
+|------|------|---------|
+| `product` | `string` (catalog product id) | |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` (12, 14, 16, 20px) | `"sm"` |
+| `variant` | `"color" \| "mono"` | `"color"` |
+| `label` | `string` | decorative |

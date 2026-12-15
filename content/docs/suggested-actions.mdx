@@ -1,0 +1,105 @@
+---
+title: Suggested Actions
+description: Next-step chips for an AI chat, marked with the Omni product each step uses.
+---
+
+import { SuggestedActions } from "@/registry/thornberry/components/suggested-actions";
+
+<div className="my-8 max-w-xl">
+  <SuggestedActions
+    suggestions={[
+      {
+        id: "publish",
+        label: "Publish your site",
+        action: "publish",
+        product: "fractal",
+        emphasis: "primary",
+      },
+      {
+        label: "Add a newsletter sign-up",
+        prompt: "Add a newsletter sign-up form to the footer",
+        product: "herald",
+      },
+      { label: "Add an FAQ", prompt: "Add an FAQ section" },
+    ]}
+    onSelect={() => {}}
+  />
+</div>
+
+## Installation
+
+<InstallationTabs filename="suggested-actions.json" />
+
+## Usage
+
+```tsx
+import {
+  SuggestedActions,
+  type SuggestedAction,
+} from "@/components/ui/suggested-actions";
+```
+
+```tsx
+<SuggestedActions
+  suggestions={suggestions}
+  onSelect={(suggestion) =>
+    suggestion.action ? run(suggestion.action) : draft(suggestion.prompt)
+  }
+/>
+```
+
+A suggestion carries either a `prompt` for the host to draft (or send) or an `action` id for the host to run itself, such as opening a publish dialog.
+
+## Marking other products
+
+Set `product` only when the step uses **another** Omni product than the one hosting the chat: `herald` for a newsletter, `halo` for a store, `fractal` for publishing and hosting, `arbor` for a code repo. The host product's own steps get no mark. The chip shows that product's [Product Mark](/product-mark) and names it in a tooltip and in its accessible name ("Uses Herald").
+
+When a model writes suggestions, give it only catalog product ids to choose from. The chip checks the id against the catalog and drops one it does not know, so a guess never renders a broken image.
+
+## Paid plans
+
+A step that needs a paid plan names it: `plan="Pro"` shows "Pro" on the chip and reads "with Pro" in its tooltip, so a paid perk never looks free. `note` adds one more sentence to the tooltip, such as how the step is billed.
+
+```tsx
+<SuggestedActions
+  suggestions={[
+    {
+      label: "Add a custom domain",
+      action: "domain",
+      product: "fractal",
+      plan: "Pro",
+    },
+  ]}
+  onSelect={select}
+/>
+```
+
+## Behavior
+
+- Each chip gets a 44px target on touch screens
+- `emphasis: "primary"` marks the main next step; use it once per set at most
+- `markVariant="mono"` draws every mark in the chip's text color
+- Renders nothing without suggestions
+
+## Props
+
+| Prop | Type | Default |
+|------|------|---------|
+| `suggestions` | `SuggestedAction[]` | |
+| `onSelect` | `(suggestion: SuggestedAction) => void` | |
+| `label` | `string` | `"Suggested next steps"` |
+| `markVariant` | `"color" \| "mono"` | `"color"` |
+| `disabled` | `boolean` | `false` |
+
+### SuggestedAction
+
+| Field | Type | |
+|------|------|---|
+| `label` | `string` | Short chip text |
+| `prompt` | `string` | What a pick drafts or sends (or `action`) |
+| `action` | `string` | An app action id for the host to run (or `prompt`) |
+| `product` | `string` | Catalog id of another Omni product the step uses |
+| `plan` | `string` | The paid plan the step needs |
+| `note` | `string` | One more sentence for the tooltip |
+| `emphasis` | `"primary"` | The main next step |
+| `id` | `string` | Stable key, defaults to the label |

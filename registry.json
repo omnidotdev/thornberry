@@ -51,6 +51,31 @@
       ]
     },
     {
+      "name": "product-mark",
+      "type": "registry:ui",
+      "title": "Product Mark",
+      "description": "Any Omni product's logo mark by catalog id, from a generated map of the catalog's content-hashed logo URLs, in brand colors or the text color, rendering nothing for an unknown id",
+      "files": [
+        {
+          "path": "src/registry/thornberry/components/product-mark.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "suggested-actions",
+      "type": "registry:ui",
+      "title": "Suggested Actions",
+      "description": "Next-step chips for an AI chat, each a prompt or an app action; a step that uses another Omni product shows its mark and names it, and a step that needs a paid plan names the plan",
+      "registryDependencies": ["button", "tooltip", "product-mark"],
+      "files": [
+        {
+          "path": "src/registry/thornberry/components/suggested-actions.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "options-menu",
       "type": "registry:ui",
       "title": "Options Menu",
