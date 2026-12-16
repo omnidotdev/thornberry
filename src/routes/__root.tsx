@@ -1,3 +1,4 @@
+import { jsonLdScript, webSiteJsonLd } from "@omnidotdev/providers/seo";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import {
   HeadContent,
@@ -10,6 +11,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { createServerFn } from "@tanstack/react-start";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 
+import app from "@/lib/config/app.config";
 import { FLAGS, isEnabled } from "@/lib/flags/flags";
 import appCss from "@/lib/styles/globals.css?url";
 import createMetaTags from "@/lib/util/createMetaTags";
@@ -107,6 +109,15 @@ export const Route = createRootRouteWithContext<{
         sizes: "180x180",
         href: "/apple-touch-icon.png",
       },
+    ],
+    scripts: [
+      jsonLdScript(
+        webSiteJsonLd({
+          name: app.name,
+          url: app.productionUrl,
+          description: app.description,
+        }),
+      ),
     ],
   }),
   component: RootComponent,
