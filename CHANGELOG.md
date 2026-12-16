@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.17.1
+
+### Patch Changes
+
+- [#188](https://github.com/omnidotdev/thornberry/pull/188) [`16a39c8`](https://github.com/omnidotdev/thornberry/commit/16a39c8b723dc57673ba7af29a08ce734aa7f258) Thanks [@coopbri](https://github.com/coopbri)! - Updates TanStack Start to fix a cross-site scripting issue.
+
 ## 0.17.0
 
 ### Minor Changes
