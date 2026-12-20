@@ -24,11 +24,12 @@ mock.module("react-easy-crop", () => ({
   },
 }));
 
+// keep the real constants: bun's module mocks are process wide, so a partial
+// stub would change them for every other test file
+const realCrop = await import("@/registry/thornberry/lib/crop");
+
 mock.module("@/registry/thornberry/lib/crop", () => ({
-  ALLOWED_IMAGE_TYPES: ["image/png"],
-  BANNER_ASPECT: 4,
-  MAX_BANNER_IMAGE_SIZE: 10_000_000,
-  MAX_IMAGE_SIZE: 5_000_000,
+  ...realCrop,
   getCroppedImg: async () => new Blob(["cropped"], { type: "image/jpeg" }),
 }));
 
