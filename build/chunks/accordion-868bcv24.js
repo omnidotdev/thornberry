@@ -21,7 +21,7 @@ import {
 } from "./accordion-fa46q8yp.js";
 import {
   ConfirmDialog2
-} from "./accordion-qaxqs3gw.js";
+} from "./accordion-adnf51tj.js";
 import {
   Select2,
   SelectControl2,

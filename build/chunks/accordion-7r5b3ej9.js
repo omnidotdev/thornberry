@@ -2,6 +2,9 @@ import {
   Button2
 } from "./accordion-h4yrvya3.js";
 import {
+  ContentCheckNotice2
+} from "./accordion-gc0pt2r1.js";
+import {
   cn
 } from "./accordion-81fr4sax.js";
 
@@ -10,6 +13,11 @@ import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext
 import { useLexicalEditable } from "@lexical/react/useLexicalEditable";
 import { useLexicalNodeSelection } from "@lexical/react/useLexicalNodeSelection";
 import { DRAG_DROP_PASTE } from "@lexical/rich-text";
+import {
+  CONTENT_REFUSED,
+  contentCheckCodeOf,
+  contentCheckMessage
+} from "@omnidotdev/providers/content-check";
 import {
   $applyNodeReplacement,
   $createParagraphNode,
@@ -200,6 +208,7 @@ class RichTextImageNode2 extends DecoratorNode {
   __external;
   __fileName;
   __inert;
+  __check;
   static getType() {
     return "rich-text-image";
   }
@@ -211,7 +220,8 @@ class RichTextImageNode2 extends DecoratorNode {
       uploading: node.__uploading,
       external: node.__external,
       fileName: node.__fileName,
-      inert: node.__inert
+      inert: node.__inert,
+      check: node.__check
     }, node.__key);
   }
   static importJSON(json) {
@@ -242,6 +252,7 @@ class RichTextImageNode2 extends DecoratorNode {
     this.__external = payload.external ?? false;
     this.__fileName = payload.fileName ?? "";
     this.__inert = payload.inert ?? false;
+    this.__check = payload.check ?? null;
   }
   exportJSON() {
     return {
@@ -254,7 +265,7 @@ class RichTextImageNode2 extends DecoratorNode {
   }
   exportDOM(editor) {
     const policy = editorPolicies.get(editor) ?? DEFAULT_POLICY;
-    if (this.__inert || this.__uploading || this.__external || checkImageSrc2(this.__src, policy) !== "allowed") {
+    if (this.__inert || this.__uploading || this.__external || this.__check || checkImageSrc2(this.__src, policy) !== "allowed") {
       return { element: null };
     }
     const img = document.createElement("img");
@@ -295,6 +306,15 @@ class RichTextImageNode2 extends DecoratorNode {
   isInert() {
     return this.getLatest().__inert;
   }
+  getCheckProblem() {
+    return this.getLatest().__check;
+  }
+  setCheckProblem(check) {
+    const writable = this.getWritable();
+    writable.__uploading = false;
+    writable.__check = check;
+    return writable;
+  }
   setExternal(external) {
     const writable = this.getWritable();
     writable.__external = external;
@@ -319,6 +339,7 @@ class RichTextImageNode2 extends DecoratorNode {
     const writable = this.getWritable();
     writable.__uploading = true;
     writable.__fileName = fileName;
+    writable.__check = null;
     return writable;
   }
   setUploaded(src, width) {
@@ -327,6 +348,7 @@ class RichTextImageNode2 extends DecoratorNode {
     writable.__width = width;
     writable.__uploading = false;
     writable.__external = false;
+    writable.__check = null;
     return writable;
   }
   decorate() {
@@ -339,7 +361,8 @@ class RichTextImageNode2 extends DecoratorNode {
       width: this.__width,
       uploading: this.__uploading,
       external: this.__external,
-      fileName: this.__fileName
+      fileName: this.__fileName,
+      check: this.__check
     });
   }
 }
@@ -367,6 +390,8 @@ var $getRichTextImageSummary2 = () => {
   };
   for (const node of $collectImageNodes()) {
     if (node.isInert())
+      continue;
+    if (node.getCheckProblem() && !node.isExternal())
       continue;
     summary.count += 1;
     if (node.isUploading())
@@ -464,7 +489,8 @@ var RichTextImageView = ({
   width,
   uploading,
   external,
-  fileName
+  fileName,
+  check
 }) => {
   const [editor] = useLexicalComposerContext();
   const editable = useLexicalEditable();
@@ -491,7 +517,7 @@ var RichTextImageView = ({
   useIsolateFromEditor2(settingsRef);
   useIsolateFromEditor2(badgeRef);
   useIsolateFromEditor2(externalRef);
-  const ready = !uploading && !external;
+  const ready = !uploading && !external && !check;
   const missingAlt = ready && !alt.trim();
   const showSettings = editable && ready && (isSelected || pinned);
   const updateNode = useCallback((fn, tag) => editor.update(() => {
@@ -532,7 +558,7 @@ var RichTextImageView = ({
       event?.preventDefault();
       if (ready)
         openSettings();
-      else if (external)
+      else if (external || check)
         replaceInputRef.current?.click();
       return true;
     };
@@ -550,6 +576,7 @@ var RichTextImageView = ({
     nodeKey,
     ready,
     external,
+    check,
     clearSelection,
     setSelected,
     openSettings
@@ -599,6 +626,85 @@ var RichTextImageView = ({
       "."
     ]
   });
+  const replaceInput = /* @__PURE__ */ jsx("input", {
+    ref: replaceInputRef,
+    type: "file",
+    accept: context?.accept ?? DEFAULT_IMAGE_ACCEPT2,
+    hidden: true,
+    tabIndex: -1,
+    "aria-hidden": true,
+    onChange: (event) => {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (file) {
+        editor.dispatchCommand(REPLACE_RICH_TEXT_IMAGE_COMMAND2, {
+          key: nodeKey,
+          file
+        });
+      }
+    }
+  });
+  if (check && !uploading) {
+    const dismiss = () => editor.update(() => {
+      const node = $getNodeByKey(nodeKey);
+      if (!$isRichTextImageNode2(node))
+        return;
+      if (node.isExternal())
+        node.setCheckProblem(null);
+      else
+        node.remove();
+    });
+    return /* @__PURE__ */ jsxs("div", {
+      ref: externalRef,
+      role: "group",
+      "aria-label": check === CONTENT_REFUSED ? "Image that didn't pass the content check" : "Image that couldn't be checked",
+      "data-rich-text-image": "",
+      "data-content-check": check,
+      onClick: () => {
+        if (editable) {
+          clearSelection();
+          setSelected(true);
+        }
+      },
+      className: cn("w-80 max-w-full rounded-md", isSelected && "outline-primary outline-2 outline-offset-2"),
+      children: [
+        /* @__PURE__ */ jsx(ContentCheckNotice2, {
+          code: check,
+          kind: "image",
+          onDismiss: editable ? dismiss : undefined,
+          children: editable && (check === CONTENT_REFUSED ? /* @__PURE__ */ jsxs(Button2, {
+            size: "sm",
+            variant: "outline",
+            className: "h-7 px-2 text-xs",
+            onClick: () => replaceInputRef.current?.click(),
+            children: [
+              /* @__PURE__ */ jsx(Upload, {
+                "aria-hidden": true
+              }),
+              "Choose a different image"
+            ]
+          }) : /* @__PURE__ */ jsxs(Button2, {
+            size: "sm",
+            variant: "outline",
+            className: "h-7 px-2 text-xs",
+            onClick: () => {
+              if (!context?.retryUpload(nodeKey)) {
+                replaceInputRef.current?.click();
+              }
+            },
+            children: [
+              /* @__PURE__ */ jsx(Upload, {
+                "aria-hidden": true
+              }),
+              "Try again"
+            ]
+          }))
+        }),
+        editable && replaceInput,
+        selectedHint
+      ]
+    });
+  }
   if (uploading) {
     return /* @__PURE__ */ jsxs("div", {
       role: "status",
@@ -666,24 +772,7 @@ var RichTextImageView = ({
                 "Upload replacement"
               ]
             }),
-            /* @__PURE__ */ jsx("input", {
-              ref: replaceInputRef,
-              type: "file",
-              accept: context?.accept ?? DEFAULT_IMAGE_ACCEPT2,
-              hidden: true,
-              tabIndex: -1,
-              "aria-hidden": true,
-              onChange: (event) => {
-                const file = event.target.files?.[0];
-                event.target.value = "";
-                if (file) {
-                  editor.dispatchCommand(REPLACE_RICH_TEXT_IMAGE_COMMAND2, {
-                    key: nodeKey,
-                    file
-                  });
-                }
-              }
-            })
+            replaceInput
           ]
         }),
         selectedHint
@@ -898,13 +987,21 @@ var imageFilesFromClipboard = (data) => {
 };
 var uploadFailedMessage = (file) => `"${file.name}" couldn't be uploaded. Check your connection and try again.`;
 var describeRejectedUrl = (url, verdict) => verdict === "external" && isHttpsUrl2(url) ? `Images from ${hostOf(url)} can't be used. Upload the image instead.` : "Use a full image link that starts with https:// (for example, https://example.com/photo.jpg).";
+var SHOWN_IN_PLACE = new Set([
+  "invalid-url",
+  "content-refused",
+  "screening-unavailable"
+]);
 var $applyUploadOutcome = (node, outcome) => {
-  if (outcome !== "failed")
-    node.setUploaded(outcome.src, outcome.width);
-  else if (node.isExternal())
-    node.cancelUpload();
+  if (outcome === "failed") {
+    if (node.isExternal())
+      node.cancelUpload();
+    else
+      node.remove();
+  } else if ("check" in outcome)
+    node.setCheckProblem(outcome.check);
   else
-    node.remove();
+    node.setUploaded(outcome.src, outcome.width);
 };
 var SETTLED_UPLOAD_LIMIT = 50;
 var rememberUploadOutcome2 = (outcomes, key, outcome, limit = SETTLED_UPLOAD_LIMIT) => {
@@ -933,6 +1030,7 @@ var RichTextImages2 = ({ options, children }) => {
   const altPrompts = useRef(new Set);
   const inflight = useRef(new Set);
   const settled = useRef(new Map);
+  const checkedFiles = useRef(new Map);
   const lastKeyDownAt = useRef(0);
   const generation = useRef(0);
   const [inlineError, setInlineError] = useState(null);
@@ -940,7 +1038,7 @@ var RichTextImages2 = ({ options, children }) => {
     const onError = optionsRef.current?.onError;
     if (onError)
       onError(error);
-    else if (error.code !== "invalid-url")
+    else if (!SHOWN_IN_PLACE.has(error.code))
       setInlineError(error);
   }, []);
   const $uploadFiles = useCallback((files, replaceKey) => {
@@ -992,6 +1090,21 @@ var RichTextImages2 = ({ options, children }) => {
         }, { tag: [HISTORY_MERGE_TAG, SKIP_DOM_SELECTION_TAG] });
       };
       const fail = (cause) => {
+        const check = contentCheckCodeOf(cause);
+        if (check) {
+          if (check === CONTENT_REFUSED)
+            checkedFiles.current.delete(key);
+          else
+            rememberUploadOutcome2(checkedFiles.current, key, file);
+          settle({ check });
+          reportError({
+            code: check === CONTENT_REFUSED ? "content-refused" : "screening-unavailable",
+            message: contentCheckMessage(check, { kind: "image" }),
+            file,
+            cause
+          });
+          return;
+        }
         settle("failed");
         reportError({
           code: "upload-failed",
@@ -1001,6 +1114,7 @@ var RichTextImages2 = ({ options, children }) => {
         });
       };
       Promise.resolve().then(() => current.upload(file)).then((result) => {
+        checkedFiles.current.delete(key);
         if (checkImageSrc2(result?.src, policy) !== "allowed") {
           fail(new Error("upload did not resolve to an allowed https src"));
           return;
@@ -1028,6 +1142,7 @@ var RichTextImages2 = ({ options, children }) => {
     generation.current += 1;
     inflight.current.clear();
     settled.current.clear();
+    checkedFiles.current.clear();
     altPrompts.current.clear();
     setInlineError(null);
     editor.update(() => {
@@ -1127,8 +1242,15 @@ var RichTextImages2 = ({ options, children }) => {
     accept,
     maxWidth,
     takeAltPrompt: (key) => altPrompts.current.delete(key),
-    reportError
-  }), [accept, maxWidth, reportError]);
+    reportError,
+    retryUpload: (key) => {
+      const file = checkedFiles.current.get(key);
+      if (!file)
+        return false;
+      editor.dispatchCommand(REPLACE_RICH_TEXT_IMAGE_COMMAND2, { key, file });
+      return true;
+    }
+  }), [accept, maxWidth, reportError, editor]);
   return /* @__PURE__ */ jsxs(RichTextImageContext.Provider, {
     value: enabled ? context : null,
     children: [

@@ -461,7 +461,13 @@ const AiChatThread = ({
             )}
           </Button>
         </div>
-        {attachments && <AttachmentError message={attachments.error} />}
+        {attachments && (
+          <AttachmentError
+            message={attachments.error}
+            code={attachments.errorCode}
+            onDismiss={() => attachments.setError(null)}
+          />
+        )}
         {footerHint && (
           <div className="text-muted-foreground mt-1.5 text-xs pointer-coarse:hidden">
             {footerHint}

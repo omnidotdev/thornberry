@@ -157,6 +157,11 @@ export interface AttachmentsController {
     attachments: ComposerAttachment[];
     /** Why the last file couldn't be attached, or null */
     error: string | null;
+    /**
+     * The code that came with `error`, e.g. a content check code from the
+     * server (`content_refused`, `screening_unavailable`), or null
+     */
+    errorCode: string | null;
     /** Whether files are being dragged over the drop zone */
     dragging: boolean;
     limits: AttachmentLimits;
@@ -169,7 +174,11 @@ export interface AttachmentsController {
     clear: () => void;
     /** Put attachments back, e.g. when a send failed */
     restore: (attachments: ComposerAttachment[]) => void;
-    setError: (error: string | null) => void;
+    /**
+     * Show a refusal, e.g. one the server sent for the message. Pass its code
+     * so a content check refusal shows the shared wording and support link
+     */
+    setError: (error: string | null, code?: string | null) => void;
     /** For the composer textarea: a pasted screenshot attaches, text pastes as usual */
     onPaste: (event: ClipboardEvent<HTMLElement>) => void;
     /** Spread on the element files may be dropped onto */
@@ -224,10 +233,20 @@ export interface AttachmentListProps {
 export declare const AttachmentList: ({ attachments, onRemove, label, className, }: AttachmentListProps) => import("react/jsx-runtime").JSX.Element | null;
 export interface AttachmentErrorProps {
     message: string | null;
+    /**
+     * The code that came with the message (the controller's `errorCode`). A
+     * content check code, older ones included, shows the shared wording in
+     * place of `message`, with a support link on a refusal
+     */
+    code?: string | null;
+    /** For a content check: add "Nothing was charged." */
+    nothingCharged?: boolean;
+    /** For a content check: offer a dismiss button (it stays until then) */
+    onDismiss?: () => void;
     className?: string;
 }
-/** Why a file couldn't be attached, announced when it appears */
-export declare const AttachmentError: ({ message, className, }: AttachmentErrorProps) => import("react/jsx-runtime").JSX.Element | null;
+/** Why a file couldn't be attached or sent, announced when it appears */
+export declare const AttachmentError: ({ message, code, nothingCharged, onDismiss, className, }: AttachmentErrorProps) => import("react/jsx-runtime").JSX.Element | null;
 export interface AttachmentDropOverlayProps {
     /** Show it (the controller's `dragging`) */
     active: boolean;

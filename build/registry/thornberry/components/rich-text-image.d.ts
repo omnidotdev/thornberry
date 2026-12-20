@@ -1,4 +1,5 @@
 import { DecoratorNode } from "lexical";
+import type { ContentCheckCode } from "@omnidotdev/providers/content-check";
 import type { DOMConversionMap, DOMExportOutput, LexicalCommand, LexicalEditor, LexicalNode, NodeKey, SerializedLexicalNode, Spread } from "lexical";
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
 /** What an `upload` call resolves to: the hosted image's absolute URL and, when known, its pixel size */
@@ -11,7 +12,7 @@ interface RichTextImageUploadResult {
     height?: number;
 }
 /** Why an image could not be inserted */
-type RichTextImageErrorCode = "unsupported-type" | "file-too-large" | "upload-failed" | "invalid-url";
+type RichTextImageErrorCode = "unsupported-type" | "file-too-large" | "upload-failed" | "invalid-url" | "content-refused" | "screening-unavailable";
 /** An image insert failure, with a message safe to show to the person editing */
 interface RichTextImageError {
     code: RichTextImageErrorCode;
@@ -53,9 +54,17 @@ interface RichTextImageOptions {
     allowInsecureHttp?: boolean;
     /**
      * Called when an image cannot be inserted (wrong type, too large, upload
-     * failed, link refused). When omitted, the editor shows the message inline
-     * instead. A refused link is also explained inside the link form, so
-     * `invalid-url` can be ignored if that is enough
+     * failed, link refused, content check refused or unavailable). When
+     * omitted, the editor shows the message inline instead. A refused link is
+     * also explained inside the link form, so `invalid-url` can be ignored if
+     * that is enough. `content-refused` and `screening-unavailable` are always
+     * shown where the image was, until dismissed, so they need no message of
+     * their own.
+     *
+     * An upload that rejects with a content check code (`content_refused` or
+     * `screening_unavailable` from `@omnidotdev/providers/content-check`, on
+     * the error, its `cause`, or a response body) keeps its place in the
+     * document with the shared message, instead of vanishing
      */
     onError?: (error: RichTextImageError) => void;
 }
@@ -127,6 +136,12 @@ interface RichTextImagePayload {
      * while images are off, or malformed data); it is removed on the next update
      */
     inert?: boolean;
+    /**
+     * Set when Omni's content check refused the upload or couldn't run: the
+     * node shows why where the image was, exports nothing, and stays until
+     * dismissed or replaced
+     */
+    check?: ContentCheckCode | null;
 }
 type SerializedRichTextImageNode = Spread<{
     src: string;
@@ -137,7 +152,7 @@ type SerializedRichTextImageNode = Spread<{
  * A block-level image in the rich text editor. Exports email-safe markup: an
  * absolute https `src`, `alt`, a pixel `width` (at most the editor's
  * `maxWidth`), and a block style that scales down on narrow screens.
- * Uploading and external images export nothing
+ * Uploading, external, and content check refused images export nothing
  */
 declare class RichTextImageNode extends DecoratorNode<ReactNode> {
     __src: string;
@@ -147,6 +162,7 @@ declare class RichTextImageNode extends DecoratorNode<ReactNode> {
     __external: boolean;
     __fileName: string;
     __inert: boolean;
+    __check: ContentCheckCode | null;
     static getType(): string;
     static clone(node: RichTextImageNode): RichTextImageNode;
     static importJSON(json: SerializedRichTextImageNode): RichTextImageNode;
@@ -163,6 +179,13 @@ declare class RichTextImageNode extends DecoratorNode<ReactNode> {
     isUploading(): boolean;
     isExternal(): boolean;
     isInert(): boolean;
+    /** Why Omni's content check stopped the upload, or null */
+    getCheckProblem(): ContentCheckCode | null;
+    /**
+     * End an upload stopped by the content check, showing why in place (or
+     * clear it with null, e.g. once dismissed on an image being replaced)
+     */
+    setCheckProblem(check: ContentCheckCode | null): this;
     /** Mark the image as hosted elsewhere (true) or usable (false) */
     setExternal(external: boolean): this;
     /** End a failed upload: an image being replaced goes back to its external placeholder */

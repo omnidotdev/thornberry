@@ -4,10 +4,11 @@ import {
 import"../../../chunks/accordion-6bn090ct.js";
 import"../../../chunks/accordion-hj664zsh.js";
 import"../../../chunks/accordion-fa46q8yp.js";
-import"../../../chunks/accordion-qaxqs3gw.js";
+import"../../../chunks/accordion-adnf51tj.js";
 import {
   MessageParts2
-} from "../../../chunks/accordion-dgf823nz.js";
+} from "../../../chunks/accordion-4j3z32ae.js";
+import"../../../chunks/accordion-gc0pt2r1.js";
 import {
   ATTACH_ACCEPT2,
   ATTACH_IMAGES_ACCEPT2,
@@ -15,7 +16,7 @@ import {
   AttachmentList2,
   AttachmentError2,
   AttachmentDropOverlay2
-} from "../../../chunks/accordion-sxg7324a.js";
+} from "../../../chunks/accordion-kdjyhtjm.js";
 import {
   PromptSuggestions2
 } from "../../../chunks/accordion-jw4jqx45.js";
@@ -250,7 +251,9 @@ var AiChatThread = ({
             ]
           }),
           attachments && /* @__PURE__ */ jsx(AttachmentError2, {
-            message: attachments.error
+            message: attachments.error,
+            code: attachments.errorCode,
+            onDismiss: () => attachments.setError(null)
           }),
           footerHint && /* @__PURE__ */ jsx("div", {
             className: "text-muted-foreground mt-1.5 text-xs pointer-coarse:hidden",

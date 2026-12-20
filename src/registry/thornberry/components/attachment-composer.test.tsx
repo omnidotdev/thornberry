@@ -391,6 +391,87 @@ describe("AttachButton", () => {
   });
 });
 
+describe("AttachmentError for a content check", () => {
+  test("shows the shared refusal with a support link, whatever message came with it", () => {
+    render(
+      <AttachmentError
+        message="Something the server said"
+        code="content_refused"
+        nothingCharged
+      />,
+    );
+
+    const alert = screen.getByRole("alert");
+
+    expect(alert.textContent).toContain(
+      "One of the attached images didn't pass Omni's content check. Remove it and try a different one. Nothing was charged.",
+    );
+    expect(alert.textContent).not.toContain("Something the server said");
+    expect(
+      screen
+        .getByRole("link", { name: "support@omni.dev" })
+        .getAttribute("href"),
+    ).toBe("mailto:support@omni.dev");
+  });
+
+  test("keeps an unavailable check apart from a refusal, and reads older codes", () => {
+    const { rerender } = render(
+      <AttachmentError message="x" code="image_check_unavailable" />,
+    );
+
+    expect(screen.getByRole("alert").textContent).toContain(
+      "The attached images couldn't be checked right now.",
+    );
+    expect(screen.queryByRole("link")).toBeNull();
+
+    rerender(<AttachmentError message="x" code="image_refused" />);
+
+    expect(screen.getByRole("alert").textContent).toContain(
+      "didn't pass Omni's content check",
+    );
+  });
+
+  test("stays until dismissed", () => {
+    const onDismiss = mock(() => {});
+
+    render(
+      <AttachmentError
+        message="x"
+        code="content_refused"
+        onDismiss={onDismiss}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  test("the controller keeps the code with the message, and clear drops both", () => {
+    const { result } = renderHook(() => useAttachments());
+
+    act(() => result.current.setError("x", "content_refused"));
+
+    expect(result.current.error).toBe("x");
+    expect(result.current.errorCode).toBe("content_refused");
+
+    act(() => result.current.setError("y"));
+
+    expect(result.current.errorCode).toBeNull();
+
+    act(() => result.current.setError("z", "screening_unavailable"));
+    act(() => result.current.clear());
+
+    expect(result.current.error).toBeNull();
+    expect(result.current.errorCode).toBeNull();
+  });
+
+  test("a code that isn't a content check shows the message as before", () => {
+    render(<AttachmentError message="That file is empty." code="too_big" />);
+
+    expect(screen.getByRole("alert").textContent).toBe("That file is empty.");
+  });
+});
+
 describe("AttachmentError and AttachmentDropOverlay", () => {
   test("announce a refusal and show the drop target only while dragging", () => {
     const { rerender, container } = render(

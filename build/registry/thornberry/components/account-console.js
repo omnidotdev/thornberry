@@ -9,13 +9,14 @@ import"../../../chunks/accordion-hj664zsh.js";
 import"../../../chunks/accordion-fa46q8yp.js";
 import {
   AddPasskey2
-} from "../../../chunks/accordion-ekvbzcjp.js";
+} from "../../../chunks/accordion-6v8p6cyf.js";
 import"../../../chunks/accordion-516n6cnr.js";
-import"../../../chunks/accordion-qaxqs3gw.js";
+import"../../../chunks/accordion-adnf51tj.js";
+import"../../../chunks/accordion-gc0pt2r1.js";
 import"../../../chunks/accordion-yckmtxnx.js";
 import {
   AvatarUpload2
-} from "../../../chunks/accordion-dkgsth1z.js";
+} from "../../../chunks/accordion-va36za3j.js";
 import"../../../chunks/accordion-h7z0b3ps.js";
 import"../../../chunks/accordion-je3j5kfh.js";
 import"../../../chunks/accordion-71sfcq15.js";
@@ -24,22 +25,22 @@ import"../../../chunks/accordion-dsy3yw1c.js";
 import"../../../chunks/accordion-tq09kxk4.js";
 import {
   ChangePassword2
-} from "../../../chunks/accordion-aq5819tg.js";
+} from "../../../chunks/accordion-0fhsq6a7.js";
 import {
   EditProfile2
-} from "../../../chunks/accordion-910kvxhn.js";
+} from "../../../chunks/accordion-gbspgwc2.js";
 import {
   UserActiveSessions2
-} from "../../../chunks/accordion-3sn9d94t.js";
+} from "../../../chunks/accordion-bn9bmqf8.js";
 import"../../../chunks/accordion-pce08k8f.js";
 import"../../../chunks/accordion-htat80e9.js";
 import {
   UserTwoFactorAuthentication2
-} from "../../../chunks/accordion-9meyvk8g.js";
+} from "../../../chunks/accordion-xqhva61r.js";
 import"../../../chunks/accordion-233f93y5.js";
 import {
   ViewPasskeys2
-} from "../../../chunks/accordion-2fktan5x.js";
+} from "../../../chunks/accordion-3033dhej.js";
 import {
   AlertRoot2,
   AlertTitle2,

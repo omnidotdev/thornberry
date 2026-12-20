@@ -1,3 +1,4 @@
+import { contentCheckCodeOf } from "@omnidotdev/providers/content-check";
 import { Camera, CloudUpload, ImageIcon, Loader2, Trash2 } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
@@ -5,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useAccountContext } from "@/registry/thornberry/components/account-provider";
 import { Button } from "@/registry/thornberry/components/button";
 import { ConfirmDialog } from "@/registry/thornberry/components/confirm-dialog";
+import { ContentCheckNotice } from "@/registry/thornberry/components/content-check-notice";
 import {
   DialogBackdrop,
   DialogContent,
@@ -18,6 +20,8 @@ import {
   BANNER_ASPECT,
   MAX_BANNER_IMAGE_SIZE,
 } from "@/registry/thornberry/lib/crop";
+
+import type { ContentCheckCode } from "@omnidotdev/providers/content-check";
 
 /** User-facing copy for the banner control, overridable per entity */
 interface BannerUploadCopy {
@@ -91,6 +95,11 @@ const BannerUpload = ({
   const copy = { ...defaultCopy, ...copyOverrides };
 
   const [isUploading, setIsUploading] = useState(false);
+  // a content check refusal (or an unavailable check) stays in the dialog
+  // until dismissed, rather than passing by in a toast
+  const [checkProblem, setCheckProblem] = useState<ContentCheckCode | null>(
+    null,
+  );
   const [isClearing, setIsClearing] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -182,6 +191,7 @@ const BannerUpload = ({
       if (!onUpload) return;
 
       setIsUploading(true);
+      setCheckProblem(null);
 
       try {
         setPreviewUrl(URL.createObjectURL(croppedBlob));
@@ -198,6 +208,14 @@ const BannerUpload = ({
         });
       } catch (error) {
         setPreviewUrl(null);
+
+        const check = contentCheckCodeOf(error);
+
+        if (check) {
+          setCheckProblem(check);
+          return;
+        }
+
         toaster.error({
           title: "Upload failed",
           description:
@@ -268,7 +286,10 @@ const BannerUpload = ({
         open={dialogOpen}
         onOpenChange={({ open }) => {
           setDialogOpen(open);
-          if (!open) resetCrop();
+          if (!open) {
+            resetCrop();
+            setCheckProblem(null);
+          }
         }}
       >
         <DialogBackdrop />
@@ -278,6 +299,14 @@ const BannerUpload = ({
             <DialogTitle>
               {isCropping ? copy.cropTitle : copy.menuTitle}
             </DialogTitle>
+
+            {checkProblem && (
+              <ContentCheckNotice
+                code={checkProblem}
+                kind="image"
+                onDismiss={() => setCheckProblem(null)}
+              />
+            )}
 
             {isCropping && imageToCrop ? (
               <ImageCropper

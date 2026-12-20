@@ -56,10 +56,28 @@ const files = useAttachments({ disabled: sending });
     title="Images go to the assistant with your message"
   />
 </div>
-<AttachmentError message={files.error} />
+<AttachmentError message={files.error} code={files.errorCode} />
 ```
 
 Send `files.attachments` with the message (each carries `kind`, `name`, `mediaType`, and base64 `data`), then call `files.clear()`. If the send fails, `files.restore(sent)` puts them back.
+
+#### When the server refuses an image
+
+Every Omni API screens attached images before anything is charged, and refuses with a shared code: `content_refused` when an image didn't pass Omni's content check, or `screening_unavailable` when the check couldn't run. Pass the server's message and code to `files.setError(message, code)`. `AttachmentError` then shows the [Content Check Notice](/content-check-notice) in place of the message: what happened, a next step, and a link to support@omni.dev on a refusal. It stays until `onDismiss` is called. Older codes (`image_refused`, `image_check_unavailable`) are read the same way.
+
+```tsx
+if (!result.ok) {
+  files.restore(sent);
+  files.setError(result.error, result.code);
+}
+
+<AttachmentError
+  message={files.error}
+  code={files.errorCode}
+  nothingCharged
+  onDismiss={() => files.setError(null)}
+/>
+```
 
 #### In a chat thread
 
@@ -92,9 +110,9 @@ const files = useAttachments();
 
 | Export | Purpose |
 |------|------|
-| `useAttachments({ limits?, documents?, disabled? })` | State and handlers: `attachments`, `error`, `dragging`, `addFiles`, `remove`, `clear`, `restore`, `onPaste`, `dropZoneProps` |
+| `useAttachments({ limits?, documents?, disabled? })` | State and handlers: `attachments`, `error`, `errorCode`, `setError(message, code?)`, `dragging`, `addFiles`, `remove`, `clear`, `restore`, `onPaste`, `dropZoneProps` |
 | `AttachButton` | The attach button and hidden picker (`count`, `max`, `onFiles`, `accept`, `label`, `title`) |
 | `AttachmentList` | Previews above the composer, each removable (`attachments`, `onRemove`) |
-| `AttachmentError` | The refusal message (`message`) |
+| `AttachmentError` | The refusal message (`message`), or the content check notice for a content check `code` (`nothingCharged`, `onDismiss`) |
 | `AttachmentDropOverlay` | The drop target shown while files are dragged over (`active`) |
 | `prepareAttachment(file, limits?, documents?)` | Read one file for sending, without the hook |

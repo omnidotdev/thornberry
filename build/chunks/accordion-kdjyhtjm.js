@@ -1,8 +1,12 @@
 import {
+  ContentCheckNotice2
+} from "./accordion-gc0pt2r1.js";
+import {
   cn
 } from "./accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/attachment-composer.tsx
+import { toContentCheckCode } from "@omnidotdev/providers/content-check";
 import { FileText, Paperclip, Upload, X } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { jsx, jsxs, Fragment } from "react/jsx-runtime";
@@ -221,7 +225,12 @@ var useAttachments2 = ({
 } = {}) => {
   const limits = { ...DEFAULT_ATTACHMENT_LIMITS2, ...overrides };
   const [attachments, setAttachments] = useState([]);
-  const [error, setError] = useState(null);
+  const [error, setErrorMessage] = useState(null);
+  const [errorCode, setErrorCode] = useState(null);
+  const setError = useCallback((message, code = null) => {
+    setErrorMessage(message);
+    setErrorCode(message === null ? null : code);
+  }, []);
   const [dragging, setDragging] = useState(false);
   const current = useRef([]);
   const depth = useRef(0);
@@ -251,6 +260,7 @@ var useAttachments2 = ({
   return {
     attachments,
     error,
+    errorCode,
     dragging,
     limits,
     documents,
@@ -410,12 +420,29 @@ var AttachmentList2 = ({
 };
 var AttachmentError2 = ({
   message,
+  code,
+  nothingCharged,
+  onDismiss,
   className
-}) => message ? /* @__PURE__ */ jsx("p", {
-  role: "alert",
-  className: cn("text-destructive mt-2 px-1 text-xs", className),
-  children: message
-}) : null;
+}) => {
+  if (!message)
+    return null;
+  const check = toContentCheckCode(code);
+  if (check) {
+    return /* @__PURE__ */ jsx(ContentCheckNotice2, {
+      code: check,
+      kind: "attached-image",
+      nothingCharged,
+      onDismiss,
+      className: cn("mt-2", className)
+    });
+  }
+  return /* @__PURE__ */ jsx("p", {
+    role: "alert",
+    className: cn("text-destructive mt-2 px-1 text-xs", className),
+    children: message
+  });
+};
 var AttachmentDropOverlay2 = ({
   active,
   children = "Drop files to attach",

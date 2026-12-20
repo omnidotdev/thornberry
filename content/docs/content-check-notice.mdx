@@ -1,0 +1,72 @@
+---
+title: Content Check Notice
+description: Tell someone plainly that what they added didn't pass Omni's content check, or couldn't be checked right now, with a next step and a support link.
+---
+
+import { ContentCheckNotice } from "@/registry/thornberry/components/content-check-notice";
+
+<div className="my-8 flex max-w-md flex-col gap-3">
+  <ContentCheckNotice code="content_refused" kind="image" onDismiss={() => {}} />
+  <ContentCheckNotice code="screening_unavailable" kind="image" onDismiss={() => {}} />
+</div>
+
+## Installation
+
+<InstallationTabs filename="content-check-notice.json" />
+
+## Usage
+
+```tsx
+import {
+  ContentCheckNotice,
+  contentCheckCodeOf,
+} from "@/components/ui/content-check-notice";
+```
+
+```tsx
+const [check, setCheck] = useState<ContentCheckCode | null>(null);
+
+try {
+  await upload(file);
+} catch (error) {
+  // a content check outcome, or null for any other failure
+  const code = contentCheckCodeOf(error);
+  if (code) setCheck(code);
+  else toast.error("Couldn't upload. Try again.");
+}
+
+{check && (
+  <ContentCheckNotice
+    code={check}
+    kind="image"
+    onDismiss={() => setCheck(null)}
+  >
+    <Button size="sm" variant="outline" onClick={pickAnother}>
+      Choose a different image
+    </Button>
+  </ContentCheckNotice>
+)}
+```
+
+Render it where the content was, or right next to it, so a refusal is never mistaken for a glitch. It stays until `onDismiss` is called; never show a refusal in a toast that disappears on its own.
+
+## Behavior
+
+- The wording comes from `@omnidotdev/providers/content-check`, the same copy every Omni API sends, so a refusal reads the same in every product
+- `content_refused` says what happened ("This image didn't pass Omni's content check."), gives a next step, and ends with "If you think this is a mistake, contact support@omni.dev" as a `mailto:` link
+- `screening_unavailable` says the content couldn't be checked right now and to try again in a moment. It has no support line and a different icon, so it never reads as a refusal
+- It never names the checking service, a category, a score, or a case id
+- `contentCheckCodeOf` reads a code off whatever a failed call produced: an error with a `code`, a `{ code, error }` response body, a GraphQL error's `extensions.code` (`CONTENT_REFUSED`, `SCREENING_UNAVAILABLE`), or an error's `cause`. Older codes (`image_refused`, `image_rejected`, `CONTENT_FLAGGED`, `image_check_unavailable`, `MODERATION_UNAVAILABLE`) are read as the shared ones
+- It is announced to screen readers as an alert
+- [Rich Text Editor](/rich-text-editor) images and [Attachment Composer](/attachment-composer) refusals use it on their own
+
+## API
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `code` | `"content_refused" \| "screening_unavailable"` | | The outcome to explain |
+| `kind` | `"image" \| "attached-image" \| "video" \| "text" \| "content"` | `"content"` | What was checked, for the wording |
+| `nothingCharged` | `boolean` | `false` | Add "Nothing was charged." for a paid action that was stopped |
+| `onDismiss` | `() => void` | | Shows a dismiss button; without it the notice has none |
+| `children` | `ReactNode` | | Actions under the message, such as picking a different image or trying again |
+| `className` | `string` | | Extra classes |
