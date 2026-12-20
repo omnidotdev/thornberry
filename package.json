@@ -53,7 +53,7 @@
     "@lexical/list": "^0.53.0",
     "@lexical/react": "^0.53.0",
     "@lexical/rich-text": "^0.53.0",
-    "@omnidotdev/providers": "github:omnidotdev/providers#865a12a53fbf3200ae1d65374ac867badd3e94d5",
+    "@omnidotdev/providers": "github:omnidotdev/providers#v0.40.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/devtools-vite": "^0.8.0",
     "@tanstack/form-core": "^1.33.5",

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "content-check-notice",
+  "title": "Content Check Notice",
+  "description": "Tells the person that what they added didn't pass Omni's content check, or couldn't be checked right now, in the shared fleet wording: what happened, a next step, and a support link on a refusal. Stays until dismissed, takes actions such as picking a different image, and never names the checking service, a category, a score, or a case id",
+  "dependencies": [
+    "lucide-react",
+    "@omnidotdev/providers",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "files": [
+    {
+      "path": "src/registry/thornberry/components/content-check-notice.tsx",
+      "content": "import {\n  CONTENT_REFUSED,\n  CONTENT_SUPPORT_EMAIL,\n  CONTENT_SUPPORT_MAILTO,\n  SCREENING_UNAVAILABLE,\n  contentCheckCodeOf,\n  contentCheckCopy,\n  contentCheckMessage,\n  toContentCheckCode,\n} from \"@omnidotdev/providers/content-check\";\nimport { Clock, ShieldAlert, X } from \"lucide-react\";\n\nimport { cn } from \"@/lib/utils\";\n\nimport type {\n  ContentCheckCode,\n  ContentKind,\n} from \"@omnidotdev/providers/content-check\";\nimport type { ReactNode } from \"react\";\n\ninterface ContentCheckNoticeProps {\n  /** A refusal (`content_refused`) or a check that couldn't run (`screening_unavailable`) */\n  code: ContentCheckCode;\n  /** What was checked, for the wording. Defaults to `content` */\n  kind?: ContentKind;\n  /** Add \"Nothing was charged.\" (a paid action that was stopped) */\n  nothingCharged?: boolean;\n  /**\n   * Dismiss the notice. The notice stays until this is called, so a refusal\n   * never flashes past; without it there is no dismiss button\n   */\n  onDismiss?: () => void;\n  /** Actions under the message, e.g. a button to pick a different image */\n  children?: ReactNode;\n  className?: string;\n}\n\n/**\n * Tells the person that what they added didn't pass Omni's content check (or\n * couldn't be checked right now), in the shared fleet wording\n * (`@omnidotdev/providers/content-check`): what happened, what to do next,\n * and, for a refusal, a support address to write to when it seems wrong. It\n * never names the checking service, a category, a score, or a case id.\n * Render it where the content was, or right next to it\n */\nconst ContentCheckNotice = ({\n  code,\n  kind,\n  nothingCharged,\n  onDismiss,\n  children,\n  className,\n}: ContentCheckNoticeProps) => {\n  const copy = contentCheckCopy(code, { kind, nothingCharged });\n  const refused = copy.code === CONTENT_REFUSED;\n  const Icon = refused ? ShieldAlert : Clock;\n\n  return (\n    <div\n      role=\"alert\"\n      data-content-check={copy.code}\n      className={cn(\n        \"bg-background flex items-start gap-2 rounded-md border px-3 py-2 text-xs\",\n        refused\n          ? \"border-destructive/50 text-destructive\"\n          : \"border-border text-foreground\",\n        className,\n      )}\n    >\n      <Icon className=\"mt-px size-3.5 shrink-0\" aria-hidden />\n      <div className=\"flex min-w-0 flex-1 flex-col items-start gap-1.5\">\n        <p>\n          {copy.summary} {copy.nextStep}\n          {copy.charge && ` ${copy.charge}`}\n        </p>\n        {copy.supportEmail && (\n          <p className=\"text-muted-foreground\">\n            {copy.supportLead}{\" \"}\n            <a\n              href={CONTENT_SUPPORT_MAILTO}\n              className=\"text-foreground underline underline-offset-2\"\n            >\n              {copy.supportEmail}\n            </a>\n            .\n          </p>\n        )}\n        {children}\n      </div>\n      {onDismiss && (\n        <button\n          type=\"button\"\n          aria-label=\"Dismiss\"\n          className=\"text-muted-foreground hover:text-foreground focus-visible:ring-primary rounded-sm focus-visible:ring-2 focus-visible:outline-none\"\n          onClick={onDismiss}\n        >\n          <X className=\"size-3.5\" aria-hidden />\n        </button>\n      )}\n    </div>\n  );\n};\n\nexport type { ContentCheckCode, ContentCheckNoticeProps, ContentKind };\n// the shared copy and code readers, so a host needs only this component\nexport {\n  CONTENT_REFUSED,\n  CONTENT_SUPPORT_EMAIL,\n  CONTENT_SUPPORT_MAILTO,\n  ContentCheckNotice,\n  SCREENING_UNAVAILABLE,\n  contentCheckCodeOf,\n  contentCheckCopy,\n  contentCheckMessage,\n  toContentCheckCode,\n};\n",
+      "type": "registry:ui"
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "content": "import { clsx } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\nimport type { ClassValue } from \"clsx\";\n\nexport const cn = (...inputs: ClassValue[]) => {\n  return twMerge(clsx(inputs));\n};\n",
+      "type": "registry:lib",
+      "target": ""
+    }
+  ],
+  "type": "registry:ui"
+}
