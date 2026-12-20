@@ -1,13 +1,13 @@
 import {
   EditProfile2
-} from "../../../chunks/accordion-910kvxhn.js";
+} from "../../../chunks/accordion-gbspgwc2.js";
 import"../../../chunks/accordion-je3j5kfh.js";
 import"../../../chunks/accordion-tq09kxk4.js";
 import"../../../chunks/accordion-71sfcq15.js";
 import"../../../chunks/accordion-xqxz7ze0.js";
 import"../../../chunks/accordion-dsy3yw1c.js";
-import"../../../chunks/accordion-hj664zsh.js";
 import"../../../chunks/accordion-6bn090ct.js";
+import"../../../chunks/accordion-hj664zsh.js";
 import"../../../chunks/accordion-h4yrvya3.js";
 import"../../../chunks/accordion-b60vh03c.js";
 export {

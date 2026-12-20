@@ -3,7 +3,7 @@ import {
 } from "./accordion-h4yrvya3.js";
 import {
   ConfirmDialog2
-} from "./accordion-qaxqs3gw.js";
+} from "./accordion-adnf51tj.js";
 import {
   cn
 } from "./accordion-81fr4sax.js";

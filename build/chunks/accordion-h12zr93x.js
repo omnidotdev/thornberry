@@ -5,7 +5,7 @@ import {
   useIsolateFromEditor2,
   preventSubmit2,
   inputClassName2
-} from "./accordion-c8a5m8f5.js";
+} from "./accordion-nyywpxwx.js";
 import {
   cn
 } from "./accordion-81fr4sax.js";

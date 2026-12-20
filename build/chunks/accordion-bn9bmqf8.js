@@ -6,7 +6,7 @@ import {
 } from "./accordion-h4yrvya3.js";
 import {
   ConfirmDialog2
-} from "./accordion-qaxqs3gw.js";
+} from "./accordion-adnf51tj.js";
 
 // src/registry/thornberry/components/account-user-active-sessions.tsx
 import { Monitor, Smartphone } from "lucide-react";

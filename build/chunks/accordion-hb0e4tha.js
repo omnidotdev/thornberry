@@ -18,7 +18,10 @@ import {
 } from "./accordion-6bn090ct.js";
 import {
   ConfirmDialog2
-} from "./accordion-qaxqs3gw.js";
+} from "./accordion-adnf51tj.js";
+import {
+  ContentCheckNotice2
+} from "./accordion-fbkezyby.js";
 import {
   ALLOWED_IMAGE_TYPES,
   MAX_IMAGE_SIZE,
@@ -26,6 +29,7 @@ import {
 } from "./accordion-yckmtxnx.js";
 
 // src/registry/thornberry/components/account-avatar-upload.tsx
+import { contentCheckCodeOf } from "@omnidotdev/providers/content-check";
 import { Camera, CloudUpload, Loader2, Trash2 } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { jsx, jsxs, Fragment } from "react/jsx-runtime";
@@ -74,6 +78,7 @@ var AvatarUpload2 = ({
   const resolvedFallback = fallback !== undefined ? fallback : session?.user.name?.charAt(0);
   const refresh = onChanged ?? refetch;
   const [isUploading, setIsUploading] = useState(false);
+  const [checkProblem, setCheckProblem] = useState(null);
   const [isClearing, setIsClearing] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
   const fileInputRef = useRef(null);
@@ -150,6 +155,7 @@ var AvatarUpload2 = ({
     if (!onUpload)
       return;
     setIsUploading(true);
+    setCheckProblem(null);
     try {
       setPreviewUrl(URL.createObjectURL(croppedBlob));
       await onUpload(croppedBlob);
@@ -162,6 +168,11 @@ var AvatarUpload2 = ({
       });
     } catch (error) {
       setPreviewUrl(null);
+      const check = contentCheckCodeOf(error);
+      if (check) {
+        setCheckProblem(check);
+        return;
+      }
       toaster.error({
         title: "Upload failed",
         description: error instanceof Error ? error.message : "Failed to upload"
@@ -231,8 +242,10 @@ var AvatarUpload2 = ({
         open: dialogOpen,
         onOpenChange: ({ open }) => {
           setDialogOpen(open);
-          if (!open)
+          if (!open) {
             resetCrop();
+            setCheckProblem(null);
+          }
         },
         children: [
           /* @__PURE__ */ jsx(DialogBackdrop2, {}),
@@ -241,6 +254,11 @@ var AvatarUpload2 = ({
               children: [
                 /* @__PURE__ */ jsx(DialogTitle2, {
                   children: isCropping ? copy.cropTitle : copy.menuTitle
+                }),
+                checkProblem && /* @__PURE__ */ jsx(ContentCheckNotice2, {
+                  code: checkProblem,
+                  kind: "image",
+                  onDismiss: () => setCheckProblem(null)
                 }),
                 isCropping && imageToCrop ? /* @__PURE__ */ jsx(ImageCropper2, {
                   imageSrc: imageToCrop,

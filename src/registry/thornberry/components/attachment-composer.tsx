@@ -1,7 +1,9 @@
+import { toContentCheckCode } from "@omnidotdev/providers/content-check";
 import { FileText, Paperclip, Upload, X } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import { ContentCheckNotice } from "@/registry/thornberry/components/content-check-notice";
 
 import type { ClipboardEvent, DragEvent, ReactNode } from "react";
 
@@ -474,6 +476,11 @@ export interface AttachmentsController {
   attachments: ComposerAttachment[];
   /** Why the last file couldn't be attached, or null */
   error: string | null;
+  /**
+   * The code that came with `error`, e.g. a content check code from the
+   * server (`content_refused`, `screening_unavailable`), or null
+   */
+  errorCode: string | null;
   /** Whether files are being dragged over the drop zone */
   dragging: boolean;
   limits: AttachmentLimits;
@@ -486,7 +493,11 @@ export interface AttachmentsController {
   clear: () => void;
   /** Put attachments back, e.g. when a send failed */
   restore: (attachments: ComposerAttachment[]) => void;
-  setError: (error: string | null) => void;
+  /**
+   * Show a refusal, e.g. one the server sent for the message. Pass its code
+   * so a content check refusal shows the shared wording and support link
+   */
+  setError: (error: string | null, code?: string | null) => void;
   /** For the composer textarea: a pasted screenshot attaches, text pastes as usual */
   onPaste: (event: ClipboardEvent<HTMLElement>) => void;
   /** Spread on the element files may be dropped onto */
@@ -513,7 +524,15 @@ export const useAttachments = ({
 }: UseAttachmentsOptions = {}): AttachmentsController => {
   const limits = { ...DEFAULT_ATTACHMENT_LIMITS, ...overrides };
   const [attachments, setAttachments] = useState<ComposerAttachment[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setErrorMessage] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
+  const setError = useCallback(
+    (message: string | null, code: string | null = null) => {
+      setErrorMessage(message);
+      setErrorCode(message === null ? null : code);
+    },
+    [],
+  );
   const [dragging, setDragging] = useState(false);
   // The count as of the latest change, so files added in one go see the room
   // left by the ones before them
@@ -552,6 +571,7 @@ export const useAttachments = ({
   return {
     attachments,
     error,
+    errorCode,
     dragging,
     limits,
     documents,
@@ -758,22 +778,52 @@ export const AttachmentList = ({
 
 export interface AttachmentErrorProps {
   message: string | null;
+  /**
+   * The code that came with the message (the controller's `errorCode`). A
+   * content check code, older ones included, shows the shared wording in
+   * place of `message`, with a support link on a refusal
+   */
+  code?: string | null;
+  /** For a content check: add "Nothing was charged." */
+  nothingCharged?: boolean;
+  /** For a content check: offer a dismiss button (it stays until then) */
+  onDismiss?: () => void;
   className?: string;
 }
 
-/** Why a file couldn't be attached, announced when it appears */
+/** Why a file couldn't be attached or sent, announced when it appears */
 export const AttachmentError = ({
   message,
+  code,
+  nothingCharged,
+  onDismiss,
   className,
-}: AttachmentErrorProps) =>
-  message ? (
+}: AttachmentErrorProps) => {
+  if (!message) return null;
+
+  const check = toContentCheckCode(code);
+
+  if (check) {
+    return (
+      <ContentCheckNotice
+        code={check}
+        kind="attached-image"
+        nothingCharged={nothingCharged}
+        onDismiss={onDismiss}
+        className={cn("mt-2", className)}
+      />
+    );
+  }
+
+  return (
     <p
       role="alert"
       className={cn("text-destructive mt-2 px-1 text-xs", className)}
     >
       {message}
     </p>
-  ) : null;
+  );
+};
 
 export interface AttachmentDropOverlayProps {
   /** Show it (the controller's `dragging`) */

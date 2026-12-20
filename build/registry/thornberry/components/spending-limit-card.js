@@ -16,7 +16,7 @@ import {
 } from "../../../chunks/accordion-fa46q8yp.js";
 import {
   ConfirmDialog2
-} from "../../../chunks/accordion-qaxqs3gw.js";
+} from "../../../chunks/accordion-adnf51tj.js";
 import {
   ProgressRoot2,
   ProgressLabel2,

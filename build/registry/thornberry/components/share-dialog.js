@@ -34,7 +34,7 @@ import {
 } from "../../../chunks/accordion-fa46q8yp.js";
 import {
   ConfirmDialog2
-} from "../../../chunks/accordion-qaxqs3gw.js";
+} from "../../../chunks/accordion-adnf51tj.js";
 import {
   OptionsSelect2
 } from "../../../chunks/accordion-dsy3yw1c.js";

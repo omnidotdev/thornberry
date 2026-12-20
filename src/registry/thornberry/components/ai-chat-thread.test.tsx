@@ -260,10 +260,14 @@ describe("shouldSendOnKey", () => {
 });
 
 describe("AiChatThread attachments", () => {
-  const controller = (attachments: ComposerAttachment[]) =>
+  const controller = (
+    attachments: ComposerAttachment[],
+    overrides: Record<string, unknown> = {},
+  ) =>
     ({
       attachments,
       error: "That file is empty.",
+      errorCode: null,
       dragging: false,
       limits: {
         maxAttachments: 3,
@@ -287,6 +291,7 @@ describe("AiChatThread attachments", () => {
         onDragLeave: () => {},
         onDrop: () => {},
       },
+      ...overrides,
     }) as never;
 
   test("sends a message carrying only attachments, and shows the refusal", () => {
@@ -317,6 +322,41 @@ describe("AiChatThread attachments", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
 
     expect(onSend).toHaveBeenCalledTimes(1);
+  });
+
+  test("shows a content check refusal from the server with its support link, until dismissed", () => {
+    const setError = mock();
+
+    render(
+      <AiChatThread
+        messages={[]}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        attachments={controller([], {
+          error: "One of the attached images can't be used.",
+          errorCode: "content_refused",
+          setError,
+        })}
+        nothingChargedOnRefusal
+      />,
+    );
+
+    expect(screen.getByRole("alert").textContent).toContain(
+      "didn't pass Omni's content check",
+    );
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Nothing was charged.",
+    );
+    expect(
+      screen
+        .getByRole("link", { name: "support@omni.dev" })
+        .getAttribute("href"),
+    ).toBe("mailto:support@omni.dev");
+
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+
+    expect(setError).toHaveBeenCalledWith(null);
   });
 
   test("shows a sent message's images and files", () => {

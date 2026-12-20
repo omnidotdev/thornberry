@@ -373,6 +373,147 @@ describe("image uploads", () => {
   });
 });
 
+describe("content check refusals", () => {
+  const refusal = (code: string) =>
+    Object.assign(new Error("refused"), { code });
+
+  test("keeps a refused upload in place with the content check message until dismissed", async () => {
+    const h = renderEditor({
+      upload: async () => {
+        throw refusal("content_refused");
+      },
+    });
+    await ready(h);
+
+    pickFiles(h.container, [png("beach.png")]);
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain(
+      "This image didn't pass Omni's content check. Try a different image.",
+    );
+    expect(
+      screen
+        .getByRole("link", { name: "support@omni.dev" })
+        .getAttribute("href"),
+    ).toBe("mailto:support@omni.dev");
+    await waitFor(() => expect(h.errors).toHaveLength(1));
+    expect(h.errors[0]?.code).toBe("content-refused");
+    expect(h.errors[0]?.file?.name).toBe("beach.png");
+
+    // it stays where the image was, exporting nothing
+    expect(imageNodes(h.editor())).toHaveLength(1);
+    expect(h.latest().isUploading).toBe(false);
+    // a notice, not an image: no alt text or upload is asked of it
+    expect(h.latest().hasMissingAltText).toBe(false);
+    expect(h.latest().hasExternalImages).toBe(false);
+    expect(h.latest().getHTML()).not.toContain("<img");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole("alert")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    await waitFor(() => expect(imageNodes(h.editor())).toHaveLength(0));
+    expect(screen.queryByRole("alert") === null).toBe(true);
+  });
+
+  test("a refused image can be swapped for a different one", async () => {
+    let calls = 0;
+    const h = renderEditor({
+      upload: async () => {
+        calls += 1;
+        if (calls === 1) throw refusal("content_refused");
+        return { src: `${CDN}/b.png` };
+      },
+    });
+    await ready(h);
+
+    pickFiles(h.container, [png("first.png")]);
+    await screen.findByRole("button", { name: "Choose a different image" });
+    const key = imageNodes(h.editor())[0]?.key ?? "";
+
+    await act(async () => {
+      h.editor().dispatchCommand(REPLACE_RICH_TEXT_IMAGE_COMMAND, {
+        key,
+        file: png("second.png"),
+      });
+    });
+
+    await waitFor(() =>
+      expect(h.latest().getHTML()).toContain(`src="${CDN}/b.png"`),
+    );
+    expect(screen.queryByText(/didn't pass/)).toBeNull();
+  });
+
+  test("an unavailable check says to try again, and Try again resends the same file", async () => {
+    const seen: string[] = [];
+    const h = renderEditor({
+      upload: async (file) => {
+        seen.push(file.name);
+        if (seen.length === 1) throw refusal("screening_unavailable");
+        return { src: `${CDN}/c.png` };
+      },
+    });
+    await ready(h);
+
+    pickFiles(h.container, [png("dog.png")]);
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain(
+      "This image couldn't be checked right now. Try again in a moment.",
+    );
+    expect(alert.textContent).not.toContain("didn't pass");
+    expect(h.errors[0]?.code).toBe("screening-unavailable");
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await waitFor(() =>
+      expect(h.latest().getHTML()).toContain(`src="${CDN}/c.png"`),
+    );
+    expect(seen).toEqual(["dog.png", "dog.png"]);
+  });
+
+  test("reads older refusal codes, and shows the refusal once without onError", async () => {
+    const h = renderEditor({
+      withOnError: false,
+      upload: async () => {
+        throw refusal("image_refused");
+      },
+    });
+    await ready(h);
+
+    pickFiles(h.container, [png()]);
+
+    await screen.findByText(/didn't pass Omni's content check/);
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+  });
+
+  test("a refused replacement of an external image goes back to its placeholder on dismiss", async () => {
+    const h = renderEditor({
+      isAllowedSrc: (src) => src.startsWith(`${CDN}/`),
+      upload: async () => {
+        throw refusal("content_refused");
+      },
+      defaultContent: '<img src="https://other.example/a.png" alt="Cat">',
+    });
+    await waitFor(() => expect(h.latest().hasExternalImages).toBe(true));
+    const key = imageNodes(h.editor())[0]?.key ?? "";
+
+    await act(async () => {
+      h.editor().dispatchCommand(REPLACE_RICH_TEXT_IMAGE_COMMAND, {
+        key,
+        file: png("copy.png"),
+      });
+    });
+
+    await screen.findByText(/didn't pass Omni's content check/);
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+
+    await waitFor(() => expect(screen.getByText(/Alt text: Cat/)).toBeTruthy());
+    expect(imageNodes(h.editor())).toEqual([
+      { key, uploading: false, external: true },
+    ]);
+  });
+});
+
 describe("undo and redo around uploads", () => {
   test("undo after typing during an upload never leaves a stuck placeholder", async () => {
     const d = deferred<RichTextImageUploadResult>();

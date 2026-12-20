@@ -22,7 +22,8 @@ import {
   AttachmentList2,
   AttachmentError2,
   AttachmentDropOverlay2
-} from "../../../chunks/accordion-sxg7324a.js";
+} from "../../../chunks/accordion-5stdn2gv.js";
+import"../../../chunks/accordion-fbkezyby.js";
 export {
   ATTACHMENT_DOCUMENT_TYPES2 as ATTACHMENT_DOCUMENT_TYPES,
   ATTACHMENT_IMAGE_TYPES2 as ATTACHMENT_IMAGE_TYPES,

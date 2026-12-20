@@ -27,11 +27,25 @@
       "name": "attachment-composer",
       "type": "registry:ui",
       "title": "Attachment Composer",
-      "description": "Chat attachments for a composer: an attach button, paste a screenshot, drag and drop, preview chips with remove, and plain refusal messages. Files are read and checked in the browser (type, size, a downscale for large images) and handed to the host as base64 ready to send",
-      "dependencies": ["lucide-react"],
+      "description": "Chat attachments for a composer: an attach button, paste a screenshot, drag and drop, preview chips with remove, and plain refusal messages (a content check refusal from the server shows the shared notice). Files are read and checked in the browser (type, size, a downscale for large images) and handed to the host as base64 ready to send",
+      "dependencies": ["lucide-react", "@omnidotdev/providers"],
+      "registryDependencies": ["content-check-notice"],
       "files": [
         {
           "path": "src/registry/thornberry/components/attachment-composer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "content-check-notice",
+      "type": "registry:ui",
+      "title": "Content Check Notice",
+      "description": "Tells the person that what they added didn't pass Omni's content check, or couldn't be checked right now, in the shared fleet wording: what happened, a next step, and a support link on a refusal. Stays until dismissed, takes actions such as picking a different image, and never names the checking service, a category, a score, or a case id",
+      "dependencies": ["lucide-react", "@omnidotdev/providers"],
+      "files": [
+        {
+          "path": "src/registry/thornberry/components/content-check-notice.tsx",
           "type": "registry:ui"
         }
       ]
@@ -897,9 +911,10 @@
         "@lexical/list",
         "@lexical/link",
         "@lexical/html",
-        "isomorphic-dompurify"
+        "isomorphic-dompurify",
+        "@omnidotdev/providers"
       ],
-      "registryDependencies": ["button", "skeleton"],
+      "registryDependencies": ["button", "content-check-notice", "skeleton"],
       "files": [
         {
           "path": "src/registry/thornberry/components/rich-text-editor.tsx",

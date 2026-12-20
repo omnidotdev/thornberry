@@ -3,6 +3,11 @@ import { useLexicalEditable } from "@lexical/react/useLexicalEditable";
 import { useLexicalNodeSelection } from "@lexical/react/useLexicalNodeSelection";
 import { DRAG_DROP_PASTE } from "@lexical/rich-text";
 import {
+  CONTENT_REFUSED,
+  contentCheckCodeOf,
+  contentCheckMessage,
+} from "@omnidotdev/providers/content-check";
+import {
   $applyNodeReplacement,
   $createParagraphNode,
   $getEditor,
@@ -53,7 +58,9 @@ import {
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/registry/thornberry/components/button";
+import { ContentCheckNotice } from "@/registry/thornberry/components/content-check-notice";
 
+import type { ContentCheckCode } from "@omnidotdev/providers/content-check";
 import type {
   DOMConversionMap,
   DOMConversionOutput,
@@ -82,7 +89,9 @@ type RichTextImageErrorCode =
   | "unsupported-type"
   | "file-too-large"
   | "upload-failed"
-  | "invalid-url";
+  | "invalid-url"
+  | "content-refused"
+  | "screening-unavailable";
 
 /** An image insert failure, with a message safe to show to the person editing */
 interface RichTextImageError {
@@ -126,9 +135,17 @@ interface RichTextImageOptions {
   allowInsecureHttp?: boolean;
   /**
    * Called when an image cannot be inserted (wrong type, too large, upload
-   * failed, link refused). When omitted, the editor shows the message inline
-   * instead. A refused link is also explained inside the link form, so
-   * `invalid-url` can be ignored if that is enough
+   * failed, link refused, content check refused or unavailable). When
+   * omitted, the editor shows the message inline instead. A refused link is
+   * also explained inside the link form, so `invalid-url` can be ignored if
+   * that is enough. `content-refused` and `screening-unavailable` are always
+   * shown where the image was, until dismissed, so they need no message of
+   * their own.
+   *
+   * An upload that rejects with a content check code (`content_refused` or
+   * `screening_unavailable` from `@omnidotdev/providers/content-check`, on
+   * the error, its `cause`, or a response body) keeps its place in the
+   * document with the shared message, instead of vanishing
    */
   onError?: (error: RichTextImageError) => void;
 }
@@ -357,6 +374,12 @@ interface RichTextImagePayload {
    * while images are off, or malformed data); it is removed on the next update
    */
   inert?: boolean;
+  /**
+   * Set when Omni's content check refused the upload or couldn't run: the
+   * node shows why where the image was, exports nothing, and stays until
+   * dismissed or replaced
+   */
+  check?: ContentCheckCode | null;
 }
 
 type SerializedRichTextImageNode = Spread<
@@ -400,7 +423,7 @@ const convertImageElement = (domNode: HTMLElement): DOMConversionOutput => {
  * A block-level image in the rich text editor. Exports email-safe markup: an
  * absolute https `src`, `alt`, a pixel `width` (at most the editor's
  * `maxWidth`), and a block style that scales down on narrow screens.
- * Uploading and external images export nothing
+ * Uploading, external, and content check refused images export nothing
  */
 class RichTextImageNode extends DecoratorNode<ReactNode> {
   __src: string;
@@ -410,6 +433,7 @@ class RichTextImageNode extends DecoratorNode<ReactNode> {
   __external: boolean;
   __fileName: string;
   __inert: boolean;
+  __check: ContentCheckCode | null;
 
   static getType(): string {
     return "rich-text-image";
@@ -425,6 +449,7 @@ class RichTextImageNode extends DecoratorNode<ReactNode> {
         external: node.__external,
         fileName: node.__fileName,
         inert: node.__inert,
+        check: node.__check,
       },
       node.__key,
     );
@@ -471,6 +496,7 @@ class RichTextImageNode extends DecoratorNode<ReactNode> {
     this.__external = payload.external ?? false;
     this.__fileName = payload.fileName ?? "";
     this.__inert = payload.inert ?? false;
+    this.__check = payload.check ?? null;
   }
 
   exportJSON(): SerializedRichTextImageNode {
@@ -489,6 +515,7 @@ class RichTextImageNode extends DecoratorNode<ReactNode> {
       this.__inert ||
       this.__uploading ||
       this.__external ||
+      this.__check ||
       checkImageSrc(this.__src, policy) !== "allowed"
     ) {
       return { element: null };
@@ -544,6 +571,22 @@ class RichTextImageNode extends DecoratorNode<ReactNode> {
     return this.getLatest().__inert;
   }
 
+  /** Why Omni's content check stopped the upload, or null */
+  getCheckProblem(): ContentCheckCode | null {
+    return this.getLatest().__check;
+  }
+
+  /**
+   * End an upload stopped by the content check, showing why in place (or
+   * clear it with null, e.g. once dismissed on an image being replaced)
+   */
+  setCheckProblem(check: ContentCheckCode | null): this {
+    const writable = this.getWritable();
+    writable.__uploading = false;
+    writable.__check = check;
+    return writable;
+  }
+
   /** Mark the image as hosted elsewhere (true) or usable (false) */
   setExternal(external: boolean): this {
     const writable = this.getWritable();
@@ -575,6 +618,7 @@ class RichTextImageNode extends DecoratorNode<ReactNode> {
     const writable = this.getWritable();
     writable.__uploading = true;
     writable.__fileName = fileName;
+    writable.__check = null;
     return writable;
   }
 
@@ -585,6 +629,7 @@ class RichTextImageNode extends DecoratorNode<ReactNode> {
     writable.__width = width;
     writable.__uploading = false;
     writable.__external = false;
+    writable.__check = null;
     return writable;
   }
 
@@ -599,6 +644,7 @@ class RichTextImageNode extends DecoratorNode<ReactNode> {
         uploading={this.__uploading}
         external={this.__external}
         fileName={this.__fileName}
+        check={this.__check}
       />
     );
   }
@@ -639,6 +685,8 @@ const $getRichTextImageSummary = (): RichTextImageSummary => {
   };
   for (const node of $collectImageNodes()) {
     if (node.isInert()) continue;
+    // a content check refusal is a notice where an image was, not an image
+    if (node.getCheckProblem() && !node.isExternal()) continue;
     summary.count += 1;
     if (node.isUploading()) summary.isUploading = true;
     else if (node.isExternal()) summary.hasExternalImages = true;
@@ -711,6 +759,11 @@ interface RichTextImageContextValue {
   takeAltPrompt: (key: NodeKey) => boolean;
   /** Report an insert failure to `onError` (or inline) */
   reportError: (error: RichTextImageError) => void;
+  /**
+   * Send the file an unavailable content check stopped again, in place;
+   * false when it is no longer kept
+   */
+  retryUpload: (key: NodeKey) => boolean;
 }
 
 const RichTextImageContext = createContext<RichTextImageContextValue | null>(
@@ -780,6 +833,7 @@ interface RichTextImageViewProps {
   uploading: boolean;
   external: boolean;
   fileName: string;
+  check: ContentCheckCode | null;
 }
 
 /** The in-editor rendering of an image: placeholder, image, alt warning, and settings */
@@ -791,6 +845,7 @@ const RichTextImageView = ({
   uploading,
   external,
   fileName,
+  check,
 }: RichTextImageViewProps) => {
   const [editor] = useLexicalComposerContext();
   const editable = useLexicalEditable();
@@ -823,7 +878,7 @@ const RichTextImageView = ({
   useIsolateFromEditor(badgeRef);
   useIsolateFromEditor(externalRef);
 
-  const ready = !uploading && !external;
+  const ready = !uploading && !external && !check;
   const missingAlt = ready && !alt.trim();
   const showSettings = editable && ready && (isSelected || pinned);
 
@@ -880,7 +935,7 @@ const RichTextImageView = ({
       }
       event?.preventDefault();
       if (ready) openSettings();
-      else if (external) replaceInputRef.current?.click();
+      else if (external || check) replaceInputRef.current?.click();
       return true;
     };
     return mergeRegister(
@@ -912,6 +967,7 @@ const RichTextImageView = ({
     nodeKey,
     ready,
     external,
+    check,
     clearSelection,
     setSelected,
     openSettings,
@@ -966,6 +1022,98 @@ const RichTextImageView = ({
     </span>
   );
 
+  const replaceInput = (
+    <input
+      ref={replaceInputRef}
+      type="file"
+      accept={context?.accept ?? DEFAULT_IMAGE_ACCEPT}
+      hidden
+      tabIndex={-1}
+      aria-hidden
+      onChange={(event) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (file) {
+          editor.dispatchCommand(REPLACE_RICH_TEXT_IMAGE_COMMAND, {
+            key: nodeKey,
+            file,
+          });
+        }
+      }}
+    />
+  );
+
+  if (check && !uploading) {
+    // stays where the image was until dismissed: an image being replaced
+    // goes back to its external placeholder, any other is removed
+    const dismiss = () =>
+      editor.update(() => {
+        const node = $getNodeByKey(nodeKey);
+        if (!$isRichTextImageNode(node)) return;
+        if (node.isExternal()) node.setCheckProblem(null);
+        else node.remove();
+      });
+
+    return (
+      <div
+        ref={externalRef}
+        role="group"
+        aria-label={
+          check === CONTENT_REFUSED
+            ? "Image that didn't pass the content check"
+            : "Image that couldn't be checked"
+        }
+        data-rich-text-image=""
+        data-content-check={check}
+        onClick={() => {
+          if (editable) {
+            clearSelection();
+            setSelected(true);
+          }
+        }}
+        className={cn(
+          "w-80 max-w-full rounded-md",
+          isSelected && "outline-primary outline-2 outline-offset-2",
+        )}
+      >
+        <ContentCheckNotice
+          code={check}
+          kind="image"
+          onDismiss={editable ? dismiss : undefined}
+        >
+          {editable &&
+            (check === CONTENT_REFUSED ? (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 px-2 text-xs"
+                onClick={() => replaceInputRef.current?.click()}
+              >
+                <Upload aria-hidden />
+                Choose a different image
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 px-2 text-xs"
+                onClick={() => {
+                  if (!context?.retryUpload(nodeKey)) {
+                    replaceInputRef.current?.click();
+                  }
+                }}
+              >
+                <Upload aria-hidden />
+                Try again
+              </Button>
+            ))}
+        </ContentCheckNotice>
+        {editable && replaceInput}
+        {selectedHint}
+      </div>
+    );
+  }
+
   if (uploading) {
     return (
       <div
@@ -1016,24 +1164,7 @@ const RichTextImageView = ({
               <Upload aria-hidden />
               Upload replacement
             </Button>
-            <input
-              ref={replaceInputRef}
-              type="file"
-              accept={context?.accept ?? DEFAULT_IMAGE_ACCEPT}
-              hidden
-              tabIndex={-1}
-              aria-hidden
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                event.target.value = "";
-                if (file) {
-                  editor.dispatchCommand(REPLACE_RICH_TEXT_IMAGE_COMMAND, {
-                    key: nodeKey,
-                    file,
-                  });
-                }
-              }}
-            />
+            {replaceInput}
           </>
         )}
         {selectedHint}
@@ -1250,10 +1381,21 @@ const describeRejectedUrl = (url: string, verdict: ImageSrcVerdict): string =>
     ? `Images from ${hostOf(url)} can't be used. Upload the image instead.`
     : "Use a full image link that starts with https:// (for example, https://example.com/photo.jpg).";
 
-type UploadOutcome = { src: string; width: number | null } | "failed";
+/** Insert failures already shown in the editor, never repeated inline */
+const SHOWN_IN_PLACE = new Set<RichTextImageErrorCode>([
+  "invalid-url",
+  "content-refused",
+  "screening-unavailable",
+]);
+
+type UploadOutcome =
+  | { src: string; width: number | null }
+  | { check: ContentCheckCode }
+  | "failed";
 
 /**
- * Finish an upload placeholder: show the hosted image, or on failure drop the
+ * Finish an upload placeholder: show the hosted image; when the content check
+ * stopped it, show why in its place; on any other failure drop the
  * placeholder (an image being replaced goes back to its external placeholder,
  * alt text and all)
  */
@@ -1261,9 +1403,11 @@ const $applyUploadOutcome = (
   node: RichTextImageNode,
   outcome: UploadOutcome,
 ) => {
-  if (outcome !== "failed") node.setUploaded(outcome.src, outcome.width);
-  else if (node.isExternal()) node.cancelUpload();
-  else node.remove();
+  if (outcome === "failed") {
+    if (node.isExternal()) node.cancelUpload();
+    else node.remove();
+  } else if ("check" in outcome) node.setCheckProblem(outcome.check);
+  else node.setUploaded(outcome.src, outcome.width);
 };
 
 /** How many settled upload outcomes are kept for undo and redo */
@@ -1327,6 +1471,8 @@ const RichTextImages = ({ options, children }: RichTextImagesProps) => {
   // re-applied then (and the entry dropped)
   const inflight = useRef(new Set<NodeKey>());
   const settled = useRef(new Map<NodeKey, UploadOutcome>());
+  // files an unavailable content check stopped, kept to send again in place
+  const checkedFiles = useRef(new Map<NodeKey, File>());
   const lastKeyDownAt = useRef(0);
   // bumped when images are turned off, so uploads started before are ignored
   const generation = useRef(0);
@@ -1337,8 +1483,9 @@ const RichTextImages = ({ options, children }: RichTextImagesProps) => {
   const reportError = useCallback((error: RichTextImageError) => {
     const onError = optionsRef.current?.onError;
     if (onError) onError(error);
-    // a refused link is already explained inside the link form
-    else if (error.code !== "invalid-url") setInlineError(error);
+    // a refused link is already explained inside the link form, and a
+    // content check problem where the image was
+    else if (!SHOWN_IN_PLACE.has(error.code)) setInlineError(error);
   }, []);
 
   /** Upload files into placeholder nodes; runs inside an editor update (a command handler) */
@@ -1398,6 +1545,22 @@ const RichTextImages = ({ options, children }: RichTextImagesProps) => {
           );
         };
         const fail = (cause: unknown) => {
+          const check = contentCheckCodeOf(cause);
+          if (check) {
+            if (check === CONTENT_REFUSED) checkedFiles.current.delete(key);
+            else rememberUploadOutcome(checkedFiles.current, key, file);
+            settle({ check });
+            reportError({
+              code:
+                check === CONTENT_REFUSED
+                  ? "content-refused"
+                  : "screening-unavailable",
+              message: contentCheckMessage(check, { kind: "image" }),
+              file,
+              cause,
+            });
+            return;
+          }
           settle("failed");
           reportError({
             code: "upload-failed",
@@ -1410,6 +1573,7 @@ const RichTextImages = ({ options, children }: RichTextImagesProps) => {
         Promise.resolve()
           .then(() => current.upload(file))
           .then((result) => {
+            checkedFiles.current.delete(key);
             if (checkImageSrc(result?.src, policy) !== "allowed") {
               fail(new Error("upload did not resolve to an allowed https src"));
               return;
@@ -1456,6 +1620,7 @@ const RichTextImages = ({ options, children }: RichTextImagesProps) => {
     generation.current += 1;
     inflight.current.clear();
     settled.current.clear();
+    checkedFiles.current.clear();
     altPrompts.current.clear();
     setInlineError(null);
     editor.update(
@@ -1634,8 +1799,14 @@ const RichTextImages = ({ options, children }: RichTextImagesProps) => {
       maxWidth,
       takeAltPrompt: (key) => altPrompts.current.delete(key),
       reportError,
+      retryUpload: (key) => {
+        const file = checkedFiles.current.get(key);
+        if (!file) return false;
+        editor.dispatchCommand(REPLACE_RICH_TEXT_IMAGE_COMMAND, { key, file });
+        return true;
+      },
     }),
-    [accept, maxWidth, reportError],
+    [accept, maxWidth, reportError, editor],
   );
 
   // always the same element, so turning images on or off never remounts the

@@ -22,7 +22,8 @@ import {
   rememberUploadOutcome2,
   RichTextImages2,
   RichTextImageToolbarControls2
-} from "../../../chunks/accordion-c8a5m8f5.js";
+} from "../../../chunks/accordion-nyywpxwx.js";
+import"../../../chunks/accordion-fbkezyby.js";
 import"../../../chunks/accordion-h4yrvya3.js";
 export {
   $createRichTextImageNode2 as $createRichTextImageNode,

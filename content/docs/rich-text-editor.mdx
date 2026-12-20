@@ -61,7 +61,18 @@ Images come in four ways:
 - Pasting an image, such as a screenshot or "Copy image" from a browser
 - Dragging image files onto the editor
 
-Each file goes to your `upload` function exactly as picked, so animated GIFs stay animated. While it uploads, the image shows as a placeholder. If `upload` rejects, or resolves to a source that is not `https://` (or that `isAllowedSrc` refuses), the placeholder is removed and `onError` receives an `upload-failed` error with a plain-language message. Files that are not an accepted type, or larger than `maxBytes`, are turned away before uploading. Undoing and redoing around an upload never leaves a placeholder behind.
+Each file goes to your `upload` function exactly as picked, so animated GIFs stay animated. While it uploads, the image shows as a placeholder. If `upload` rejects, or resolves to a source that is not `https://` (or that `isAllowedSrc` refuses), the placeholder is removed and `onError` receives an `upload-failed` error with a plain-language message.
+
+If `upload` rejects with a content check code (`content_refused` or `screening_unavailable`, on the error, its `cause`, or a response body), the image never vanishes. Its placeholder turns into the [Content Check Notice](/content-check-notice) where the image was: "This image didn't pass Omni's content check" with **Choose a different image** and a link to support@omni.dev, or, when the check couldn't run, "This image couldn't be checked right now" with **Try again**, which sends the same file again. It exports nothing and stays until it is dismissed or replaced. `onError` still receives a `content-refused` or `screening-unavailable` error, so there is no need to show a message of your own.
+
+```tsx
+upload: async (file) => {
+  const result = await addImage(file);
+  // carry the server's code so a content check refusal stays in place
+  if (!result.ok) throw Object.assign(new Error(result.error), { code: result.code });
+  return { src: result.url };
+},
+``` Files that are not an accepted type, or larger than `maxBytes`, are turned away before uploading. Undoing and redoing around an upload never leaves a placeholder behind.
 
 Each image is a block of its own: inserting one in the middle of a paragraph splits the paragraph around it.
 
@@ -190,7 +201,7 @@ Each button exports as a paragraph holding one marked anchor, so it keeps paragr
 | `maxWidth` | `number` | `600` | Widest an image may be set, in pixels |
 | `isAllowedSrc` | `(src: string) => boolean` | allow all `https://` | Which image sources may be kept and exported; others become placeholders to replace |
 | `allowInsecureHttp` | `boolean` | `false` | Accept `http://` sources (local development only) |
-| `onError` | `(error: RichTextImageError) => void` | inline message | Receives `{ code, message, file?, url?, cause? }`, where `code` is `unsupported-type`, `file-too-large`, `upload-failed`, or `invalid-url` (a refused link, also explained inside the link form) |
+| `onError` | `(error: RichTextImageError) => void` | inline message | Receives `{ code, message, file?, url?, cause? }`, where `code` is `unsupported-type`, `file-too-large`, `upload-failed`, `invalid-url` (a refused link, also explained inside the link form), `content-refused`, or `screening-unavailable` (both shown where the image was) |
 
 ### `RichTextButtonOptions`
 

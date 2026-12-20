@@ -1,3 +1,4 @@
+import { contentCheckCodeOf } from "@omnidotdev/providers/content-check";
 import { Camera, CloudUpload, Loader2, Trash2 } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
@@ -9,6 +10,7 @@ import {
 } from "@/registry/thornberry/components/avatar";
 import { Button } from "@/registry/thornberry/components/button";
 import { ConfirmDialog } from "@/registry/thornberry/components/confirm-dialog";
+import { ContentCheckNotice } from "@/registry/thornberry/components/content-check-notice";
 import {
   DialogBackdrop,
   DialogContent,
@@ -21,6 +23,8 @@ import {
   ALLOWED_IMAGE_TYPES,
   MAX_IMAGE_SIZE,
 } from "@/registry/thornberry/lib/crop";
+
+import type { ContentCheckCode } from "@omnidotdev/providers/content-check";
 
 type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 
@@ -140,6 +144,11 @@ const AvatarUpload = ({
   const refresh = onChanged ?? refetch;
 
   const [isUploading, setIsUploading] = useState(false);
+  // a content check refusal (or an unavailable check) stays in the dialog
+  // until dismissed, rather than passing by in a toast
+  const [checkProblem, setCheckProblem] = useState<ContentCheckCode | null>(
+    null,
+  );
   const [isClearing, setIsClearing] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -233,6 +242,7 @@ const AvatarUpload = ({
       if (!onUpload) return;
 
       setIsUploading(true);
+      setCheckProblem(null);
 
       try {
         setPreviewUrl(URL.createObjectURL(croppedBlob));
@@ -249,6 +259,14 @@ const AvatarUpload = ({
         });
       } catch (error) {
         setPreviewUrl(null);
+
+        const check = contentCheckCodeOf(error);
+
+        if (check) {
+          setCheckProblem(check);
+          return;
+        }
+
         toaster.error({
           title: "Upload failed",
           description:
@@ -320,7 +338,10 @@ const AvatarUpload = ({
         open={dialogOpen}
         onOpenChange={({ open }) => {
           setDialogOpen(open);
-          if (!open) resetCrop();
+          if (!open) {
+            resetCrop();
+            setCheckProblem(null);
+          }
         }}
       >
         <DialogBackdrop />
@@ -330,6 +351,14 @@ const AvatarUpload = ({
             <DialogTitle>
               {isCropping ? copy.cropTitle : copy.menuTitle}
             </DialogTitle>
+
+            {checkProblem && (
+              <ContentCheckNotice
+                code={checkProblem}
+                kind="image"
+                onDismiss={() => setCheckProblem(null)}
+              />
+            )}
 
             {isCropping && imageToCrop ? (
               <ImageCropper
