@@ -1,5 +1,15 @@
 # @omnidotdev/thornberry
 
+## 0.18.0
+
+### Minor Changes
+
+- [#190](https://github.com/omnidotdev/thornberry/pull/190) [`6234f93`](https://github.com/omnidotdev/thornberry/commit/6234f932103bf56dfdbc905986af4ebe5a43c9a5) Thanks [@coopbri](https://github.com/coopbri)! - Add a Content Check Notice that says plainly, with a next step and a support link, when something didn't pass Omni's content check or couldn't be checked, and show it in place until dismissed for rich text editor images, chat attachments, and account photo and banner uploads. Apps that use these components need `@omnidotdev/providers` v0.40.0 or later.
+
+### Patch Changes
+
+- [#188](https://github.com/omnidotdev/thornberry/pull/188) [`16a39c8`](https://github.com/omnidotdev/thornberry/commit/16a39c8b723dc57673ba7af29a08ce734aa7f258) Thanks [@coopbri](https://github.com/coopbri)! - Updates TanStack Start to fix a cross-site scripting issue.
+
 ## 0.17.0
 
 ### Minor Changes
