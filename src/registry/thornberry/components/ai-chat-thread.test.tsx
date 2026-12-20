@@ -338,11 +338,15 @@ describe("AiChatThread attachments", () => {
           errorCode: "content_refused",
           setError,
         })}
+        nothingChargedOnRefusal
       />,
     );
 
     expect(screen.getByRole("alert").textContent).toContain(
       "didn't pass Omni's content check",
+    );
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Nothing was charged.",
     );
     expect(
       screen

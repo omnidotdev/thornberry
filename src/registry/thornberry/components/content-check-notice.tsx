@@ -1,8 +1,11 @@
 import {
   CONTENT_REFUSED,
+  CONTENT_SUPPORT_EMAIL,
   CONTENT_SUPPORT_MAILTO,
+  SCREENING_UNAVAILABLE,
   contentCheckCodeOf,
   contentCheckCopy,
+  contentCheckMessage,
   toContentCheckCode,
 } from "@omnidotdev/providers/content-check";
 import { Clock, ShieldAlert, X } from "lucide-react";
@@ -99,4 +102,15 @@ const ContentCheckNotice = ({
 };
 
 export type { ContentCheckCode, ContentCheckNoticeProps, ContentKind };
-export { ContentCheckNotice, contentCheckCodeOf, toContentCheckCode };
+// the shared copy and code readers, so a host needs only this component
+export {
+  CONTENT_REFUSED,
+  CONTENT_SUPPORT_EMAIL,
+  CONTENT_SUPPORT_MAILTO,
+  ContentCheckNotice,
+  SCREENING_UNAVAILABLE,
+  contentCheckCodeOf,
+  contentCheckCopy,
+  contentCheckMessage,
+  toContentCheckCode,
+};

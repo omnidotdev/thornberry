@@ -1,6 +1,6 @@
 import {
   ContentCheckNotice2
-} from "./accordion-gc0pt2r1.js";
+} from "./accordion-fbkezyby.js";
 import {
   cn
 } from "./accordion-81fr4sax.js";

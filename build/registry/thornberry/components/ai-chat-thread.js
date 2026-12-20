@@ -8,7 +8,7 @@ import"../../../chunks/accordion-adnf51tj.js";
 import {
   MessageParts2
 } from "../../../chunks/accordion-4j3z32ae.js";
-import"../../../chunks/accordion-gc0pt2r1.js";
+import"../../../chunks/accordion-fbkezyby.js";
 import {
   ATTACH_ACCEPT2,
   ATTACH_IMAGES_ACCEPT2,
@@ -16,7 +16,7 @@ import {
   AttachmentList2,
   AttachmentError2,
   AttachmentDropOverlay2
-} from "../../../chunks/accordion-kdjyhtjm.js";
+} from "../../../chunks/accordion-5stdn2gv.js";
 import {
   PromptSuggestions2
 } from "../../../chunks/accordion-jw4jqx45.js";
@@ -75,6 +75,7 @@ var AiChatThread = ({
   suggestionCount,
   attachments,
   attachTitle,
+  nothingChargedOnRefusal = false,
   variant = "plain",
   title,
   titleIcon,
@@ -253,6 +254,7 @@ var AiChatThread = ({
           attachments && /* @__PURE__ */ jsx(AttachmentError2, {
             message: attachments.error,
             code: attachments.errorCode,
+            nothingCharged: nothingChargedOnRefusal,
             onDismiss: () => attachments.setError(null)
           }),
           footerHint && /* @__PURE__ */ jsx("div", {

@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
   ContentCheckNotice,
   contentCheckCodeOf,
+  contentCheckMessage,
 } from "@/registry/thornberry/components/content-check-notice";
 
 afterEach(cleanup);
@@ -87,5 +88,11 @@ describe("ContentCheckNotice", () => {
       ),
     ).toBe("content_refused");
     expect(contentCheckCodeOf(new Error("x"))).toBeNull();
+  });
+
+  test("hands hosts the shared plain-text message", () => {
+    expect(
+      contentCheckMessage("screening_unavailable", { kind: "image" }),
+    ).toBe("This image couldn't be checked right now. Try again in a moment.");
   });
 });

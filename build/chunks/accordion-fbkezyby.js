@@ -4,10 +4,13 @@ import {
 
 // src/registry/thornberry/components/content-check-notice.tsx
 import {
-  CONTENT_REFUSED,
-  CONTENT_SUPPORT_MAILTO,
+  CONTENT_REFUSED as CONTENT_REFUSED2,
+  CONTENT_SUPPORT_EMAIL as CONTENT_SUPPORT_EMAIL2,
+  CONTENT_SUPPORT_MAILTO as CONTENT_SUPPORT_MAILTO2,
+  SCREENING_UNAVAILABLE as SCREENING_UNAVAILABLE2,
   contentCheckCodeOf as contentCheckCodeOf2,
-  contentCheckCopy,
+  contentCheckCopy as contentCheckCopy2,
+  contentCheckMessage as contentCheckMessage2,
   toContentCheckCode as toContentCheckCode2
 } from "@omnidotdev/providers/content-check";
 import { Clock, ShieldAlert, X } from "lucide-react";
@@ -20,8 +23,8 @@ var ContentCheckNotice2 = ({
   children,
   className
 }) => {
-  const copy = contentCheckCopy(code, { kind, nothingCharged });
-  const refused = copy.code === CONTENT_REFUSED;
+  const copy = contentCheckCopy2(code, { kind, nothingCharged });
+  const refused = copy.code === CONTENT_REFUSED2;
   const Icon = refused ? ShieldAlert : Clock;
   return /* @__PURE__ */ jsxs("div", {
     role: "alert",
@@ -49,7 +52,7 @@ var ContentCheckNotice2 = ({
               copy.supportLead,
               " ",
               /* @__PURE__ */ jsx("a", {
-                href: CONTENT_SUPPORT_MAILTO,
+                href: CONTENT_SUPPORT_MAILTO2,
                 className: "text-foreground underline underline-offset-2",
                 children: copy.supportEmail
               }),
@@ -72,4 +75,4 @@ var ContentCheckNotice2 = ({
     ]
   });
 };
-export { contentCheckCodeOf2, toContentCheckCode2, ContentCheckNotice2 };
+export { CONTENT_REFUSED2, CONTENT_SUPPORT_EMAIL2, CONTENT_SUPPORT_MAILTO2, SCREENING_UNAVAILABLE2, contentCheckCodeOf2, contentCheckCopy2, contentCheckMessage2, toContentCheckCode2, ContentCheckNotice2 };

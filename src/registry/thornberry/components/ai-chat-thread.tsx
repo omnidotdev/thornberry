@@ -103,6 +103,12 @@ export interface AiChatThreadProps {
   /** Tooltip for the attach button: what can be attached and where it goes */
   attachTitle?: string;
   /**
+   * Say "Nothing was charged." when the server's content check refuses an
+   * attachment (`attachments.setError(message, code)`), for an assistant
+   * that stops before charging
+   */
+  nothingChargedOnRefusal?: boolean;
+  /**
    * `plain` (the default) fills its container, with an avatar beside each
    * message, for a full-page chat. `panel` is a framed card for a drawer or a
    * dashboard: rounded, bordered, and raised, without avatars
@@ -226,6 +232,7 @@ const AiChatThread = ({
   suggestionCount,
   attachments,
   attachTitle,
+  nothingChargedOnRefusal = false,
   variant = "plain",
   title,
   titleIcon,
@@ -465,6 +472,7 @@ const AiChatThread = ({
           <AttachmentError
             message={attachments.error}
             code={attachments.errorCode}
+            nothingCharged={nothingChargedOnRefusal}
             onDismiss={() => attachments.setError(null)}
           />
         )}
