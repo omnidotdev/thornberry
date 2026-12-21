@@ -34,36 +34,5 @@ export declare const toHotkey: (binding: string) => HotkeyChord;
  * `Shift+Slash`.
  */
 export declare const hotkeyLabel: (hotkey: string) => string;
-/** Options accepted by the deprecated {@link useHotkeys} shim */
-interface LegacyHotkeysOptions {
-    /** Whether the shortcut fires. Defaults to `true` */
-    enabled?: boolean;
-    /** Also fire while a form field is focused. Defaults to `false` */
-    enableOnFormTags?: boolean | readonly string[];
-    /** Also fire while a contenteditable element is focused. Defaults to `false` */
-    enableOnContentEditable?: boolean;
-    /** Prevent the browser's default action. Defaults to `false` */
-    preventDefault?: boolean;
-    /** Fire on key release instead of key press */
-    keyup?: boolean;
-    /** Fire on key press. Defaults to `true` */
-    keydown?: boolean;
-    /** Description shown in devtools and registration lists */
-    description?: string;
-}
-/**
- * Bind a shortcut with the older `useHotkeys(keys, callback, options?, deps?)`
- * call shape, on TanStack Hotkeys. Keeps the earlier defaults so existing call
- * sites behave as before: the shortcut is ignored while a form field is
- * focused (unless `enableOnFormTags`), and it neither prevents the browser's
- * default action (unless `preventDefault`) nor stops propagation. `keys`
- * accepts both binding formats, and a comma-separated list binds alternates.
- * The dependency list is accepted and ignored, since the callback always sees
- * the latest render.
- *
- * @deprecated Use {@link useHotkey}, which also lets `Mod` chords and `Escape`
- * work in form fields and prevents the browser's default action on a match
- */
-export declare const useHotkeys: (keys: string | readonly string[], callback: (event: KeyboardEvent) => void, optionsOrDeps?: LegacyHotkeysOptions | readonly unknown[], _deps?: readonly unknown[]) => void;
 export type { Hotkey, HotkeyChord, UseHotkeyOptions, } from "@tanstack/react-hotkeys";
 export { HotkeysProvider, useHotkey };

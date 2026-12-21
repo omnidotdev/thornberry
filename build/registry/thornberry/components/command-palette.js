@@ -18,7 +18,7 @@ import {
   GLOBAL_HOTKEYS2,
   toHotkey2,
   hotkeyLabel2
-} from "../../../chunks/accordion-pkkyybh6.js";
+} from "../../../chunks/accordion-8n753btd.js";
 import {
   cn
 } from "../../../chunks/accordion-81fr4sax.js";

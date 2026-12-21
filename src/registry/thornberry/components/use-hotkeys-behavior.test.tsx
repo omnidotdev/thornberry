@@ -12,7 +12,6 @@ import {
   hotkeyLabel,
   toHotkey,
   useHotkey,
-  useHotkeys,
 } from "@/registry/thornberry/components/use-hotkeys";
 
 import type { ReactNode } from "react";
@@ -124,129 +123,12 @@ describe("hotkeyLabel parity", () => {
   });
 });
 
-const Legacy = ({
-  keys,
-  onFire,
-  options,
-}: {
-  keys: string;
-  onFire: (event: KeyboardEvent) => void;
-  options?: Parameters<typeof useHotkeys>[2];
-}) => {
-  useHotkeys(keys, onFire, options);
-  return null;
-};
-
 const withInput = (children: ReactNode) => (
   <>
     {children}
     <input aria-label="field" />
   </>
 );
-
-describe("useHotkeys (legacy shim)", () => {
-  test("fires on the key without preventing the default or stopping propagation", () => {
-    const onFire = mock();
-    const onWindow = mock();
-    window.addEventListener("keydown", onWindow);
-    render(<Legacy keys={GLOBAL_HOTKEYS.toggleTheme} onFire={onFire} />);
-
-    const event = press(letter("t"));
-
-    window.removeEventListener("keydown", onWindow);
-    expect(onFire).toHaveBeenCalledTimes(1);
-    expect(event.defaultPrevented).toBe(false);
-    expect(onWindow).toHaveBeenCalledTimes(1);
-  });
-
-  test("accepts the legacy lowercase spelling", () => {
-    const onFire = mock();
-    render(<Legacy keys="t" onFire={onFire} />);
-    press(letter("t"));
-    expect(onFire).toHaveBeenCalledTimes(1);
-  });
-
-  test("ignores the key while a form field is focused, by default", () => {
-    const onFire = mock();
-    const { getByLabelText } = render(
-      withInput(<Legacy keys="mod+p" onFire={onFire} />),
-    );
-    press({ key: "p", code: "KeyP", ctrlKey: true }, getByLabelText("field"));
-    expect(onFire).not.toHaveBeenCalled();
-  });
-
-  test("fires in a form field with enableOnFormTags, preventing the default when asked", () => {
-    const onFire = mock();
-    const { getByLabelText } = render(
-      withInput(
-        <Legacy
-          keys="mod+p"
-          onFire={onFire}
-          options={{ enableOnFormTags: true, preventDefault: true }}
-        />,
-      ),
-    );
-    const event = press(
-      { key: "p", code: "KeyP", ctrlKey: true },
-      getByLabelText("field"),
-    );
-    expect(onFire).toHaveBeenCalledTimes(1);
-    expect(event.defaultPrevented).toBe(true);
-  });
-
-  test("does not fire when disabled", () => {
-    const onFire = mock();
-    render(<Legacy keys="c" onFire={onFire} options={{ enabled: false }} />);
-    press(letter("c"));
-    expect(onFire).not.toHaveBeenCalled();
-  });
-
-  test("binds shift+slash to the ? key", () => {
-    const onFire = mock();
-    render(<Legacy keys="shift+slash" onFire={onFire} />);
-    press({ key: "?", code: "Slash", shiftKey: true });
-    expect(onFire).toHaveBeenCalledTimes(1);
-  });
-
-  test("binds each entry of a comma-separated list", () => {
-    const onFire = mock();
-    render(<Legacy keys="j, arrowdown" onFire={onFire} />);
-    press(letter("j"));
-    press({ key: "ArrowDown", code: "ArrowDown" });
-    expect(onFire).toHaveBeenCalledTimes(2);
-  });
-
-  test("fires every component bound to the same key", () => {
-    const first = mock();
-    const second = mock();
-    render(
-      <>
-        <Legacy keys="t" onFire={first} />
-        <Legacy keys="T" onFire={second} />
-      </>,
-    );
-    press(letter("t"));
-    expect(first).toHaveBeenCalledTimes(1);
-    expect(second).toHaveBeenCalledTimes(1);
-  });
-
-  test("does not fire a plain key when a modifier is held", () => {
-    const onFire = mock();
-    render(<Legacy keys="t" onFire={onFire} />);
-    press(letter("t", { ctrlKey: true }));
-    expect(onFire).not.toHaveBeenCalled();
-  });
-
-  test("calls the latest callback after a rerender", () => {
-    const first = mock();
-    const second = mock();
-    const { rerender } = render(<Legacy keys="t" onFire={first} />);
-    rerender(<Legacy keys="t" onFire={second} />);
-    press(letter("t"));
-    expect(first).not.toHaveBeenCalled();
-    expect(second).toHaveBeenCalledTimes(1);
-  });
-});
 
 const Native = ({ onFire }: { onFire: () => void }) => {
   useHotkey(GLOBAL_HOTKEYS.commandPalette, onFire);
