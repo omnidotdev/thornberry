@@ -15,7 +15,7 @@ import {
   useHotkey2,
   GLOBAL_HOTKEYS2,
   hotkeyLabel2
-} from "../../../chunks/accordion-pkkyybh6.js";
+} from "../../../chunks/accordion-8n753btd.js";
 
 // src/registry/thornberry/components/shortcuts-dialog.tsx
 import { useState } from "react";

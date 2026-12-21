@@ -3,9 +3,8 @@ import {
   normalizeHotkey,
   useHotkey,
 } from "@tanstack/react-hotkeys";
-import { useMemo } from "react";
 
-import type { HotkeyChord, UseHotkeyOptions } from "@tanstack/react-hotkeys";
+import type { HotkeyChord } from "@tanstack/react-hotkeys";
 
 /**
  * Shared hotkey surface for Omni apps, built on TanStack Hotkeys: a single
@@ -189,88 +188,6 @@ export const hotkeyLabel = (hotkey: string): string => {
       return part.length === 1 ? part.toUpperCase() : part;
     })
     .join(apple ? "" : "+");
-};
-
-/** Options accepted by the deprecated {@link useHotkeys} shim */
-interface LegacyHotkeysOptions {
-  /** Whether the shortcut fires. Defaults to `true` */
-  enabled?: boolean;
-  /** Also fire while a form field is focused. Defaults to `false` */
-  enableOnFormTags?: boolean | readonly string[];
-  /** Also fire while a contenteditable element is focused. Defaults to `false` */
-  enableOnContentEditable?: boolean;
-  /** Prevent the browser's default action. Defaults to `false` */
-  preventDefault?: boolean;
-  /** Fire on key release instead of key press */
-  keyup?: boolean;
-  /** Fire on key press. Defaults to `true` */
-  keydown?: boolean;
-  /** Description shown in devtools and registration lists */
-  description?: string;
-}
-
-/**
- * Bind a shortcut with the older `useHotkeys(keys, callback, options?, deps?)`
- * call shape, on TanStack Hotkeys. Keeps the earlier defaults so existing call
- * sites behave as before: the shortcut is ignored while a form field is
- * focused (unless `enableOnFormTags`), and it neither prevents the browser's
- * default action (unless `preventDefault`) nor stops propagation. `keys`
- * accepts both binding formats, and a comma-separated list binds alternates.
- * The dependency list is accepted and ignored, since the callback always sees
- * the latest render.
- *
- * @deprecated Use {@link useHotkey}, which also lets `Mod` chords and `Escape`
- * work in form fields and prevents the browser's default action on a match
- */
-export const useHotkeys = (
-  keys: string | readonly string[],
-  callback: (event: KeyboardEvent) => void,
-  optionsOrDeps?: LegacyHotkeysOptions | readonly unknown[],
-  _deps?: readonly unknown[],
-): void => {
-  const options: LegacyHotkeysOptions =
-    optionsOrDeps && !Array.isArray(optionsOrDeps)
-      ? (optionsOrDeps as LegacyHotkeysOptions)
-      : {};
-
-  const bindingKey = (typeof keys === "string" ? keys.split(",") : keys)
-    .map((binding) => binding.trim())
-    .filter(Boolean)
-    .join(",");
-
-  const hotkey = useMemo(() => {
-    const [first, ...alternates] = bindingKey
-      .split(",")
-      .filter(Boolean)
-      .map(toChord);
-    if (!first) return null;
-    return alternates.length ? { default: first, alternates } : first;
-  }, [bindingKey]);
-
-  const ignoreInputs = !(
-    options.enableOnFormTags || options.enableOnContentEditable
-  );
-
-  const hookOptions: UseHotkeyOptions = {
-    enabled: options.enabled ?? true,
-    ignoreInputs,
-    preventDefault: options.preventDefault ?? false,
-    stopPropagation: false,
-    eventType: options.keyup && !options.keydown ? "keyup" : "keydown",
-    // Earlier behavior: every component binding the same key fires, silently
-    conflictBehavior: "allow",
-    meta: options.description
-      ? { description: options.description }
-      : undefined,
-  };
-
-  // The binding is only known at runtime, so it is checked by `toChord` rather
-  // than by TanStack's literal-string types
-  useHotkey(
-    hotkey as Parameters<typeof useHotkey>[0],
-    (event) => callback(event),
-    hookOptions,
-  );
 };
 
 export type {

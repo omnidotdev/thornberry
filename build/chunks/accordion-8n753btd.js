@@ -4,7 +4,6 @@ import {
   normalizeHotkey,
   useHotkey as useHotkey2
 } from "@tanstack/react-hotkeys";
-import { useMemo } from "react";
 var GLOBAL_HOTKEYS2 = {
   commandPalette: "Mod+K",
   toggleTheme: "T",
@@ -120,25 +119,4 @@ var hotkeyLabel2 = (hotkey) => {
     return part.length === 1 ? part.toUpperCase() : part;
   }).join(apple ? "" : "+");
 };
-var useHotkeys2 = (keys, callback, optionsOrDeps, _deps) => {
-  const options = optionsOrDeps && !Array.isArray(optionsOrDeps) ? optionsOrDeps : {};
-  const bindingKey = (typeof keys === "string" ? keys.split(",") : keys).map((binding) => binding.trim()).filter(Boolean).join(",");
-  const hotkey = useMemo(() => {
-    const [first, ...alternates] = bindingKey.split(",").filter(Boolean).map(toChord);
-    if (!first)
-      return null;
-    return alternates.length ? { default: first, alternates } : first;
-  }, [bindingKey]);
-  const ignoreInputs = !(options.enableOnFormTags || options.enableOnContentEditable);
-  const hookOptions = {
-    enabled: options.enabled ?? true,
-    ignoreInputs,
-    preventDefault: options.preventDefault ?? false,
-    stopPropagation: false,
-    eventType: options.keyup && !options.keydown ? "keyup" : "keydown",
-    conflictBehavior: "allow",
-    meta: options.description ? { description: options.description } : undefined
-  };
-  useHotkey2(hotkey, (event) => callback(event), hookOptions);
-};
-export { HotkeysProvider2, useHotkey2, GLOBAL_HOTKEYS2, toHotkey2, hotkeyLabel2, useHotkeys2 };
+export { HotkeysProvider2, useHotkey2, GLOBAL_HOTKEYS2, toHotkey2, hotkeyLabel2 };
