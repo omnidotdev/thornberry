@@ -1,0 +1,74 @@
+---
+title: Use Hotkeys
+description: The shared keyboard shortcut surface for Omni apps, built on TanStack Hotkeys, with the global bindings every product shares and a label helper.
+---
+
+## Installation
+
+<InstallationTabs filename="use-hotkeys.json" />
+
+## Usage
+
+```tsx
+import {
+  GLOBAL_HOTKEYS,
+  hotkeyLabel,
+  useHotkey,
+} from "@omnidotdev/thornberry/use-hotkeys";
+```
+
+Bind a shortcut with `useHotkey`. It registers on mount and unregisters on unmount, and the callback always sees the latest render, so it needs no dependency list.
+
+```tsx
+useHotkey(GLOBAL_HOTKEYS.toggleTheme, toggleTheme);
+useHotkey("Mod+Enter", generate, { enabled: canGenerate });
+useHotkey("Escape", close, { enabled: isOpen });
+```
+
+Bindings use the TanStack Hotkeys format: `Mod` is `⌘` on Apple platforms and `Ctrl` elsewhere, named keys are capitalized (`Enter`, `Escape`, `ArrowDown`), and the help key is `?`. Bindings written as string literals are type-checked, so a typo is an editor error.
+
+Import `useHotkey` from Thornberry rather than from `@tanstack/react-hotkeys` directly, so the app and the shared components register with one hotkey manager.
+
+### Global hotkeys
+
+| Key | Binding | Bound by |
+| --- | --- | --- |
+| `commandPalette` | `Mod+K` | [Command Palette](/command-palette) |
+| `showShortcuts` | `?` | [Shortcuts Dialog](/shortcuts-dialog) |
+| `toggleSidebar` | `B` | [Sidebar](/sidebar) |
+| `toggleTheme` | `T` | The app (usually in its command palette adapter) |
+
+### Labels
+
+`hotkeyLabel` renders a binding for a shortcut hint: `Mod+K` reads `⌘K` on Apple platforms and `Ctrl+K` elsewhere, `Escape` reads `Esc`, and `?` reads `?`. Pair it with the `Kbd` chip so the displayed key matches the bound key.
+
+```tsx
+<Kbd>{hotkeyLabel(GLOBAL_HOTKEYS.commandPalette)}</Kbd>
+```
+
+## Defaults
+
+`useHotkey` follows TanStack Hotkeys' defaults:
+
+- **Form fields**: single keys such as `T` or `?` do nothing while typing in a field, while `Mod` chords, `Escape`, and function keys still fire there. Set `ignoreInputs: true` to leave a `Mod` chord (such as `Mod+Z`) to the field, or `false` to fire a single key everywhere
+- **Browser default**: a match prevents the browser's default action and stops propagation. Set `preventDefault: false` or `stopPropagation: false` to keep them
+- **Duplicates**: every registration of the same key fires; development builds warn about the duplicate
+
+## Migrating from useHotkeys
+
+`useHotkeys(keys, callback, options?, deps?)` is kept for existing call sites and is deprecated. It accepts the older lowercase format (`mod+k`, `shift+slash`, `escape`) and comma-separated alternates, and keeps the earlier defaults: it ignores every key while a form field is focused unless `enableOnFormTags` is set, and it neither prevents the browser's default action unless `preventDefault` is set nor stops propagation.
+
+To move a call site to `useHotkey`:
+
+1. Write the binding in the TanStack format (`"mod+p"` becomes `"Mod+P"`, `"shift+slash"` becomes `"?"`), or wrap an existing constant with `toHotkey`
+2. Drop the dependency list
+3. Replace `enableOnFormTags: true` with `ignoreInputs: false` (a `Mod` chord already fires in fields), and drop `preventDefault: true` (now the default)
+4. Add `preventDefault: false` and `stopPropagation: false` only where the browser's action or another listener must still see the key
+
+```tsx
+// Before
+useHotkeys("mod+p", () => setOpen(!open), { preventDefault: true }, [open]);
+
+// After
+useHotkey("Mod+P", () => setOpen(!open));
+```

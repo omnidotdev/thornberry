@@ -14,13 +14,13 @@ import { Kbd } from "@/registry/thornberry/components/kbd";
 import {
   GLOBAL_HOTKEYS,
   hotkeyLabel,
-  useHotkeys,
+  useHotkey,
 } from "@/registry/thornberry/components/use-hotkeys";
 
 type GlobalHotkey = keyof typeof GLOBAL_HOTKEYS;
 
 interface Shortcut {
-  /** `react-hotkeys-hook` binding, e.g. `mod+k` or `shift+slash` */
+  /** Binding, e.g. `Mod+K` or `?` (the older `mod+k` / `shift+slash` also read) */
   keys: string;
   /** What the shortcut does */
   label: string;
@@ -83,7 +83,10 @@ const ShortcutsDialog = ({
     onOpenChange?.(next);
   };
 
-  useHotkeys(GLOBAL_HOTKEYS.showShortcuts, () => setOpen(!open), [open]);
+  useHotkey(GLOBAL_HOTKEYS.showShortcuts, () => setOpen(!open), {
+    preventDefault: false,
+    stopPropagation: false,
+  });
 
   const ordered = (Object.keys(GLOBAL_LABELS) as GlobalHotkey[]).filter((key) =>
     globals.includes(key),

@@ -14,9 +14,11 @@ import {
   Kbd2
 } from "../../../chunks/accordion-ym1fwyxy.js";
 import {
+  useHotkey2,
   GLOBAL_HOTKEYS2,
+  toHotkey2,
   hotkeyLabel2
-} from "../../../chunks/accordion-vea3rdsy.js";
+} from "../../../chunks/accordion-pkkyybh6.js";
 import {
   cn
 } from "../../../chunks/accordion-81fr4sax.js";
@@ -25,7 +27,6 @@ import {
 import { defaultFilter } from "cmdk";
 import { Search } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
-import { useHotkeys } from "react-hotkeys-hook";
 import { jsx, jsxs } from "react/jsx-runtime";
 var OPEN_COMMAND_PALETTE_EVENT = "open-command-palette";
 var openCommandPalette = () => {
@@ -53,9 +54,9 @@ var CommandPalette = ({
       setInternalOpen(next);
     onOpenChange?.(next);
   };
-  useHotkeys(triggerKey, () => setOpen(!open), {
-    enableOnFormTags: true,
-    preventDefault: true
+  useHotkey2(toHotkey2(triggerKey), () => setOpen(!open), {
+    ignoreInputs: false,
+    stopPropagation: false
   });
   useEffect(() => {
     const onOpen = () => {

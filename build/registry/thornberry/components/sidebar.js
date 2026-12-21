@@ -21,8 +21,9 @@ import {
   TooltipContent2
 } from "../../../chunks/accordion-my2xd6yt.js";
 import {
+  useHotkey2,
   GLOBAL_HOTKEYS2
-} from "../../../chunks/accordion-vea3rdsy.js";
+} from "../../../chunks/accordion-pkkyybh6.js";
 import {
   cn
 } from "../../../chunks/accordion-81fr4sax.js";
@@ -39,7 +40,6 @@ import {
   useRef as useRef2,
   useState as useState2
 } from "react";
-import { useHotkeys } from "react-hotkeys-hook";
 
 // src/lib/hooks/use-mobile.ts
 import { useEffect, useState } from "react";
@@ -327,7 +327,10 @@ var SidebarProvider = ({
   const toggleSidebar = useCallback2(() => {
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
   }, [isMobile, setOpen]);
-  useHotkeys(GLOBAL_HOTKEYS2.toggleSidebar, toggleSidebar, [toggleSidebar]);
+  useHotkey2(GLOBAL_HOTKEYS2.toggleSidebar, toggleSidebar, {
+    preventDefault: false,
+    stopPropagation: false
+  });
   const state = open ? "expanded" : "collapsed";
   const contextValue = useMemo2(() => ({
     state,

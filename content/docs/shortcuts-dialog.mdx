@@ -30,6 +30,6 @@ Mount it once in the app root, next to the command palette. It binds `GLOBAL_HOT
 />
 ```
 
-The list opens with a **General** group: the global hotkeys the app binds (`globals`, default every one except `toggleSidebar`, which only apps with a sidebar bind), then any app-wide `general` shortcuts. Product `groups` follow, each with an optional `hint` beside its heading. Every key renders through `hotkeyLabel`, so `mod+k` reads `⌘K` on Apple platforms and `Ctrl+K` elsewhere.
+The list opens with a **General** group: the global hotkeys the app binds (`globals`, default every one except `toggleSidebar`, which only apps with a sidebar bind), then any app-wide `general` shortcuts. Product `groups` follow, each with an optional `hint` beside its heading. Every key renders through [`hotkeyLabel`](/use-hotkeys), so `Mod+K` reads `⌘K` on Apple platforms and `Ctrl+K` elsewhere.
 
 Pass `open` and `onOpenChange` to control it, for example to open the list from a command palette entry.

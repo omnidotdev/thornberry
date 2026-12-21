@@ -9,7 +9,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { useHotkeys } from "react-hotkeys-hook";
 
 import useIsMobile from "@/lib/hooks/use-mobile";
 import { useSidebarResize } from "@/lib/hooks/use-sidebar-resize";
@@ -32,7 +31,7 @@ import {
   TooltipRoot,
   TooltipTrigger,
 } from "@/registry/thornberry/components/tooltip";
-import { GLOBAL_HOTKEYS } from "./use-hotkeys";
+import { GLOBAL_HOTKEYS, useHotkey } from "./use-hotkeys";
 
 import type { CSSProperties, ComponentProps } from "react";
 
@@ -114,7 +113,10 @@ const SidebarProvider = ({
   }, [isMobile, setOpen]);
 
   // Adds a keyboard shortcut to toggle the sidebar.
-  useHotkeys(GLOBAL_HOTKEYS.toggleSidebar, toggleSidebar, [toggleSidebar]);
+  useHotkey(GLOBAL_HOTKEYS.toggleSidebar, toggleSidebar, {
+    preventDefault: false,
+    stopPropagation: false,
+  });
 
   const state = open ? "expanded" : "collapsed";
 
