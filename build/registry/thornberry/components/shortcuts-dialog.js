@@ -12,10 +12,10 @@ import {
   Kbd2
 } from "../../../chunks/accordion-ym1fwyxy.js";
 import {
-  useHotkeys2,
+  useHotkey2,
   GLOBAL_HOTKEYS2,
   hotkeyLabel2
-} from "../../../chunks/accordion-vea3rdsy.js";
+} from "../../../chunks/accordion-pkkyybh6.js";
 
 // src/registry/thornberry/components/shortcuts-dialog.tsx
 import { useState } from "react";
@@ -45,7 +45,10 @@ var ShortcutsDialog = ({
       setOpenState(next);
     onOpenChange?.(next);
   };
-  useHotkeys2(GLOBAL_HOTKEYS2.showShortcuts, () => setOpen(!open), [open]);
+  useHotkey2(GLOBAL_HOTKEYS2.showShortcuts, () => setOpen(!open), {
+    preventDefault: false,
+    stopPropagation: false
+  });
   const ordered = Object.keys(GLOBAL_LABELS).filter((key) => globals.includes(key));
   const allGroups = [
     {

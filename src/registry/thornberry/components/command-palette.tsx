@@ -1,7 +1,6 @@
 import { defaultFilter } from "cmdk";
 import { Search } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
-import { useHotkeys } from "react-hotkeys-hook";
 
 import { cn } from "@/lib/utils";
 import {
@@ -19,6 +18,8 @@ import { Kbd } from "@/registry/thornberry/components/kbd";
 import {
   GLOBAL_HOTKEYS,
   hotkeyLabel,
+  toHotkey,
+  useHotkey,
 } from "@/registry/thornberry/components/use-hotkeys";
 
 import type { ComponentProps, ComponentType } from "react";
@@ -73,7 +74,7 @@ export interface CommandPaletteProps {
   loading?: boolean;
   /** Text shown while {@link loading}. */
   loadingMessage?: string;
-  /** Shortcut that toggles the palette. Defaults to `mod+k`. */
+  /** Shortcut that toggles the palette. Defaults to `Mod+K`. */
   triggerKey?: string;
   /** Controlled open state. Omit for self-managed (uncontrolled) mode. */
   open?: boolean;
@@ -127,9 +128,10 @@ const CommandPalette = ({
     onOpenChange?.(next);
   };
 
-  useHotkeys(triggerKey, () => setOpen(!open), {
-    enableOnFormTags: true,
-    preventDefault: true,
+  // Fires in form fields too, so the palette toggles from inside its own input
+  useHotkey(toHotkey(triggerKey), () => setOpen(!open), {
+    ignoreInputs: false,
+    stopPropagation: false,
   });
 
   // A visible trigger dispatches the open event so buttons anywhere can open the
@@ -239,7 +241,7 @@ export interface CommandPaletteTriggerProps
   label?: string;
   /**
    * Shortcut the palette opens with, shown as a chip. Match the palette's
-   * `triggerKey`. Defaults to `mod+k`; pass `null` to hide the chip.
+   * `triggerKey`. Defaults to `Mod+K`; pass `null` to hide the chip.
    */
   shortcut?: string | null;
   /**

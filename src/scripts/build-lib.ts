@@ -45,7 +45,10 @@ const EXTERNAL = [
   "@lexical/utils",
   "lucide-react",
   "isomorphic-dompurify",
-  "react-hotkeys-hook",
+  // One HotkeyManager per page: scopes, conflict checks and the registration
+  // list are module-level state, so a bundled second copy would split them
+  "@tanstack/react-hotkeys",
+  "@tanstack/hotkeys",
   "@unpic/react",
   "@xyflow/react",
   "@omnidotdev/providers",

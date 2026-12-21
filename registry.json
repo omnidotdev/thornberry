@@ -556,7 +556,7 @@
       "type": "registry:ui",
       "title": "Command Palette",
       "description": "An opinionated command palette (cmdk) that owns the mod+k shortcut and an open event, so apps supply only their own action list, plus a header trigger that shows the shortcut",
-      "dependencies": ["cmdk", "lucide-react", "react-hotkeys-hook"],
+      "dependencies": ["cmdk", "lucide-react", "@tanstack/react-hotkeys"],
       "registryDependencies": ["command", "kbd", "use-hotkeys"],
       "files": [
         {
@@ -569,8 +569,8 @@
       "name": "use-hotkeys",
       "type": "registry:hook",
       "title": "Use Hotkeys",
-      "description": "Shared keyboard-shortcut surface: a single react-hotkeys-hook import source plus normalized global bindings and a label helper",
-      "dependencies": ["react-hotkeys-hook"],
+      "description": "Shared keyboard-shortcut surface: a single TanStack Hotkeys import source plus normalized global bindings and a label helper",
+      "dependencies": ["@tanstack/react-hotkeys"],
       "files": [
         {
           "path": "src/registry/thornberry/components/use-hotkeys.tsx",
