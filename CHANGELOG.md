@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.20.0
+
+### Minor Changes
+
+- [#193](https://github.com/omnidotdev/thornberry/pull/193) [`08146a2`](https://github.com/omnidotdev/thornberry/commit/08146a2887c5e0d44d9385cb8a640c490724eb1a) Thanks [@coopbri](https://github.com/coopbri)! - `use-hotkeys` no longer exports the deprecated `useHotkeys`; bind shortcuts with `useHotkey`.
+
 ## 0.19.0
 
 ### Minor Changes
