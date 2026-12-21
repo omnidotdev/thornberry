@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.19.0
+
+### Minor Changes
+
+- [#191](https://github.com/omnidotdev/thornberry/pull/191) [`6e3a923`](https://github.com/omnidotdev/thornberry/commit/6e3a923e2aa4670a0dc4b808764da75749afe373) Thanks [@coopbri](https://github.com/coopbri)! - Keyboard shortcuts now run on TanStack Hotkeys, and `use-hotkeys` exports `useHotkey` for new shortcuts; existing `useHotkeys` calls keep working as before and are deprecated. `GLOBAL_HOTKEYS` now uses the TanStack format (`Mod+K`, `?`), so apps that pass it straight to `react-hotkeys-hook` should switch those calls to `useHotkey`.
+
 ## 0.18.0
 
 ### Minor Changes
