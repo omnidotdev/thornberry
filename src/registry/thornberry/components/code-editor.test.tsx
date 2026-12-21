@@ -83,7 +83,16 @@ test("a read-only editor still reports its value", () => {
   expect(handle.view.state.readOnly).toBe(true);
 });
 
-const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+/**
+ * Wait for the completion to open. The autocomplete plugin debounces its query
+ * on a real timer, so poll by elapsed time rather than a fixed count of ticks
+ */
+const waitForActiveCompletion = async (view: EditorView) => {
+  const deadline = Date.now() + 2000;
+  while (completionStatus(view.state) !== "active" && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+};
 
 test("Ctrl+Space autocomplete surfaces an injected completion source", async () => {
   // a domain source like Facet's modeling api (fillet, chamfer, ...)
@@ -97,13 +106,7 @@ test("Ctrl+Space autocomplete surfaces an injected completion source", async () 
   expect(startCompletion(handle.view)).toBe(true);
 
   // completion resolves asynchronously; wait for the state to become active
-  for (
-    let i = 0;
-    i < 50 && completionStatus(handle.view.state) !== "active";
-    i++
-  ) {
-    await flush();
-  }
+  await waitForActiveCompletion(handle.view);
   expect(completionStatus(handle.view.state)).toBe("active");
   const labels = currentCompletions(handle.view.state).map((c) => c.label);
   expect(labels).toContain("fillet");
@@ -171,13 +174,7 @@ test("an autocompletion config pass-through still surfaces injected sources", as
   });
 
   expect(startCompletion(handle.view)).toBe(true);
-  for (
-    let i = 0;
-    i < 50 && completionStatus(handle.view.state) !== "active";
-    i++
-  ) {
-    await flush();
-  }
+  await waitForActiveCompletion(handle.view);
   expect(completionStatus(handle.view.state)).toBe("active");
   const labels = currentCompletions(handle.view.state).map((c) => c.label);
   expect(labels).toContain("extrude");
