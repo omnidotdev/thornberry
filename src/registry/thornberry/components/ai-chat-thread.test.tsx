@@ -221,6 +221,168 @@ describe("AiChatThread", () => {
   });
 });
 
+describe("AiChatThread for a phone", () => {
+  const thinking: ChatMessage[] = [
+    { id: "u1", role: "user", parts: [{ type: "text", text: "why?" }] },
+    {
+      id: "a1",
+      role: "assistant",
+      parts: [{ type: "thinking", text: "The user asks why." }],
+    },
+  ];
+
+  test("shows the typing indicator while a message is submitting", () => {
+    const { getByLabelText } = render(
+      <AiChatThread
+        messages={[messages[0] as ChatMessage]}
+        status="submitting"
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+      />,
+    );
+    expect(getByLabelText("Assistant is typing")).toBeDefined();
+  });
+
+  test("turns send into Stop while busy when the host can stop", () => {
+    const onStop = mock(() => {});
+    const onSend = mock(() => {});
+    const { getByLabelText, queryByLabelText, rerender } = render(
+      <AiChatThread
+        messages={messages}
+        status="streaming"
+        input=""
+        onInputChange={noop}
+        onSend={onSend}
+        onStop={onStop}
+      />,
+    );
+    expect(queryByLabelText("Send message")).toBeNull();
+    fireEvent.click(getByLabelText("Stop"));
+    expect(onStop).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <AiChatThread
+        messages={messages}
+        input="more"
+        onInputChange={noop}
+        onSend={onSend}
+        onStop={onStop}
+      />,
+    );
+    expect(queryByLabelText("Stop")).toBeNull();
+    fireEvent.click(getByLabelText("Send message"));
+    expect(onSend).toHaveBeenCalledTimes(1);
+  });
+
+  test("shows a failed answer as an alert with Try again", () => {
+    const onRetry = mock(() => {});
+    const { getByRole } = render(
+      <AiChatThread
+        messages={messages}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        error="The model is restarting. Try again in a moment."
+        onRetry={onRetry}
+      />,
+    );
+    const alert = getByRole("alert");
+    expect(alert.textContent).toContain("The model is restarting");
+    fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  test("keeps the error back while an answer is in flight", () => {
+    const { queryByRole } = render(
+      <AiChatThread
+        messages={messages}
+        status="streaming"
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        error="Failed"
+      />,
+    );
+    expect(queryByRole("alert")).toBeNull();
+  });
+
+  test("leaves avatars out when asked, for a narrow screen", () => {
+    const { queryAllByText } = render(
+      <AiChatThread
+        messages={messages}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        avatars={false}
+        renderAvatar={(m) => <span>avatar:{m.role}</span>}
+      />,
+    );
+    expect(queryAllByText(/^avatar:/)).toHaveLength(0);
+  });
+
+  test("folds thinking away, saying Thinking while it streams", () => {
+    const { container, getByText, rerender } = render(
+      <AiChatThread
+        messages={thinking}
+        status="streaming"
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+      />,
+    );
+    const details = container.querySelector("details");
+    expect(details?.open).toBe(false);
+    expect(getByText("Thinking...")).toBeDefined();
+    expect(getByText("The user asks why.")).toBeDefined();
+
+    rerender(
+      <AiChatThread
+        messages={thinking}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+      />,
+    );
+    expect(getByText("Reasoning")).toBeDefined();
+  });
+
+  test("hands renderText the message, and leaves its whitespace to it", () => {
+    const { getByText } = render(
+      <AiChatThread
+        messages={messages}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        renderText={(text, message) => (
+          <span>
+            {message.role}:{text}
+          </span>
+        )}
+      />,
+    );
+    const rendered = getByText("assistant:Here you go");
+    expect(getByText("user:make a cube")).toBeDefined();
+    expect(rendered.parentElement?.className).not.toContain(
+      "whitespace-pre-wrap",
+    );
+  });
+
+  test("comfortable density gives the send button a 48px target", () => {
+    const { getByLabelText } = render(
+      <AiChatThread
+        messages={messages}
+        input="hi"
+        onInputChange={noop}
+        onSend={noop}
+        density="comfortable"
+      />,
+    );
+    expect(getByLabelText("Send message").className).toContain("size-12");
+    expect(getByLabelText("Message").className).toContain("min-h-12");
+  });
+});
+
 describe("shouldSendOnKey", () => {
   const key = (
     overrides: Partial<ComposerKeyEvent> = {},

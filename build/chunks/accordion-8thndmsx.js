@@ -11,6 +11,7 @@ import {
 // src/registry/thornberry/components/ai-chat-parts.tsx
 import {
   Check,
+  ChevronDown,
   FileText,
   Loader2,
   ShieldCheck,
@@ -297,9 +298,41 @@ var ApprovalCard = ({
     ]
   });
 };
+var Thinking = ({
+  text,
+  live,
+  comfortable
+}) => /* @__PURE__ */ jsxs("details", {
+  className: "group/thinking text-muted-foreground",
+  children: [
+    /* @__PURE__ */ jsxs("summary", {
+      className: cn("inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md font-medium select-none [&::-webkit-details-marker]:hidden", comfortable ? "min-h-12 text-sm" : "min-h-7 text-xs"),
+      children: [
+        live && /* @__PURE__ */ jsx("span", {
+          className: "bg-primary size-1.5 shrink-0 animate-pulse rounded-full motion-reduce:animate-none",
+          "aria-hidden": true
+        }),
+        /* @__PURE__ */ jsx("span", {
+          "aria-live": "polite",
+          children: live ? "Thinking..." : "Reasoning"
+        }),
+        /* @__PURE__ */ jsx(ChevronDown, {
+          className: "size-3.5 shrink-0 transition-transform group-open/thinking:rotate-180 motion-reduce:transition-none",
+          "aria-hidden": true
+        })
+      ]
+    }),
+    /* @__PURE__ */ jsx("div", {
+      className: cn("border-border mt-1 max-h-72 overflow-y-auto border-l-2 pl-3 leading-relaxed break-words whitespace-pre-wrap", comfortable ? "text-sm" : "text-xs"),
+      children: text
+    })
+  ]
+});
 var MessageParts2 = ({
   parts,
   renderText,
+  live = false,
+  comfortable = false,
   onApprove,
   onDecline
 }) => /* @__PURE__ */ jsx(Fragment, {
@@ -308,13 +341,14 @@ var MessageParts2 = ({
     switch (part.type) {
       case "text":
         return /* @__PURE__ */ jsx("div", {
-          className: "text-sm break-words whitespace-pre-wrap",
+          className: cn("break-words", comfortable ? "text-base leading-relaxed" : "text-sm", !renderText && "whitespace-pre-wrap"),
           children: renderText ? renderText(part.text) : part.text
         }, key);
       case "thinking":
-        return /* @__PURE__ */ jsx("div", {
-          className: "text-muted-foreground text-xs break-words whitespace-pre-wrap italic",
-          children: part.text
+        return /* @__PURE__ */ jsx(Thinking, {
+          text: part.text,
+          live: live && index === parts.length - 1,
+          comfortable
         }, key);
       case "image":
         return /* @__PURE__ */ jsx("img", {

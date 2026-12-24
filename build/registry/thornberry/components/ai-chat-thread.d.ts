@@ -11,7 +11,10 @@ export interface ChatMessage {
 export type ChatStatus = "idle" | "submitting" | "streaming";
 export interface AiChatThreadProps {
     messages: ChatMessage[];
-    /** Streaming/busy state: shows a typing indicator and disables send. */
+    /**
+     * Busy state: `submitting` (sent, nothing back yet) and `streaming` show a
+     * typing indicator and disable send
+     */
     status?: ChatStatus;
     /** Composer text (controlled). */
     input: string;
@@ -30,10 +33,35 @@ export interface AiChatThreadProps {
     /** Hard-disable the composer regardless of status. */
     disabled?: boolean;
     /**
-     * Render a text part, e.g. as markdown. Defaults to plain text with preserved
-     * whitespace. Keep it presentational: the host owns any markdown library
+     * Stop the answer in progress. When set, the send button turns into a Stop
+     * button while the thread is busy
      */
-    renderText?: (text: string) => ReactNode;
+    onStop?: () => void;
+    /**
+     * Why the last answer failed, shown at the end of the conversation as an
+     * alert. Pair it with `onRetry` to offer "Try again"
+     */
+    error?: ReactNode;
+    /** Ask again after a failed answer: shows "Try again" with the `error` */
+    onRetry?: () => void;
+    /**
+     * Show an avatar beside each message. Defaults to true; a narrow screen can
+     * turn them off to give the text the full width. A panel never shows them
+     */
+    avatars?: boolean;
+    /**
+     * `compact` (the default) suits a desktop page or panel. `comfortable` is
+     * for phones: 16px message text, 48px touch targets, and a rounded composer
+     * holding a round send button
+     */
+    density?: "compact" | "comfortable";
+    /**
+     * Render a text part, e.g. as markdown, given the message it belongs to (so
+     * a host can render the user's own words as plain text). Defaults to plain
+     * text with preserved whitespace; a renderer owns its own whitespace. Keep it
+     * presentational: the host owns any markdown library
+     */
+    renderText?: (text: string, message: ChatMessage) => ReactNode;
     /**
      * Render the avatar beside a message, replacing the default role icon. Lets a
      * persona-driven host (Beacon) show the assistant's face and the signed-in
@@ -136,5 +164,5 @@ export declare const shouldSendOnKey: (event: ComposerKeyEvent, touchKeyboard: b
  * that hook's messages onto `ChatMessage`/`ChatPart` and passing `status` and
  * the send handler. This owns no network, streaming, or tool-execution logic
  */
-declare const AiChatThread: ({ messages, status, input, onInputChange, onSend, placeholder, emptyState, notice, disabled, renderText, renderAvatar, composerAccessory, composerActions, footerHint, suggestions, suggestionCount, attachments, attachTitle, nothingChargedOnRefusal, variant, title, titleIcon, headerAccessory, onApprove, onDecline, }: AiChatThreadProps) => import("react/jsx-runtime").JSX.Element;
+declare const AiChatThread: ({ messages, status, input, onInputChange, onSend, placeholder, emptyState, notice, disabled, onStop, error, onRetry, avatars, density, renderText, renderAvatar, composerAccessory, composerActions, footerHint, suggestions, suggestionCount, attachments, attachTitle, nothingChargedOnRefusal, variant, title, titleIcon, headerAccessory, onApprove, onDecline, }: AiChatThreadProps) => import("react/jsx-runtime").JSX.Element;
 export { AiChatThread };

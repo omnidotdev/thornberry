@@ -181,7 +181,12 @@ A `destructive` approval asks again in a confirmation dialog before `onApprove` 
 - Messages, the panel, cards, and result rows ease in, and stay still when the system asks for reduced motion
 - Result links open in a new tab, and only web addresses (`http`, `https`) and site-relative paths become links
 - Approve and Decline are ordinary buttons, reachable by keyboard. After Approve, both stay disabled until the host moves the part's `state`, so a second click never runs the action twice
-- While streaming, a typing indicator announces itself to screen readers
+- While a message is submitting or streaming, a typing indicator announces itself to screen readers
+- Thinking parts fold away under a "Reasoning" summary the reader can open. While the newest message is still streaming and its last part is thinking, the summary reads "Thinking..." with a soft pulse
+- With `onStop`, the send button turns into Stop while the thread is busy
+- An `error` shows at the end of the conversation as an alert once the thread is idle, with "Try again" when `onRetry` is set
+- `density="comfortable"` is for phones: 16px message text, 48px touch targets, and a rounded composer that holds a round send button. Pair it with `avatars={false}` on a narrow screen
+- A `renderText` renderer gets the message as well as the text, so the user's own words can stay plain text while answers render as markdown. It owns its whitespace: the thread only preserves newlines for plain text
 
 ## Props
 
@@ -202,7 +207,12 @@ A `destructive` approval asks again in a confirmation dialog before `onApprove` 
 | `emptyState` | `ReactNode` | |
 | `notice` | `ReactNode` | |
 | `disabled` | `boolean` | `false` |
-| `renderText` | `(text: string) => ReactNode` | plain text |
+| `onStop` | `() => void` | |
+| `error` | `ReactNode` | |
+| `onRetry` | `() => void` | |
+| `avatars` | `boolean` | `true` |
+| `density` | `"compact" \| "comfortable"` | `"compact"` |
+| `renderText` | `(text: string, message: ChatMessage) => ReactNode` | plain text |
 | `renderAvatar` | `(message: ChatMessage) => ReactNode` | role icon |
 | `composerAccessory` | `ReactNode` | |
 | `composerActions` | `ReactNode` | |
@@ -218,7 +228,7 @@ A `destructive` approval asks again in a confirmation dialog before `onApprove` 
 | Part | Fields |
 |------|--------|
 | `text` | `text` |
-| `thinking` | `text` |
+| `thinking` | `text` (folded away, see Behavior) |
 | `tool-call` | `name`, `status?` (`"pending" \| "done" \| "error"`), `label?`, `icon?`, `args?: { name, value }[]`, `detail?` |
 | `tool-result` | `name`, `ok?`, `items?: { label, value, href? }[]`, `detail?` |
 | `approval` | `id`, `title`, `state` (`"pending" \| "running" \| "approved" \| "declined"`), `tone?` (`"write" \| "destructive"`), `target?`, `args?`, `approveLabel?`, `confirmTitle?`, `error?` |

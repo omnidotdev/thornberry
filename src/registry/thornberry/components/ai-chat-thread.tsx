@@ -1,4 +1,11 @@
-import { ArrowUp, Bot, Loader2, MessageSquareMore, User } from "lucide-react";
+import {
+  ArrowUp,
+  Bot,
+  Loader2,
+  MessageSquareMore,
+  Square,
+  User,
+} from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 
 import { cn } from "@/lib/utils";
@@ -37,7 +44,10 @@ export type ChatStatus = "idle" | "submitting" | "streaming";
 
 export interface AiChatThreadProps {
   messages: ChatMessage[];
-  /** Streaming/busy state: shows a typing indicator and disables send. */
+  /**
+   * Busy state: `submitting` (sent, nothing back yet) and `streaming` show a
+   * typing indicator and disable send
+   */
   status?: ChatStatus;
   /** Composer text (controlled). */
   input: string;
@@ -56,10 +66,35 @@ export interface AiChatThreadProps {
   /** Hard-disable the composer regardless of status. */
   disabled?: boolean;
   /**
-   * Render a text part, e.g. as markdown. Defaults to plain text with preserved
-   * whitespace. Keep it presentational: the host owns any markdown library
+   * Stop the answer in progress. When set, the send button turns into a Stop
+   * button while the thread is busy
    */
-  renderText?: (text: string) => ReactNode;
+  onStop?: () => void;
+  /**
+   * Why the last answer failed, shown at the end of the conversation as an
+   * alert. Pair it with `onRetry` to offer "Try again"
+   */
+  error?: ReactNode;
+  /** Ask again after a failed answer: shows "Try again" with the `error` */
+  onRetry?: () => void;
+  /**
+   * Show an avatar beside each message. Defaults to true; a narrow screen can
+   * turn them off to give the text the full width. A panel never shows them
+   */
+  avatars?: boolean;
+  /**
+   * `compact` (the default) suits a desktop page or panel. `comfortable` is
+   * for phones: 16px message text, 48px touch targets, and a rounded composer
+   * holding a round send button
+   */
+  density?: "compact" | "comfortable";
+  /**
+   * Render a text part, e.g. as markdown, given the message it belongs to (so
+   * a host can render the user's own words as plain text). Defaults to plain
+   * text with preserved whitespace; a renderer owns its own whitespace. Keep it
+   * presentational: the host owns any markdown library
+   */
+  renderText?: (text: string, message: ChatMessage) => ReactNode;
   /**
    * Render the avatar beside a message, replacing the default role icon. Lets a
    * persona-driven host (Beacon) show the assistant's face and the signed-in
@@ -182,6 +217,10 @@ const Composer = ({ className, ...props }: ComponentProps<"textarea">) => (
   />
 );
 
+/** The comfortable composer's field: borderless, since its rounded frame carries the border */
+const PILL_FIELD =
+  "min-h-12 rounded-none border-0 bg-transparent px-0 py-3 text-base leading-normal shadow-none focus-visible:ring-0 focus-visible:ring-offset-0";
+
 /** Three-dot typing indicator shown while the assistant is streaming. */
 const TypingIndicator = () => (
   <div
@@ -223,6 +262,11 @@ const AiChatThread = ({
   emptyState,
   notice,
   disabled = false,
+  onStop,
+  error,
+  onRetry,
+  avatars = true,
+  density = "compact",
   renderText,
   renderAvatar,
   composerAccessory,
@@ -244,6 +288,7 @@ const AiChatThread = ({
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const titleId = useId();
   const isPanel = variant === "panel";
+  const comfortable = density === "comfortable";
   const hasHeader = Boolean(title || headerAccessory);
   const showSuggestions =
     messages.length === 0 &&
@@ -276,7 +321,10 @@ const AiChatThread = ({
 
   // A panel is compact, so it drops avatars and lets the bubbles carry the roles
   const avatarFor = (message: ChatMessage) =>
-    isPanel ? null : (renderAvatar?.(message) ?? defaultAvatar(message.role));
+    isPanel || !avatars
+      ? null
+      : (renderAvatar?.(message) ?? defaultAvatar(message.role));
+  const stoppable = busy && Boolean(onStop);
 
   // Follow the latest message (and the streaming tail) while the reader is at
   // the bottom, and keep their place through resizes and reflows when they
@@ -333,7 +381,10 @@ const AiChatThread = ({
 
       <div
         ref={listRef}
-        className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4"
+        className={cn(
+          "flex min-h-0 flex-1 flex-col overflow-y-auto",
+          comfortable ? "gap-6 px-5 py-5" : "gap-4 p-4",
+        )}
       >
         {messages.length === 0 && emptyState ? (
           <div className="text-muted-foreground flex flex-1 items-center justify-center text-center text-sm">
@@ -348,7 +399,12 @@ const AiChatThread = ({
                 key={message.id}
                 className={cn(
                   "fade-in-0 slide-in-from-bottom-2 flex animate-in gap-3 duration-300 motion-reduce:animate-none",
-                  isUser ? "flex-row-reverse pl-12" : "flex-row",
+                  isUser
+                    ? cn(
+                        "flex-row-reverse",
+                        avatarFor(message) ? "pl-12" : "pl-10",
+                      )
+                    : "flex-row",
                 )}
               >
                 {avatarFor(message)}
@@ -362,7 +418,11 @@ const AiChatThread = ({
                 >
                   <MessageParts
                     parts={message.parts}
-                    renderText={renderText}
+                    renderText={
+                      renderText && ((text) => renderText(text, message))
+                    }
+                    live={status === "streaming" && message === last}
+                    comfortable={comfortable}
                     onApprove={onApprove}
                     onDecline={onDecline}
                   />
@@ -372,12 +432,34 @@ const AiChatThread = ({
           })
         )}
 
-        {status === "streaming" && (
+        {busy && (
           <div className="flex gap-3">
             {avatarFor({ id: "__streaming__", role: "assistant", parts: [] })}
             <div className="py-1">
               <TypingIndicator />
             </div>
+          </div>
+        )}
+
+        {error && !busy && (
+          <div
+            role="alert"
+            className={cn(
+              "fade-in-0 slide-in-from-bottom-2 border-destructive/40 bg-destructive/10 text-foreground flex animate-in flex-col gap-3 rounded-xl border px-4 py-3 duration-300 motion-reduce:animate-none",
+              comfortable ? "text-base leading-relaxed" : "text-sm",
+            )}
+          >
+            <div>{error}</div>
+            {onRetry && (
+              <Button
+                variant="outline"
+                size={comfortable ? "lg" : "sm"}
+                className={cn("self-start", comfortable && "h-12 rounded-xl")}
+                onClick={onRetry}
+              >
+                Try again
+              </Button>
+            )}
           </div>
         )}
       </div>
@@ -389,7 +471,10 @@ const AiChatThread = ({
       )}
 
       <div
-        className="border-border relative border-t p-3"
+        className={cn(
+          "relative",
+          comfortable ? "px-3 pt-1 pb-3" : "border-border border-t p-3",
+        )}
         {...(attachments && !disabled ? attachments.dropZoneProps : {})}
       >
         {attachments && <AttachmentDropOverlay active={attachments.dragging} />}
@@ -413,7 +498,14 @@ const AiChatThread = ({
             className="mb-2 pt-1"
           />
         )}
-        <div className="flex items-end gap-2">
+        <div
+          className={cn(
+            "flex items-end",
+            comfortable
+              ? "border-border bg-muted/40 focus-within:border-muted-foreground gap-1 rounded-3xl border p-1 pl-4 transition-colors"
+              : "gap-2",
+          )}
+        >
           {attachments && (
             <AttachButton
               count={attached}
@@ -452,21 +544,42 @@ const AiChatThread = ({
             disabled={disabled}
             rows={1}
             aria-label="Message"
+            className={cn(
+              comfortable && PILL_FIELD,
+              comfortable && "field-sizing-content",
+            )}
           />
           {composerActions}
-          <Button
-            type="button"
-            size="icon"
-            onClick={onSend}
-            disabled={!canSend}
-            aria-label="Send message"
-          >
-            {busy ? (
-              <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
-            ) : (
-              <ArrowUp className="size-4" />
-            )}
-          </Button>
+          {stoppable ? (
+            <Button
+              type="button"
+              size="icon"
+              variant="muted"
+              onClick={onStop}
+              aria-label="Stop"
+              className={cn(comfortable && "size-12 rounded-full")}
+            >
+              <Square className="size-3.5 fill-current" />
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              size="icon"
+              onClick={onSend}
+              disabled={!canSend}
+              aria-label="Send message"
+              className={cn(comfortable && "size-12 rounded-full")}
+            >
+              {busy ? (
+                <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+              ) : (
+                <ArrowUp
+                  className={comfortable ? "size-5" : "size-4"}
+                  strokeWidth={comfortable ? 2.5 : 2}
+                />
+              )}
+            </Button>
+          )}
         </div>
         {attachments && (
           <AttachmentError
