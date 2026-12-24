@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.21.0
+
+### Minor Changes
+
+- [#195](https://github.com/omnidotdev/thornberry/pull/195) [`b863edf`](https://github.com/omnidotdev/thornberry/commit/b863edf1608b07d67b16d06b717793436c1b43a6) Thanks [@coopbri](https://github.com/coopbri)! - `ai-chat-thread` can stop an answer, show a failed answer with Try again, and fit phones with `density="comfortable"` and `avatars={false}`. Thinking now folds away under a Reasoning summary, the typing indicator also shows while a message is submitting, and `renderText` gets the message and owns its own whitespace.
+
 ## 0.20.0
 
 ### Minor Changes
