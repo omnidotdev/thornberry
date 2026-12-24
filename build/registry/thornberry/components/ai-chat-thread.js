@@ -7,7 +7,7 @@ import"../../../chunks/accordion-fa46q8yp.js";
 import"../../../chunks/accordion-adnf51tj.js";
 import {
   MessageParts2
-} from "../../../chunks/accordion-4j3z32ae.js";
+} from "../../../chunks/accordion-8thndmsx.js";
 import"../../../chunks/accordion-fbkezyby.js";
 import {
   ATTACH_ACCEPT2,
@@ -28,7 +28,14 @@ import {
 } from "../../../chunks/accordion-81fr4sax.js";
 
 // src/registry/thornberry/components/ai-chat-thread.tsx
-import { ArrowUp, Bot, Loader2, MessageSquareMore, User } from "lucide-react";
+import {
+  ArrowUp,
+  Bot,
+  Loader2,
+  MessageSquareMore,
+  Square,
+  User
+} from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
 var shouldSendOnKey = (event, touchKeyboard) => {
@@ -47,6 +54,7 @@ var Composer = ({ className, ...props }) => /* @__PURE__ */ jsx("textarea", {
   className: cn("flex max-h-40 min-h-11 w-full resize-none rounded-md border border-input bg-transparent px-3 py-2.5 text-sm shadow-xs outline-none transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50", className),
   ...props
 });
+var PILL_FIELD = "min-h-12 rounded-none border-0 bg-transparent px-0 py-3 text-base leading-normal shadow-none focus-visible:ring-0 focus-visible:ring-offset-0";
 var TypingIndicator = () => /* @__PURE__ */ jsx("div", {
   className: "flex items-center gap-1 py-1",
   role: "status",
@@ -66,6 +74,11 @@ var AiChatThread = ({
   emptyState,
   notice,
   disabled = false,
+  onStop,
+  error,
+  onRetry,
+  avatars = true,
+  density = "compact",
   renderText,
   renderAvatar,
   composerAccessory,
@@ -87,6 +100,7 @@ var AiChatThread = ({
   const composerRef = useRef(null);
   const titleId = useId();
   const isPanel = variant === "panel";
+  const comfortable = density === "comfortable";
   const hasHeader = Boolean(title || headerAccessory);
   const showSuggestions = messages.length === 0 && input.trim().length === 0 && Boolean(suggestions?.length);
   const busy = status === "submitting" || status === "streaming";
@@ -101,7 +115,8 @@ var AiChatThread = ({
       className: "size-4"
     })
   });
-  const avatarFor = (message) => isPanel ? null : renderAvatar?.(message) ?? defaultAvatar(message.role);
+  const avatarFor = (message) => isPanel || !avatars ? null : renderAvatar?.(message) ?? defaultAvatar(message.role);
+  const stoppable = busy && Boolean(onStop);
   const { scrollToBottom } = useScrollAnchor2(listRef);
   const firstId = messages[0]?.id;
   const last = messages.at(-1);
@@ -134,7 +149,7 @@ var AiChatThread = ({
       }),
       /* @__PURE__ */ jsxs("div", {
         ref: listRef,
-        className: "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4",
+        className: cn("flex min-h-0 flex-1 flex-col overflow-y-auto", comfortable ? "gap-6 px-5 py-5" : "gap-4 p-4"),
         children: [
           messages.length === 0 && emptyState ? /* @__PURE__ */ jsx("div", {
             className: "text-muted-foreground flex flex-1 items-center justify-center text-center text-sm",
@@ -142,14 +157,16 @@ var AiChatThread = ({
           }) : messages.map((message) => {
             const isUser = message.role === "user";
             return /* @__PURE__ */ jsxs("div", {
-              className: cn("fade-in-0 slide-in-from-bottom-2 flex animate-in gap-3 duration-300 motion-reduce:animate-none", isUser ? "flex-row-reverse pl-12" : "flex-row"),
+              className: cn("fade-in-0 slide-in-from-bottom-2 flex animate-in gap-3 duration-300 motion-reduce:animate-none", isUser ? cn("flex-row-reverse", avatarFor(message) ? "pl-12" : "pl-10") : "flex-row"),
               children: [
                 avatarFor(message),
                 /* @__PURE__ */ jsx("div", {
                   className: cn("flex min-w-0 max-w-prose flex-col gap-3", isUser ? "rounded-2xl rounded-br-sm border border-primary/40 bg-primary/20 px-4 py-2.5 text-foreground" : "flex-1 text-foreground"),
                   children: /* @__PURE__ */ jsx(MessageParts2, {
                     parts: message.parts,
-                    renderText,
+                    renderText: renderText && ((text) => renderText(text, message)),
+                    live: status === "streaming" && message === last,
+                    comfortable,
                     onApprove,
                     onDecline
                   })
@@ -157,13 +174,29 @@ var AiChatThread = ({
               ]
             }, message.id);
           }),
-          status === "streaming" && /* @__PURE__ */ jsxs("div", {
+          busy && /* @__PURE__ */ jsxs("div", {
             className: "flex gap-3",
             children: [
               avatarFor({ id: "__streaming__", role: "assistant", parts: [] }),
               /* @__PURE__ */ jsx("div", {
                 className: "py-1",
                 children: /* @__PURE__ */ jsx(TypingIndicator, {})
+              })
+            ]
+          }),
+          error && !busy && /* @__PURE__ */ jsxs("div", {
+            role: "alert",
+            className: cn("fade-in-0 slide-in-from-bottom-2 border-destructive/40 bg-destructive/10 text-foreground flex animate-in flex-col gap-3 rounded-xl border px-4 py-3 duration-300 motion-reduce:animate-none", comfortable ? "text-base leading-relaxed" : "text-sm"),
+            children: [
+              /* @__PURE__ */ jsx("div", {
+                children: error
+              }),
+              onRetry && /* @__PURE__ */ jsx(Button2, {
+                variant: "outline",
+                size: comfortable ? "lg" : "sm",
+                className: cn("self-start", comfortable && "h-12 rounded-xl"),
+                onClick: onRetry,
+                children: "Try again"
               })
             ]
           })
@@ -174,7 +207,7 @@ var AiChatThread = ({
         children: notice
       }),
       /* @__PURE__ */ jsxs("div", {
-        className: "border-border relative border-t p-3",
+        className: cn("relative", comfortable ? "px-3 pt-1 pb-3" : "border-border border-t p-3"),
         ...attachments && !disabled ? attachments.dropZoneProps : {},
         children: [
           attachments && /* @__PURE__ */ jsx(AttachmentDropOverlay2, {
@@ -200,7 +233,7 @@ var AiChatThread = ({
             className: "mb-2 pt-1"
           }),
           /* @__PURE__ */ jsxs("div", {
-            className: "flex items-end gap-2",
+            className: cn("flex items-end", comfortable ? "border-border bg-muted/40 focus-within:border-muted-foreground gap-1 rounded-3xl border p-1 pl-4 transition-colors" : "gap-2"),
             children: [
               attachments && /* @__PURE__ */ jsx(AttachButton2, {
                 count: attached,
@@ -234,19 +267,32 @@ var AiChatThread = ({
                 placeholder,
                 disabled,
                 rows: 1,
-                "aria-label": "Message"
+                "aria-label": "Message",
+                className: cn(comfortable && PILL_FIELD, comfortable && "field-sizing-content")
               }),
               composerActions,
-              /* @__PURE__ */ jsx(Button2, {
+              stoppable ? /* @__PURE__ */ jsx(Button2, {
+                type: "button",
+                size: "icon",
+                variant: "muted",
+                onClick: onStop,
+                "aria-label": "Stop",
+                className: cn(comfortable && "size-12 rounded-full"),
+                children: /* @__PURE__ */ jsx(Square, {
+                  className: "size-3.5 fill-current"
+                })
+              }) : /* @__PURE__ */ jsx(Button2, {
                 type: "button",
                 size: "icon",
                 onClick: onSend,
                 disabled: !canSend,
                 "aria-label": "Send message",
+                className: cn(comfortable && "size-12 rounded-full"),
                 children: busy ? /* @__PURE__ */ jsx(Loader2, {
                   className: "size-4 animate-spin motion-reduce:animate-none"
                 }) : /* @__PURE__ */ jsx(ArrowUp, {
-                  className: "size-4"
+                  className: comfortable ? "size-5" : "size-4",
+                  strokeWidth: comfortable ? 2.5 : 2
                 })
               })
             ]

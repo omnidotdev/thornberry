@@ -1,5 +1,6 @@
 import {
   Check,
+  ChevronDown,
   FileText,
   Loader2,
   ShieldCheck,
@@ -412,15 +413,65 @@ const ApprovalCard = ({
   );
 };
 
+/**
+ * What the model thought before answering, folded away until the reader asks
+ * for it. While it is still thinking, the summary says so with a soft pulse
+ */
+const Thinking = ({
+  text,
+  live,
+  comfortable,
+}: {
+  text: string;
+  live: boolean;
+  comfortable: boolean;
+}) => (
+  <details className="group/thinking text-muted-foreground">
+    <summary
+      className={cn(
+        "inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md font-medium select-none [&::-webkit-details-marker]:hidden",
+        comfortable ? "min-h-12 text-sm" : "min-h-7 text-xs",
+      )}
+    >
+      {live && (
+        <span
+          className="bg-primary size-1.5 shrink-0 animate-pulse rounded-full motion-reduce:animate-none"
+          aria-hidden
+        />
+      )}
+      <span aria-live="polite">{live ? "Thinking..." : "Reasoning"}</span>
+      <ChevronDown
+        className="size-3.5 shrink-0 transition-transform group-open/thinking:rotate-180 motion-reduce:transition-none"
+        aria-hidden
+      />
+    </summary>
+    <div
+      className={cn(
+        "border-border mt-1 max-h-72 overflow-y-auto border-l-2 pl-3 leading-relaxed break-words whitespace-pre-wrap",
+        comfortable ? "text-sm" : "text-xs",
+      )}
+    >
+      {text}
+    </div>
+  </details>
+);
+
 /** Render one message's ordered parts */
 const MessageParts = ({
   parts,
   renderText,
+  live = false,
+  comfortable = false,
   onApprove,
   onDecline,
 }: {
   parts: ChatPart[];
+  /** Render a text part; the host owns its whitespace and formatting */
   renderText?: (text: string) => ReactNode;
+  /** The message is still streaming, so a trailing thinking part is live */
+  live?: boolean;
+  /** Larger text and touch targets, for phones */
+  comfortable?: boolean;
 } & ChatApprovalHandlers) => (
   <>
     {parts.map((part, index) => {
@@ -429,18 +480,27 @@ const MessageParts = ({
       switch (part.type) {
         case "text":
           return (
-            <div key={key} className="text-sm break-words whitespace-pre-wrap">
+            <div
+              key={key}
+              className={cn(
+                "break-words",
+                comfortable ? "text-base leading-relaxed" : "text-sm",
+                // a host renderer (markdown) lays out its own blocks, where
+                // preserved newlines between them would show as stray gaps
+                !renderText && "whitespace-pre-wrap",
+              )}
+            >
               {renderText ? renderText(part.text) : part.text}
             </div>
           );
         case "thinking":
           return (
-            <div
+            <Thinking
               key={key}
-              className="text-muted-foreground text-xs break-words whitespace-pre-wrap italic"
-            >
-              {part.text}
-            </div>
+              text={part.text}
+              live={live && index === parts.length - 1}
+              comfortable={comfortable}
+            />
           );
         case "image":
           return (

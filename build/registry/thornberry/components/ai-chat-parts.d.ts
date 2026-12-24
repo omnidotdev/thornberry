@@ -102,8 +102,13 @@ export interface ChatApprovalHandlers {
     onDecline?: (id: string) => void;
 }
 /** Render one message's ordered parts */
-declare const MessageParts: ({ parts, renderText, onApprove, onDecline, }: {
+declare const MessageParts: ({ parts, renderText, live, comfortable, onApprove, onDecline, }: {
     parts: ChatPart[];
+    /** Render a text part; the host owns its whitespace and formatting */
     renderText?: (text: string) => ReactNode;
+    /** The message is still streaming, so a trailing thinking part is live */
+    live?: boolean;
+    /** Larger text and touch targets, for phones */
+    comfortable?: boolean;
 } & ChatApprovalHandlers) => import("react/jsx-runtime").JSX.Element;
 export { MessageParts };
