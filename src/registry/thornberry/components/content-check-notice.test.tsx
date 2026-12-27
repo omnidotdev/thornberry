@@ -43,6 +43,19 @@ describe("ContentCheckNotice", () => {
     );
   });
 
+  test("says held content is under review, without alarm or a support link", () => {
+    render(<ContentCheckNotice code="under_review" kind="image" />);
+
+    const status = screen.getByRole("status");
+
+    expect(status.textContent).toContain(
+      "Your image is under review. It will be added once it's approved, and we'll let you know.",
+    );
+    expect(status.className).not.toContain("destructive");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
   test("stays until dismissed, and offers actions", () => {
     const onDismiss = mock(() => {});
 

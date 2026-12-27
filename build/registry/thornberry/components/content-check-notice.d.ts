@@ -1,8 +1,11 @@
-import { CONTENT_REFUSED, CONTENT_SUPPORT_EMAIL, CONTENT_SUPPORT_MAILTO, SCREENING_UNAVAILABLE, contentCheckCodeOf, contentCheckCopy, contentCheckMessage, toContentCheckCode } from "@omnidotdev/providers/content-check";
+import { CONTENT_REFUSED, CONTENT_SUPPORT_EMAIL, CONTENT_SUPPORT_MAILTO, CONTENT_UNDER_REVIEW, SCREENING_UNAVAILABLE, contentCheckCodeOf, contentCheckCopy, contentCheckMessage, toContentCheckCode } from "@omnidotdev/providers/content-check";
 import type { ContentCheckCode, ContentKind } from "@omnidotdev/providers/content-check";
 import type { ReactNode } from "react";
 interface ContentCheckNoticeProps {
-    /** A refusal (`content_refused`) or a check that couldn't run (`screening_unavailable`) */
+    /**
+     * A refusal (`content_refused`), an upload held for a person to look at
+     * (`under_review`), or a check that couldn't run (`screening_unavailable`)
+     */
     code: ContentCheckCode;
     /** What was checked, for the wording. Defaults to `content` */
     kind?: ContentKind;
@@ -18,8 +21,8 @@ interface ContentCheckNoticeProps {
     className?: string;
 }
 /**
- * Tells the person that what they added didn't pass Omni's content check (or
- * couldn't be checked right now), in the shared fleet wording
+ * Tells the person that what they added didn't pass Omni's content check, is
+ * being reviewed, or couldn't be checked right now, in the shared fleet wording
  * (`@omnidotdev/providers/content-check`): what happened, what to do next,
  * and, for a refusal, a support address to write to when it seems wrong. It
  * never names the checking service, a category, a score, or a case id.
@@ -27,4 +30,4 @@ interface ContentCheckNoticeProps {
  */
 declare const ContentCheckNotice: ({ code, kind, nothingCharged, onDismiss, children, className, }: ContentCheckNoticeProps) => import("react/jsx-runtime").JSX.Element;
 export type { ContentCheckCode, ContentCheckNoticeProps, ContentKind };
-export { CONTENT_REFUSED, CONTENT_SUPPORT_EMAIL, CONTENT_SUPPORT_MAILTO, ContentCheckNotice, SCREENING_UNAVAILABLE, contentCheckCodeOf, contentCheckCopy, contentCheckMessage, toContentCheckCode, };
+export { CONTENT_REFUSED, CONTENT_SUPPORT_EMAIL, CONTENT_SUPPORT_MAILTO, CONTENT_UNDER_REVIEW, ContentCheckNotice, SCREENING_UNAVAILABLE, contentCheckCodeOf, contentCheckCopy, contentCheckMessage, toContentCheckCode, };
