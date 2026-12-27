@@ -3,6 +3,7 @@ import {
   Bot,
   Loader2,
   MessageSquareMore,
+  RotateCcw,
   Square,
   User,
 } from "lucide-react";
@@ -86,6 +87,11 @@ export interface AiChatThreadProps {
    * written, markdown included. Defaults to true
    */
   copyable?: boolean;
+  /**
+   * Answer the last message again, replacing its answer: shows a "Try again"
+   * button under the last answer once it is finished
+   */
+  onRegenerate?: () => void;
   /**
    * Show an avatar beside each message. Defaults to true; a narrow screen can
    * turn them off to give the text the full width. A panel never shows them
@@ -237,24 +243,45 @@ const textOf = (message: ChatMessage): string =>
     .filter(Boolean)
     .join("\n\n");
 
-/** Copies an answer, showing a check once it is copied */
-const CopyAnswer = ({
-  text,
+/** What can be done with a finished answer: copy it, or ask for another */
+const AnswerActions = ({
+  copyText,
+  onRegenerate,
   comfortable,
 }: {
-  text: string;
+  /** The text to copy, or nothing for no copy button */
+  copyText?: string;
+  onRegenerate?: () => void;
   comfortable: boolean;
-}) => (
-  <ClipboardRoot value={text} className="-mt-1 -ml-2 w-auto self-start">
-    <ClipboardTrigger
-      variant="ghost"
-      className={cn(
-        "text-muted-foreground hover:text-foreground",
-        comfortable ? "size-12" : "size-8",
+}) => {
+  const buttonClass = cn(
+    "text-muted-foreground hover:text-foreground",
+    comfortable ? "size-12" : "size-8",
+  );
+
+  return (
+    <div className="-mt-1 -ml-2 flex items-center">
+      {copyText && (
+        <ClipboardRoot value={copyText} className="w-auto">
+          <ClipboardTrigger variant="ghost" className={buttonClass} />
+        </ClipboardRoot>
       )}
-    />
-  </ClipboardRoot>
-);
+      {onRegenerate && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className={buttonClass}
+          onClick={onRegenerate}
+          aria-label="Try again"
+          title="Try again"
+        >
+          <RotateCcw className="size-4" aria-hidden />
+        </Button>
+      )}
+    </div>
+  );
+};
 
 /** Three-dot typing indicator shown while the assistant is streaming. */
 const TypingIndicator = () => (
@@ -301,6 +328,7 @@ const AiChatThread = ({
   error,
   onRetry,
   copyable = true,
+  onRegenerate,
   avatars = true,
   density = "compact",
   renderText,
@@ -429,11 +457,13 @@ const AiChatThread = ({
         ) : (
           messages.map((message) => {
             const isUser = message.role === "user";
-            // An answer still being written is not ready to copy
-            const answer =
-              copyable && !isUser && !(busy && message === last)
-                ? textOf(message)
-                : "";
+            // An answer still being written is not ready for either
+            const finished = !isUser && !(busy && message === last);
+            const copyText = finished && copyable ? textOf(message) : undefined;
+            const regenerate =
+              finished && !busy && !disabled && message === last
+                ? onRegenerate
+                : undefined;
 
             return (
               <div
@@ -467,8 +497,12 @@ const AiChatThread = ({
                     onApprove={onApprove}
                     onDecline={onDecline}
                   />
-                  {answer && (
-                    <CopyAnswer text={answer} comfortable={comfortable} />
+                  {(copyText || regenerate) && (
+                    <AnswerActions
+                      copyText={copyText}
+                      onRegenerate={regenerate}
+                      comfortable={comfortable}
+                    />
                   )}
                 </div>
               </div>

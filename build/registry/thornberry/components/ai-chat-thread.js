@@ -37,6 +37,7 @@ import {
   Bot,
   Loader2,
   MessageSquareMore,
+  RotateCcw,
   Square,
   User
 } from "lucide-react";
@@ -62,17 +63,39 @@ var PILL_FIELD = "min-h-12 rounded-none border-0 bg-transparent px-0 py-3 text-b
 var textOf = (message) => message.parts.flatMap((part) => part.type === "text" ? [part.text.trim()] : []).filter(Boolean).join(`
 
 `);
-var CopyAnswer = ({
-  text,
+var AnswerActions = ({
+  copyText,
+  onRegenerate,
   comfortable
-}) => /* @__PURE__ */ jsx(ClipboardRoot2, {
-  value: text,
-  className: "-mt-1 -ml-2 w-auto self-start",
-  children: /* @__PURE__ */ jsx(ClipboardTrigger2, {
-    variant: "ghost",
-    className: cn("text-muted-foreground hover:text-foreground", comfortable ? "size-12" : "size-8")
-  })
-});
+}) => {
+  const buttonClass = cn("text-muted-foreground hover:text-foreground", comfortable ? "size-12" : "size-8");
+  return /* @__PURE__ */ jsxs("div", {
+    className: "-mt-1 -ml-2 flex items-center",
+    children: [
+      copyText && /* @__PURE__ */ jsx(ClipboardRoot2, {
+        value: copyText,
+        className: "w-auto",
+        children: /* @__PURE__ */ jsx(ClipboardTrigger2, {
+          variant: "ghost",
+          className: buttonClass
+        })
+      }),
+      onRegenerate && /* @__PURE__ */ jsx(Button2, {
+        type: "button",
+        variant: "ghost",
+        size: "icon",
+        className: buttonClass,
+        onClick: onRegenerate,
+        "aria-label": "Try again",
+        title: "Try again",
+        children: /* @__PURE__ */ jsx(RotateCcw, {
+          className: "size-4",
+          "aria-hidden": true
+        })
+      })
+    ]
+  });
+};
 var TypingIndicator = () => /* @__PURE__ */ jsx("div", {
   className: "flex items-center gap-1 py-1",
   role: "status",
@@ -96,6 +119,7 @@ var AiChatThread = ({
   error,
   onRetry,
   copyable = true,
+  onRegenerate,
   avatars = true,
   density = "compact",
   renderText,
@@ -175,7 +199,9 @@ var AiChatThread = ({
             children: emptyState
           }) : messages.map((message) => {
             const isUser = message.role === "user";
-            const answer = copyable && !isUser && !(busy && message === last) ? textOf(message) : "";
+            const finished = !isUser && !(busy && message === last);
+            const copyText = finished && copyable ? textOf(message) : undefined;
+            const regenerate = finished && !busy && !disabled && message === last ? onRegenerate : undefined;
             return /* @__PURE__ */ jsxs("div", {
               className: cn("fade-in-0 slide-in-from-bottom-2 flex animate-in gap-3 duration-300 motion-reduce:animate-none", isUser ? cn("flex-row-reverse", avatarFor(message) ? "pl-12" : "pl-10") : "flex-row"),
               children: [
@@ -191,8 +217,9 @@ var AiChatThread = ({
                       onApprove,
                       onDecline
                     }),
-                    answer && /* @__PURE__ */ jsx(CopyAnswer, {
-                      text: answer,
+                    (copyText || regenerate) && /* @__PURE__ */ jsx(AnswerActions, {
+                      copyText,
+                      onRegenerate: regenerate,
                       comfortable
                     })
                   ]

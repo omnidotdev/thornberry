@@ -109,6 +109,31 @@ describe("AiChatThread", () => {
     expect(screen.getByRole("button", { name: /copy/i })).toBeDefined();
   });
 
+  test("tries the last answer again once it is finished", () => {
+    const onRegenerate = mock();
+    const thread = (props: { status?: "streaming" }) => (
+      <AiChatThread
+        messages={[
+          ...messages,
+          { ...messages[0], id: "m3" },
+          { ...messages[1], id: "m4" },
+        ]}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        onRegenerate={onRegenerate}
+        {...props}
+      />
+    );
+    const { rerender } = render(thread({ status: "streaming" }));
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+
+    // Only under the last of the two answers
+    rerender(thread({}));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onRegenerate).toHaveBeenCalledTimes(1);
+  });
+
   test("shows the empty state when there are no messages", () => {
     const { getByText } = render(
       <AiChatThread
