@@ -18,6 +18,10 @@ import {
   AttachmentDropOverlay2
 } from "../../../chunks/accordion-fbgjsr97.js";
 import {
+  ClipboardRoot2,
+  ClipboardTrigger2
+} from "../../../chunks/accordion-5fjjwy9g.js";
+import {
   PromptSuggestions2
 } from "../../../chunks/accordion-jw4jqx45.js";
 import {
@@ -55,6 +59,20 @@ var Composer = ({ className, ...props }) => /* @__PURE__ */ jsx("textarea", {
   ...props
 });
 var PILL_FIELD = "min-h-12 rounded-none border-0 bg-transparent px-0 py-3 text-base leading-normal shadow-none focus-visible:ring-0 focus-visible:ring-offset-0";
+var textOf = (message) => message.parts.flatMap((part) => part.type === "text" ? [part.text.trim()] : []).filter(Boolean).join(`
+
+`);
+var CopyAnswer = ({
+  text,
+  comfortable
+}) => /* @__PURE__ */ jsx(ClipboardRoot2, {
+  value: text,
+  className: "-mt-1 -ml-2 w-auto self-start",
+  children: /* @__PURE__ */ jsx(ClipboardTrigger2, {
+    variant: "ghost",
+    className: cn("text-muted-foreground hover:text-foreground", comfortable ? "size-12" : "size-8")
+  })
+});
 var TypingIndicator = () => /* @__PURE__ */ jsx("div", {
   className: "flex items-center gap-1 py-1",
   role: "status",
@@ -77,6 +95,7 @@ var AiChatThread = ({
   onStop,
   error,
   onRetry,
+  copyable = true,
   avatars = true,
   density = "compact",
   renderText,
@@ -156,20 +175,27 @@ var AiChatThread = ({
             children: emptyState
           }) : messages.map((message) => {
             const isUser = message.role === "user";
+            const answer = copyable && !isUser && !(busy && message === last) ? textOf(message) : "";
             return /* @__PURE__ */ jsxs("div", {
               className: cn("fade-in-0 slide-in-from-bottom-2 flex animate-in gap-3 duration-300 motion-reduce:animate-none", isUser ? cn("flex-row-reverse", avatarFor(message) ? "pl-12" : "pl-10") : "flex-row"),
               children: [
                 avatarFor(message),
-                /* @__PURE__ */ jsx("div", {
+                /* @__PURE__ */ jsxs("div", {
                   className: cn("flex min-w-0 max-w-prose flex-col gap-3", isUser ? "rounded-2xl rounded-br-sm border border-primary/40 bg-primary/20 px-4 py-2.5 text-foreground" : "flex-1 text-foreground"),
-                  children: /* @__PURE__ */ jsx(MessageParts2, {
-                    parts: message.parts,
-                    renderText: renderText && ((text) => renderText(text, message)),
-                    live: status === "streaming" && message === last,
-                    comfortable,
-                    onApprove,
-                    onDecline
-                  })
+                  children: [
+                    /* @__PURE__ */ jsx(MessageParts2, {
+                      parts: message.parts,
+                      renderText: renderText && ((text) => renderText(text, message)),
+                      live: status === "streaming" && message === last,
+                      comfortable,
+                      onApprove,
+                      onDecline
+                    }),
+                    answer && /* @__PURE__ */ jsx(CopyAnswer, {
+                      text: answer,
+                      comfortable
+                    })
+                  ]
                 })
               ]
             }, message.id);

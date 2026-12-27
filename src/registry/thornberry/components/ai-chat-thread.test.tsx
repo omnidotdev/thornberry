@@ -51,6 +51,64 @@ describe("AiChatThread", () => {
     expect(getByText("run_cad_script")).toBeDefined();
   });
 
+  test("copies an answer's text, without its thinking or tool calls", async () => {
+    const writeText = mock(async (_text: string) => {});
+    const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    try {
+      render(
+        <AiChatThread
+          messages={[
+            messages[0],
+            {
+              id: "m2",
+              role: "assistant",
+              parts: [
+                { type: "thinking", text: "hmm" },
+                { type: "text", text: "**First**" },
+                { type: "tool-call", name: "run_cad_script", status: "done" },
+                { type: "text", text: "Second" },
+              ],
+            },
+          ]}
+          input=""
+          onInputChange={noop}
+          onSend={noop}
+        />,
+      );
+
+      // One button: the user's own message has none
+      fireEvent.click(screen.getByRole("button", { name: /copy/i }));
+      await screen.findByRole("button", { name: /copied/i });
+      expect(writeText).toHaveBeenCalledWith("**First**\n\nSecond");
+    } finally {
+      if (original) Object.defineProperty(navigator, "clipboard", original);
+      else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
+  test("offers no copy while the answer is being written, or when turned off", () => {
+    const thread = (props: { status?: "streaming"; copyable?: boolean }) => (
+      <AiChatThread
+        messages={messages}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        {...props}
+      />
+    );
+    const { rerender } = render(thread({ status: "streaming" }));
+    expect(screen.queryByRole("button", { name: /copy/i })).toBeNull();
+    rerender(thread({ copyable: false }));
+    expect(screen.queryByRole("button", { name: /copy/i })).toBeNull();
+    rerender(thread({}));
+    expect(screen.getByRole("button", { name: /copy/i })).toBeDefined();
+  });
+
   test("shows the empty state when there are no messages", () => {
     const { getByText } = render(
       <AiChatThread

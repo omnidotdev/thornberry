@@ -19,6 +19,10 @@ import {
   AttachmentList,
 } from "@/registry/thornberry/components/attachment-composer";
 import { Button } from "@/registry/thornberry/components/button";
+import {
+  ClipboardRoot,
+  ClipboardTrigger,
+} from "@/registry/thornberry/components/clipboard";
 import { PromptSuggestions } from "@/registry/thornberry/components/prompt-suggestions";
 import { useScrollAnchor } from "@/registry/thornberry/components/use-scroll-anchor";
 
@@ -77,6 +81,11 @@ export interface AiChatThreadProps {
   error?: ReactNode;
   /** Ask again after a failed answer: shows "Try again" with the `error` */
   onRetry?: () => void;
+  /**
+   * Offer a copy button under each finished answer. Copies its text as
+   * written, markdown included. Defaults to true
+   */
+  copyable?: boolean;
   /**
    * Show an avatar beside each message. Defaults to true; a narrow screen can
    * turn them off to give the text the full width. A panel never shows them
@@ -221,6 +230,32 @@ const Composer = ({ className, ...props }: ComponentProps<"textarea">) => (
 const PILL_FIELD =
   "min-h-12 rounded-none border-0 bg-transparent px-0 py-3 text-base leading-normal shadow-none focus-visible:ring-0 focus-visible:ring-offset-0";
 
+/** A message's text as written, without its thinking or tool calls */
+const textOf = (message: ChatMessage): string =>
+  message.parts
+    .flatMap((part) => (part.type === "text" ? [part.text.trim()] : []))
+    .filter(Boolean)
+    .join("\n\n");
+
+/** Copies an answer, showing a check once it is copied */
+const CopyAnswer = ({
+  text,
+  comfortable,
+}: {
+  text: string;
+  comfortable: boolean;
+}) => (
+  <ClipboardRoot value={text} className="-mt-1 -ml-2 w-auto self-start">
+    <ClipboardTrigger
+      variant="ghost"
+      className={cn(
+        "text-muted-foreground hover:text-foreground",
+        comfortable ? "size-12" : "size-8",
+      )}
+    />
+  </ClipboardRoot>
+);
+
 /** Three-dot typing indicator shown while the assistant is streaming. */
 const TypingIndicator = () => (
   <div
@@ -265,6 +300,7 @@ const AiChatThread = ({
   onStop,
   error,
   onRetry,
+  copyable = true,
   avatars = true,
   density = "compact",
   renderText,
@@ -393,6 +429,11 @@ const AiChatThread = ({
         ) : (
           messages.map((message) => {
             const isUser = message.role === "user";
+            // An answer still being written is not ready to copy
+            const answer =
+              copyable && !isUser && !(busy && message === last)
+                ? textOf(message)
+                : "";
 
             return (
               <div
@@ -426,6 +467,9 @@ const AiChatThread = ({
                     onApprove={onApprove}
                     onDecline={onDecline}
                   />
+                  {answer && (
+                    <CopyAnswer text={answer} comfortable={comfortable} />
+                  )}
                 </div>
               </div>
             );

@@ -45,6 +45,11 @@ export interface AiChatThreadProps {
     /** Ask again after a failed answer: shows "Try again" with the `error` */
     onRetry?: () => void;
     /**
+     * Offer a copy button under each finished answer. Copies its text as
+     * written, markdown included. Defaults to true
+     */
+    copyable?: boolean;
+    /**
      * Show an avatar beside each message. Defaults to true; a narrow screen can
      * turn them off to give the text the full width. A panel never shows them
      */
@@ -164,5 +169,5 @@ export declare const shouldSendOnKey: (event: ComposerKeyEvent, touchKeyboard: b
  * that hook's messages onto `ChatMessage`/`ChatPart` and passing `status` and
  * the send handler. This owns no network, streaming, or tool-execution logic
  */
-declare const AiChatThread: ({ messages, status, input, onInputChange, onSend, placeholder, emptyState, notice, disabled, onStop, error, onRetry, avatars, density, renderText, renderAvatar, composerAccessory, composerActions, footerHint, suggestions, suggestionCount, attachments, attachTitle, nothingChargedOnRefusal, variant, title, titleIcon, headerAccessory, onApprove, onDecline, }: AiChatThreadProps) => import("react/jsx-runtime").JSX.Element;
+declare const AiChatThread: ({ messages, status, input, onInputChange, onSend, placeholder, emptyState, notice, disabled, onStop, error, onRetry, copyable, avatars, density, renderText, renderAvatar, composerAccessory, composerActions, footerHint, suggestions, suggestionCount, attachments, attachTitle, nothingChargedOnRefusal, variant, title, titleIcon, headerAccessory, onApprove, onDecline, }: AiChatThreadProps) => import("react/jsx-runtime").JSX.Element;
 export { AiChatThread };
