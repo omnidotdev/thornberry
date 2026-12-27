@@ -2,13 +2,14 @@ import {
   CONTENT_REFUSED,
   CONTENT_SUPPORT_EMAIL,
   CONTENT_SUPPORT_MAILTO,
+  CONTENT_UNDER_REVIEW,
   SCREENING_UNAVAILABLE,
   contentCheckCodeOf,
   contentCheckCopy,
   contentCheckMessage,
   toContentCheckCode,
 } from "@omnidotdev/providers/content-check";
-import { Clock, ShieldAlert, X } from "lucide-react";
+import { Clock, Eye, ShieldAlert, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -19,7 +20,10 @@ import type {
 import type { ReactNode } from "react";
 
 interface ContentCheckNoticeProps {
-  /** A refusal (`content_refused`) or a check that couldn't run (`screening_unavailable`) */
+  /**
+   * A refusal (`content_refused`), an upload held for a person to look at
+   * (`under_review`), or a check that couldn't run (`screening_unavailable`)
+   */
   code: ContentCheckCode;
   /** What was checked, for the wording. Defaults to `content` */
   kind?: ContentKind;
@@ -36,8 +40,8 @@ interface ContentCheckNoticeProps {
 }
 
 /**
- * Tells the person that what they added didn't pass Omni's content check (or
- * couldn't be checked right now), in the shared fleet wording
+ * Tells the person that what they added didn't pass Omni's content check, is
+ * being reviewed, or couldn't be checked right now, in the shared fleet wording
  * (`@omnidotdev/providers/content-check`): what happened, what to do next,
  * and, for a refusal, a support address to write to when it seems wrong. It
  * never names the checking service, a category, a score, or a case id.
@@ -53,11 +57,13 @@ const ContentCheckNotice = ({
 }: ContentCheckNoticeProps) => {
   const copy = contentCheckCopy(code, { kind, nothingCharged });
   const refused = copy.code === CONTENT_REFUSED;
-  const Icon = refused ? ShieldAlert : Clock;
+  const underReview = copy.code === CONTENT_UNDER_REVIEW;
+  const Icon = refused ? ShieldAlert : underReview ? Eye : Clock;
 
   return (
     <div
-      role="alert"
+      // Under review needs nothing from the person, so it does not interrupt
+      role={underReview ? "status" : "alert"}
       data-content-check={copy.code}
       className={cn(
         "bg-background flex items-start gap-2 rounded-md border px-3 py-2 text-xs",
@@ -107,6 +113,7 @@ export {
   CONTENT_REFUSED,
   CONTENT_SUPPORT_EMAIL,
   CONTENT_SUPPORT_MAILTO,
+  CONTENT_UNDER_REVIEW,
   ContentCheckNotice,
   SCREENING_UNAVAILABLE,
   contentCheckCodeOf,

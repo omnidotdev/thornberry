@@ -7,13 +7,14 @@ import {
   CONTENT_REFUSED as CONTENT_REFUSED2,
   CONTENT_SUPPORT_EMAIL as CONTENT_SUPPORT_EMAIL2,
   CONTENT_SUPPORT_MAILTO as CONTENT_SUPPORT_MAILTO2,
+  CONTENT_UNDER_REVIEW as CONTENT_UNDER_REVIEW2,
   SCREENING_UNAVAILABLE as SCREENING_UNAVAILABLE2,
   contentCheckCodeOf as contentCheckCodeOf2,
   contentCheckCopy as contentCheckCopy2,
   contentCheckMessage as contentCheckMessage2,
   toContentCheckCode as toContentCheckCode2
 } from "@omnidotdev/providers/content-check";
-import { Clock, ShieldAlert, X } from "lucide-react";
+import { Clock, Eye, ShieldAlert, X } from "lucide-react";
 import { jsx, jsxs } from "react/jsx-runtime";
 var ContentCheckNotice2 = ({
   code,
@@ -25,9 +26,10 @@ var ContentCheckNotice2 = ({
 }) => {
   const copy = contentCheckCopy2(code, { kind, nothingCharged });
   const refused = copy.code === CONTENT_REFUSED2;
-  const Icon = refused ? ShieldAlert : Clock;
+  const underReview = copy.code === CONTENT_UNDER_REVIEW2;
+  const Icon = refused ? ShieldAlert : underReview ? Eye : Clock;
   return /* @__PURE__ */ jsxs("div", {
-    role: "alert",
+    role: underReview ? "status" : "alert",
     "data-content-check": copy.code,
     className: cn("bg-background flex items-start gap-2 rounded-md border px-3 py-2 text-xs", refused ? "border-destructive/50 text-destructive" : "border-border text-foreground", className),
     children: [
@@ -75,4 +77,4 @@ var ContentCheckNotice2 = ({
     ]
   });
 };
-export { CONTENT_REFUSED2, CONTENT_SUPPORT_EMAIL2, CONTENT_SUPPORT_MAILTO2, SCREENING_UNAVAILABLE2, contentCheckCodeOf2, contentCheckCopy2, contentCheckMessage2, toContentCheckCode2, ContentCheckNotice2 };
+export { CONTENT_REFUSED2, CONTENT_SUPPORT_EMAIL2, CONTENT_SUPPORT_MAILTO2, CONTENT_UNDER_REVIEW2, SCREENING_UNAVAILABLE2, contentCheckCodeOf2, contentCheckCopy2, contentCheckMessage2, toContentCheckCode2, ContentCheckNotice2 };

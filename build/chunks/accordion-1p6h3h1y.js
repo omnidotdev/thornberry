@@ -3,7 +3,7 @@ import {
 } from "./accordion-h4yrvya3.js";
 import {
   ContentCheckNotice2
-} from "./accordion-fbkezyby.js";
+} from "./accordion-5rfpxzzc.js";
 import {
   cn
 } from "./accordion-81fr4sax.js";
