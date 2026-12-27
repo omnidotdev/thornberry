@@ -3,6 +3,7 @@ import {
   Bot,
   Loader2,
   MessageSquareMore,
+  RotateCcw,
   Square,
   User,
 } from "lucide-react";
@@ -19,6 +20,10 @@ import {
   AttachmentList,
 } from "@/registry/thornberry/components/attachment-composer";
 import { Button } from "@/registry/thornberry/components/button";
+import {
+  ClipboardRoot,
+  ClipboardTrigger,
+} from "@/registry/thornberry/components/clipboard";
 import { PromptSuggestions } from "@/registry/thornberry/components/prompt-suggestions";
 import { useScrollAnchor } from "@/registry/thornberry/components/use-scroll-anchor";
 
@@ -77,6 +82,16 @@ export interface AiChatThreadProps {
   error?: ReactNode;
   /** Ask again after a failed answer: shows "Try again" with the `error` */
   onRetry?: () => void;
+  /**
+   * Offer a copy button under each finished answer. Copies its text as
+   * written, markdown included. Defaults to true
+   */
+  copyable?: boolean;
+  /**
+   * Answer the last message again, replacing its answer: shows a "Try again"
+   * button under the last answer once it is finished
+   */
+  onRegenerate?: () => void;
   /**
    * Show an avatar beside each message. Defaults to true; a narrow screen can
    * turn them off to give the text the full width. A panel never shows them
@@ -221,6 +236,53 @@ const Composer = ({ className, ...props }: ComponentProps<"textarea">) => (
 const PILL_FIELD =
   "min-h-12 rounded-none border-0 bg-transparent px-0 py-3 text-base leading-normal shadow-none focus-visible:ring-0 focus-visible:ring-offset-0";
 
+/** A message's text as written, without its thinking or tool calls */
+const textOf = (message: ChatMessage): string =>
+  message.parts
+    .flatMap((part) => (part.type === "text" ? [part.text.trim()] : []))
+    .filter(Boolean)
+    .join("\n\n");
+
+/** What can be done with a finished answer: copy it, or ask for another */
+const AnswerActions = ({
+  copyText,
+  onRegenerate,
+  comfortable,
+}: {
+  /** The text to copy, or nothing for no copy button */
+  copyText?: string;
+  onRegenerate?: () => void;
+  comfortable: boolean;
+}) => {
+  const buttonClass = cn(
+    "text-muted-foreground hover:text-foreground",
+    comfortable ? "size-12" : "size-8",
+  );
+
+  return (
+    <div className="-mt-1 -ml-2 flex items-center">
+      {copyText && (
+        <ClipboardRoot value={copyText} className="w-auto">
+          <ClipboardTrigger variant="ghost" className={buttonClass} />
+        </ClipboardRoot>
+      )}
+      {onRegenerate && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className={buttonClass}
+          onClick={onRegenerate}
+          aria-label="Try again"
+          title="Try again"
+        >
+          <RotateCcw className="size-4" aria-hidden />
+        </Button>
+      )}
+    </div>
+  );
+};
+
 /** Three-dot typing indicator shown while the assistant is streaming. */
 const TypingIndicator = () => (
   <div
@@ -265,6 +327,8 @@ const AiChatThread = ({
   onStop,
   error,
   onRetry,
+  copyable = true,
+  onRegenerate,
   avatars = true,
   density = "compact",
   renderText,
@@ -393,6 +457,13 @@ const AiChatThread = ({
         ) : (
           messages.map((message) => {
             const isUser = message.role === "user";
+            // An answer still being written is not ready for either
+            const finished = !isUser && !(busy && message === last);
+            const copyText = finished && copyable ? textOf(message) : undefined;
+            const regenerate =
+              finished && !busy && !disabled && message === last
+                ? onRegenerate
+                : undefined;
 
             return (
               <div
@@ -426,6 +497,13 @@ const AiChatThread = ({
                     onApprove={onApprove}
                     onDecline={onDecline}
                   />
+                  {(copyText || regenerate) && (
+                    <AnswerActions
+                      copyText={copyText}
+                      onRegenerate={regenerate}
+                      comfortable={comfortable}
+                    />
+                  )}
                 </div>
               </div>
             );
