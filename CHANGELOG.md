@@ -1,5 +1,15 @@
 # @omnidotdev/thornberry
 
+## 0.21.0
+
+### Minor Changes
+
+- [#199](https://github.com/omnidotdev/thornberry/pull/199) [`26e96fe`](https://github.com/omnidotdev/thornberry/commit/26e96fea3d9e94d893c38ce98da31e40b1f8bfd8) Thanks [@coopbri](https://github.com/coopbri)! - `ai-chat-thread` now has a copy button under each finished answer, and with `onRegenerate` a Try again button under the last one. Turn copying off with `copyable={false}`.
+
+- [#195](https://github.com/omnidotdev/thornberry/pull/195) [`b863edf`](https://github.com/omnidotdev/thornberry/commit/b863edf1608b07d67b16d06b717793436c1b43a6) Thanks [@coopbri](https://github.com/coopbri)! - `ai-chat-thread` can stop an answer, show a failed answer with Try again, and fit phones with `density="comfortable"` and `avatars={false}`. Thinking now folds away under a Reasoning summary, the typing indicator also shows while a message is submitting, and `renderText` gets the message and owns its own whitespace.
+
+- [#198](https://github.com/omnidotdev/thornberry/pull/198) [`b1e3384`](https://github.com/omnidotdev/thornberry/commit/b1e3384de65571924ccf8e76888fb34ee9b40384) Thanks [@coopbri](https://github.com/coopbri)! - `content-check-notice` can now say that something is under review, for products that hold an upload and publish it once approved.
+
 ## 0.20.0
 
 ### Minor Changes
