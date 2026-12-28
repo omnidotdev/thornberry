@@ -28,11 +28,15 @@ import { PromptSuggestions } from "@/registry/thornberry/components/prompt-sugge
 import { useScrollAnchor } from "@/registry/thornberry/components/use-scroll-anchor";
 
 import type { ComponentProps, ReactNode } from "react";
-import type { ChatPart } from "@/registry/thornberry/components/ai-chat-parts";
+import type {
+  ChatApprovalPart,
+  ChatPart,
+} from "@/registry/thornberry/components/ai-chat-parts";
 import type { AttachmentsController } from "@/registry/thornberry/components/attachment-composer";
 import type { PromptSuggestion } from "@/registry/thornberry/components/prompt-suggestions";
 
 export type {
+  ChatApprovalPart,
   ChatApprovalState,
   ChatPart,
   ChatResultItem,
@@ -177,6 +181,15 @@ export interface AiChatThreadProps {
   onApprove?: (id: string) => void;
   /** Turn down an action: called with the approval part's `id` */
   onDecline?: (id: string) => void;
+  /**
+   * The form that edits an approval marked `editable`, shown in place of its
+   * rows and buttons once the user presses Edit. It brings its own Save and
+   * Cancel: on save, update the part, then call `close`
+   */
+  renderApprovalEditor?: (
+    part: ChatApprovalPart,
+    close: () => void,
+  ) => ReactNode;
 }
 
 /** The subset of a keydown event the composer needs */
@@ -347,6 +360,7 @@ const AiChatThread = ({
   headerAccessory,
   onApprove,
   onDecline,
+  renderApprovalEditor,
 }: AiChatThreadProps) => {
   const listRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -496,6 +510,7 @@ const AiChatThread = ({
                     comfortable={comfortable}
                     onApprove={onApprove}
                     onDecline={onDecline}
+                    renderApprovalEditor={renderApprovalEditor}
                   />
                   {(copyText || regenerate) && (
                     <AnswerActions

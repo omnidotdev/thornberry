@@ -891,6 +891,66 @@ describe("AiChatThread approvals", () => {
     expect(screen.getByText("Approved")).toBeTruthy();
   });
 
+  test("edits an action in the host's form, then returns to the card", () => {
+    const thread = (messages: ChatMessage[]) => (
+      <AiChatThread
+        messages={messages}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        onApprove={noop}
+        onDecline={noop}
+        renderApprovalEditor={(part, close) => (
+          <button type="button" onClick={close}>
+            Save {part.id}
+          </button>
+        )}
+      />
+    );
+    const { rerender } = render(thread(approval({ editable: true })));
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    // The form stands alone: nothing can be approved while it is open
+    expect(screen.queryByText("repoUrl")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save act-1" }));
+    expect(screen.getByText("repoUrl")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Approve" })).toBeTruthy();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Edit" }),
+    );
+
+    // An action settled while its form is open closes the form
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    rerender(thread(approval({ editable: true, state: "declined" })));
+    expect(screen.queryByRole("button", { name: "Save act-1" })).toBeNull();
+    expect(screen.getByText("Declined")).toBeTruthy();
+  });
+
+  test("offers Edit only for an editable action with a form", () => {
+    const { rerender } = render(
+      <AiChatThread
+        messages={approval()}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+        renderApprovalEditor={() => null}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+
+    rerender(
+      <AiChatThread
+        messages={approval({ editable: true })}
+        input=""
+        onInputChange={noop}
+        onSend={noop}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  });
+
   test("confirms a destructive action in a dialog before it runs", async () => {
     const onApprove = mock();
     const destructive = approval({

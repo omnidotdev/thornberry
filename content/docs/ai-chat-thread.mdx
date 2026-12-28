@@ -155,6 +155,29 @@ const part: ChatPart = {
 
 A `destructive` approval asks again in a confirmation dialog before `onApprove` runs. The dialog names the target ('Replace all environment variables on "storefront"?', or `confirmTitle`), repeats the changes, says the action cannot be undone, and cannot be dismissed while the action is in flight.
 
+Mark an approval `editable` and pass `renderApprovalEditor` to let the user change the action before it runs. Edit swaps the card's rows and buttons for that form, which brings its own Save and Cancel. On save, update the part with the new `args`, then call `close`.
+
+```tsx
+<AiChatThread
+  messages={messages}
+  input={input}
+  onInputChange={setInput}
+  onSend={send}
+  onApprove={(id) => run(id)}
+  onDecline={(id) => decline(id)}
+  renderApprovalEditor={(part, close) => (
+    <DeployForm
+      id={part.id}
+      onSave={async (values) => {
+        await update(part.id, values);
+        close();
+      }}
+      onCancel={close}
+    />
+  )}
+/>
+```
+
 #### Full page
 
 ```tsx
@@ -205,6 +228,7 @@ A `destructive` approval asks again in a confirmation dialog before `onApprove` 
 | `headerAccessory` | `ReactNode` | |
 | `onApprove` | `(id: string) => void` | |
 | `onDecline` | `(id: string) => void` | |
+| `renderApprovalEditor` | `(part: ChatApprovalPart, close: () => void) => ReactNode` | |
 | `placeholder` | `string` | `"Send a message"` |
 | `emptyState` | `ReactNode` | |
 | `notice` | `ReactNode` | |
@@ -235,6 +259,6 @@ A `destructive` approval asks again in a confirmation dialog before `onApprove` 
 | `thinking` | `text` (folded away, see Behavior) |
 | `tool-call` | `name`, `status?` (`"pending" \| "done" \| "error"`), `label?`, `icon?`, `args?: { name, value }[]`, `detail?` |
 | `tool-result` | `name`, `ok?`, `items?: { label, value, href? }[]`, `detail?` |
-| `approval` | `id`, `title`, `state` (`"pending" \| "running" \| "approved" \| "declined"`), `tone?` (`"write" \| "destructive"`), `target?`, `args?`, `approveLabel?`, `confirmTitle?`, `error?` |
+| `approval` | `id`, `title`, `state` (`"pending" \| "running" \| "approved" \| "declined"`), `tone?` (`"write" \| "destructive"`), `target?`, `args?`, `approveLabel?`, `confirmTitle?`, `error?`, `editable?` |
 | `image` | `src`, `name?` |
 | `file` | `name`, `detail?` |

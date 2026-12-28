@@ -92,6 +92,11 @@ export type ChatPart = {
     confirmTitle?: string;
     /** Why the last attempt failed, shown so the user can retry */
     error?: string;
+    /**
+     * Offer an Edit button that swaps the rows for the host's own form, from
+     * the thread's `renderApprovalEditor`
+     */
+    editable?: boolean;
 };
 export type ChatApprovalPart = Extract<ChatPart, {
     type: "approval";
@@ -100,9 +105,15 @@ export type ChatApprovalPart = Extract<ChatPart, {
 export interface ChatApprovalHandlers {
     onApprove?: (id: string) => void;
     onDecline?: (id: string) => void;
+    /**
+     * The form that edits an `editable` approval before it runs. It replaces the
+     * card's rows and buttons until it calls `close`, so it brings its own Save
+     * and Cancel. Saving is the host's: update the part, then close
+     */
+    renderApprovalEditor?: (part: ChatApprovalPart, close: () => void) => ReactNode;
 }
 /** Render one message's ordered parts */
-declare const MessageParts: ({ parts, renderText, live, comfortable, onApprove, onDecline, }: {
+declare const MessageParts: ({ parts, renderText, live, comfortable, onApprove, onDecline, renderApprovalEditor, }: {
     parts: ChatPart[];
     /** Render a text part; the host owns its whitespace and formatting */
     renderText?: (text: string) => ReactNode;

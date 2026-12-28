@@ -7,7 +7,7 @@ import"../../../chunks/accordion-fa46q8yp.js";
 import"../../../chunks/accordion-adnf51tj.js";
 import {
   MessageParts2
-} from "../../../chunks/accordion-8thndmsx.js";
+} from "../../../chunks/accordion-kcpahr9f.js";
 import"../../../chunks/accordion-5rfpxzzc.js";
 import {
   ATTACH_ACCEPT2,
@@ -137,7 +137,8 @@ var AiChatThread = ({
   titleIcon,
   headerAccessory,
   onApprove,
-  onDecline
+  onDecline,
+  renderApprovalEditor
 }) => {
   const listRef = useRef(null);
   const composerRef = useRef(null);
@@ -215,7 +216,8 @@ var AiChatThread = ({
                       live: status === "streaming" && message === last,
                       comfortable,
                       onApprove,
-                      onDecline
+                      onDecline,
+                      renderApprovalEditor
                     }),
                     (copyText || regenerate) && /* @__PURE__ */ jsx(AnswerActions, {
                       copyText,
