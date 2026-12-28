@@ -14,12 +14,13 @@ import {
   ChevronDown,
   FileText,
   Loader2,
+  Pencil,
   ShieldCheck,
   TriangleAlert,
   Wrench,
   X
 } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { jsx, jsxs, Fragment } from "react/jsx-runtime";
 var isSafeHref = (href) => /^https?:\/\//i.test(href) || /^\/(?!\/)/.test(href);
 var Chip = ({ children }) => /* @__PURE__ */ jsx("code", {
@@ -184,10 +185,13 @@ var ToolResult = ({
 var ApprovalCard = ({
   part,
   onApprove,
-  onDecline
+  onDecline,
+  renderApprovalEditor
 }) => {
   const titleId = useId();
+  const editRef = useRef(null);
   const [confirming, setConfirming] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [awaiting, setAwaiting] = useState(false);
   const isDestructive = part.tone === "destructive";
   const isOpen = part.state === "pending" || part.state === "running";
@@ -196,9 +200,19 @@ var ApprovalCard = ({
     setAwaiting(false);
   }, [part.state, part.error]);
   useEffect(() => {
-    if (!isOpen)
-      setConfirming(false);
+    if (isOpen)
+      return;
+    setConfirming(false);
+    setEditing(false);
   }, [isOpen]);
+  const canEdit = Boolean(part.editable && renderApprovalEditor);
+  const isEditing = editing && canEdit && isOpen;
+  const wasEditing = useRef(false);
+  useEffect(() => {
+    if (wasEditing.current && !isEditing)
+      editRef.current?.focus();
+    wasEditing.current = isEditing;
+  }, [isEditing]);
   const approve = () => {
     if (isBusy || !onApprove)
       return;
@@ -230,49 +244,66 @@ var ApprovalCard = ({
           })
         ]
       }),
-      part.args?.length ? /* @__PURE__ */ jsx(ArgRows, {
-        args: part.args
-      }) : null,
-      part.error && /* @__PURE__ */ jsx("p", {
-        role: "alert",
-        className: "text-destructive text-xs",
-        children: part.error
-      }),
-      isOpen ? /* @__PURE__ */ jsxs("div", {
-        className: "flex flex-wrap gap-2 pt-1",
+      isEditing ? renderApprovalEditor?.(part, () => setEditing(false)) : /* @__PURE__ */ jsxs(Fragment, {
         children: [
-          /* @__PURE__ */ jsxs(Button2, {
-            size: "sm",
-            variant: isDestructive ? "destructive" : "solid",
-            disabled: isBusy || !onApprove,
-            onClick: () => isDestructive ? setConfirming(true) : approve(),
+          part.args?.length ? /* @__PURE__ */ jsx(ArgRows, {
+            args: part.args
+          }) : null,
+          part.error && /* @__PURE__ */ jsx("p", {
+            role: "alert",
+            className: "text-destructive text-xs",
+            children: part.error
+          }),
+          isOpen ? /* @__PURE__ */ jsxs("div", {
+            className: "flex flex-wrap gap-2 pt-1",
             children: [
-              isBusy && /* @__PURE__ */ jsx(Loader2, {
-                className: "animate-spin motion-reduce:animate-none",
+              /* @__PURE__ */ jsxs(Button2, {
+                size: "sm",
+                variant: isDestructive ? "destructive" : "solid",
+                disabled: isBusy || !onApprove,
+                onClick: () => isDestructive ? setConfirming(true) : approve(),
+                children: [
+                  isBusy && /* @__PURE__ */ jsx(Loader2, {
+                    className: "animate-spin motion-reduce:animate-none",
+                    "aria-hidden": true
+                  }),
+                  part.approveLabel ?? "Approve"
+                ]
+              }),
+              /* @__PURE__ */ jsx(Button2, {
+                size: "sm",
+                variant: "outline",
+                disabled: isBusy || !onDecline,
+                onClick: () => onDecline?.(part.id),
+                children: "Decline"
+              }),
+              canEdit && /* @__PURE__ */ jsxs(Button2, {
+                ref: editRef,
+                size: "sm",
+                variant: "ghost",
+                disabled: isBusy,
+                onClick: () => setEditing(true),
+                children: [
+                  /* @__PURE__ */ jsx(Pencil, {
+                    "aria-hidden": true
+                  }),
+                  "Edit"
+                ]
+              })
+            ]
+          }) : /* @__PURE__ */ jsxs("p", {
+            className: "text-muted-foreground flex items-center gap-1.5 text-xs",
+            children: [
+              part.state === "approved" ? /* @__PURE__ */ jsx(Check, {
+                className: "text-success size-3.5",
+                "aria-hidden": true
+              }) : /* @__PURE__ */ jsx(X, {
+                className: "size-3.5",
                 "aria-hidden": true
               }),
-              part.approveLabel ?? "Approve"
+              part.state === "approved" ? "Approved" : "Declined"
             ]
-          }),
-          /* @__PURE__ */ jsx(Button2, {
-            size: "sm",
-            variant: "outline",
-            disabled: isBusy || !onDecline,
-            onClick: () => onDecline?.(part.id),
-            children: "Decline"
           })
-        ]
-      }) : /* @__PURE__ */ jsxs("p", {
-        className: "text-muted-foreground flex items-center gap-1.5 text-xs",
-        children: [
-          part.state === "approved" ? /* @__PURE__ */ jsx(Check, {
-            className: "text-success size-3.5",
-            "aria-hidden": true
-          }) : /* @__PURE__ */ jsx(X, {
-            className: "size-3.5",
-            "aria-hidden": true
-          }),
-          part.state === "approved" ? "Approved" : "Declined"
         ]
       }),
       isDestructive && /* @__PURE__ */ jsx(ConfirmDialog2, {
@@ -334,7 +365,8 @@ var MessageParts2 = ({
   live = false,
   comfortable = false,
   onApprove,
-  onDecline
+  onDecline,
+  renderApprovalEditor
 }) => /* @__PURE__ */ jsx(Fragment, {
   children: parts.map((part, index) => {
     const key = `${part.type}-${index}`;
@@ -387,7 +419,8 @@ var MessageParts2 = ({
         return /* @__PURE__ */ jsx(ApprovalCard, {
           part,
           onApprove,
-          onDecline
+          onDecline,
+          renderApprovalEditor
         }, `approval-${part.id}`);
       default:
         return null;

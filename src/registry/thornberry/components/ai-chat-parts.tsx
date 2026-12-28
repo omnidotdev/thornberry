@@ -3,12 +3,13 @@ import {
   ChevronDown,
   FileText,
   Loader2,
+  Pencil,
   ShieldCheck,
   TriangleAlert,
   Wrench,
   X,
 } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/registry/thornberry/components/button";
@@ -102,6 +103,11 @@ export type ChatPart =
       confirmTitle?: string;
       /** Why the last attempt failed, shown so the user can retry */
       error?: string;
+      /**
+       * Offer an Edit button that swaps the rows for the host's own form, from
+       * the thread's `renderApprovalEditor`
+       */
+      editable?: boolean;
     };
 
 export type ChatApprovalPart = Extract<ChatPart, { type: "approval" }>;
@@ -110,6 +116,15 @@ export type ChatApprovalPart = Extract<ChatPart, { type: "approval" }>;
 export interface ChatApprovalHandlers {
   onApprove?: (id: string) => void;
   onDecline?: (id: string) => void;
+  /**
+   * The form that edits an `editable` approval before it runs. It replaces the
+   * card's rows and buttons until it calls `close`, so it brings its own Save
+   * and Cancel. Saving is the host's: update the part, then close
+   */
+  renderApprovalEditor?: (
+    part: ChatApprovalPart,
+    close: () => void,
+  ) => ReactNode;
 }
 
 /** Whether an address is safe to link: web links and site-relative paths only */
@@ -291,9 +306,12 @@ const ApprovalCard = ({
   part,
   onApprove,
   onDecline,
+  renderApprovalEditor,
 }: { part: ChatApprovalPart } & ChatApprovalHandlers) => {
   const titleId = useId();
+  const editRef = useRef<HTMLButtonElement>(null);
   const [confirming, setConfirming] = useState(false);
+  const [editing, setEditing] = useState(false);
   // Set from the click until the host moves the state on, so a second click
   // in between can never fire the action twice
   const [awaiting, setAwaiting] = useState(false);
@@ -307,8 +325,20 @@ const ApprovalCard = ({
   }, [part.state, part.error]);
 
   useEffect(() => {
-    if (!isOpen) setConfirming(false);
+    if (isOpen) return;
+    setConfirming(false);
+    setEditing(false);
   }, [isOpen]);
+
+  const canEdit = Boolean(part.editable && renderApprovalEditor);
+  const isEditing = editing && canEdit && isOpen;
+
+  // Hand focus back to the Edit button, which was gone while the form was open
+  const wasEditing = useRef(false);
+  useEffect(() => {
+    if (wasEditing.current && !isEditing) editRef.current?.focus();
+    wasEditing.current = isEditing;
+  }, [isEditing]);
 
   const approve = () => {
     if (isBusy || !onApprove) return;
@@ -343,48 +373,68 @@ const ApprovalCard = ({
         {part.target && <Chip>{part.target}</Chip>}
       </div>
 
-      {part.args?.length ? <ArgRows args={part.args} /> : null}
-
-      {part.error && (
-        <p role="alert" className="text-destructive text-xs">
-          {part.error}
-        </p>
-      )}
-
-      {isOpen ? (
-        <div className="flex flex-wrap gap-2 pt-1">
-          <Button
-            size="sm"
-            variant={isDestructive ? "destructive" : "solid"}
-            disabled={isBusy || !onApprove}
-            onClick={() => (isDestructive ? setConfirming(true) : approve())}
-          >
-            {isBusy && (
-              <Loader2
-                className="animate-spin motion-reduce:animate-none"
-                aria-hidden
-              />
-            )}
-            {part.approveLabel ?? "Approve"}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={isBusy || !onDecline}
-            onClick={() => onDecline?.(part.id)}
-          >
-            Decline
-          </Button>
-        </div>
+      {isEditing ? (
+        renderApprovalEditor?.(part, () => setEditing(false))
       ) : (
-        <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-          {part.state === "approved" ? (
-            <Check className="text-success size-3.5" aria-hidden />
-          ) : (
-            <X className="size-3.5" aria-hidden />
+        <>
+          {part.args?.length ? <ArgRows args={part.args} /> : null}
+
+          {part.error && (
+            <p role="alert" className="text-destructive text-xs">
+              {part.error}
+            </p>
           )}
-          {part.state === "approved" ? "Approved" : "Declined"}
-        </p>
+
+          {isOpen ? (
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button
+                size="sm"
+                variant={isDestructive ? "destructive" : "solid"}
+                disabled={isBusy || !onApprove}
+                onClick={() =>
+                  isDestructive ? setConfirming(true) : approve()
+                }
+              >
+                {isBusy && (
+                  <Loader2
+                    className="animate-spin motion-reduce:animate-none"
+                    aria-hidden
+                  />
+                )}
+                {part.approveLabel ?? "Approve"}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={isBusy || !onDecline}
+                onClick={() => onDecline?.(part.id)}
+              >
+                Decline
+              </Button>
+              {canEdit && (
+                <Button
+                  ref={editRef}
+                  size="sm"
+                  variant="ghost"
+                  disabled={isBusy}
+                  onClick={() => setEditing(true)}
+                >
+                  <Pencil aria-hidden />
+                  Edit
+                </Button>
+              )}
+            </div>
+          ) : (
+            <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
+              {part.state === "approved" ? (
+                <Check className="text-success size-3.5" aria-hidden />
+              ) : (
+                <X className="size-3.5" aria-hidden />
+              )}
+              {part.state === "approved" ? "Approved" : "Declined"}
+            </p>
+          )}
+        </>
       )}
 
       {isDestructive && (
@@ -464,6 +514,7 @@ const MessageParts = ({
   comfortable = false,
   onApprove,
   onDecline,
+  renderApprovalEditor,
 }: {
   parts: ChatPart[];
   /** Render a text part; the host owns its whitespace and formatting */
@@ -541,6 +592,7 @@ const MessageParts = ({
               part={part}
               onApprove={onApprove}
               onDecline={onDecline}
+              renderApprovalEditor={renderApprovalEditor}
             />
           );
         default:

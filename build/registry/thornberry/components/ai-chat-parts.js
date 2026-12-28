@@ -1,6 +1,6 @@
 import {
   MessageParts2
-} from "../../../chunks/accordion-8thndmsx.js";
+} from "../../../chunks/accordion-kcpahr9f.js";
 import"../../../chunks/accordion-adnf51tj.js";
 import"../../../chunks/accordion-fa46q8yp.js";
 import"../../../chunks/accordion-6bn090ct.js";

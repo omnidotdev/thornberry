@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import type { ChatPart } from "../../../registry/thornberry/components/ai-chat-parts";
+import type { ChatApprovalPart, ChatPart } from "../../../registry/thornberry/components/ai-chat-parts";
 import type { AttachmentsController } from "../../../registry/thornberry/components/attachment-composer";
 import type { PromptSuggestion } from "../../../registry/thornberry/components/prompt-suggestions";
-export type { ChatApprovalState, ChatPart, ChatResultItem, ChatToolArg, } from "../../../registry/thornberry/components/ai-chat-parts";
+export type { ChatApprovalPart, ChatApprovalState, ChatPart, ChatResultItem, ChatToolArg, } from "../../../registry/thornberry/components/ai-chat-parts";
 export interface ChatMessage {
     id: string;
     role: "user" | "assistant";
@@ -139,6 +139,12 @@ export interface AiChatThreadProps {
     onApprove?: (id: string) => void;
     /** Turn down an action: called with the approval part's `id` */
     onDecline?: (id: string) => void;
+    /**
+     * The form that edits an approval marked `editable`, shown in place of its
+     * rows and buttons once the user presses Edit. It brings its own Save and
+     * Cancel: on save, update the part, then call `close`
+     */
+    renderApprovalEditor?: (part: ChatApprovalPart, close: () => void) => ReactNode;
 }
 /** The subset of a keydown event the composer needs */
 export interface ComposerKeyEvent {
@@ -174,5 +180,5 @@ export declare const shouldSendOnKey: (event: ComposerKeyEvent, touchKeyboard: b
  * that hook's messages onto `ChatMessage`/`ChatPart` and passing `status` and
  * the send handler. This owns no network, streaming, or tool-execution logic
  */
-declare const AiChatThread: ({ messages, status, input, onInputChange, onSend, placeholder, emptyState, notice, disabled, onStop, error, onRetry, copyable, onRegenerate, avatars, density, renderText, renderAvatar, composerAccessory, composerActions, footerHint, suggestions, suggestionCount, attachments, attachTitle, nothingChargedOnRefusal, variant, title, titleIcon, headerAccessory, onApprove, onDecline, }: AiChatThreadProps) => import("react/jsx-runtime").JSX.Element;
+declare const AiChatThread: ({ messages, status, input, onInputChange, onSend, placeholder, emptyState, notice, disabled, onStop, error, onRetry, copyable, onRegenerate, avatars, density, renderText, renderAvatar, composerAccessory, composerActions, footerHint, suggestions, suggestionCount, attachments, attachTitle, nothingChargedOnRefusal, variant, title, titleIcon, headerAccessory, onApprove, onDecline, renderApprovalEditor, }: AiChatThreadProps) => import("react/jsx-runtime").JSX.Element;
 export { AiChatThread };
