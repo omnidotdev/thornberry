@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.22.0
+
+### Minor Changes
+
+- [#200](https://github.com/omnidotdev/thornberry/pull/200) [`68b6ee7`](https://github.com/omnidotdev/thornberry/commit/68b6ee7fae49b0337b7c02bcbcbe6ded72dfc06e) Thanks [@coopbri](https://github.com/coopbri)! - An approval card in the AI chat thread can now offer an Edit button, so people can change an action before they approve it.
+
 ## 0.21.0
 
 ### Minor Changes
