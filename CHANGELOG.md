@@ -1,5 +1,11 @@
 # @omnidotdev/thornberry
 
+## 0.22.1
+
+### Patch Changes
+
+- [#202](https://github.com/omnidotdev/thornberry/pull/202) [`420d6bf`](https://github.com/omnidotdev/thornberry/commit/420d6bfb701cb88ec1c3329e98c176d02aa9a542) Thanks [@coopbri](https://github.com/coopbri)! - Pages with the account menu no longer redraw after loading when a proxy hides email addresses in the page. The menu now adds the user's email in the browser.
+
 ## 0.22.0
 
 ### Minor Changes
