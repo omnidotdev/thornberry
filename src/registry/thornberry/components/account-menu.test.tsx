@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 
 import {
   AccountMenu,
@@ -410,4 +412,38 @@ describe("AccountMenu", () => {
       ]);
     });
   });
+});
+
+describe("AccountMenu drawn on the server", () => {
+  // Regression: Cloudflare rewrites addresses in a page's HTML, which no longer
+  // matched in the browser and made React draw the whole page again
+  for (const variant of ["avatar", "sidebar"] as const) {
+    for (const name of ["Ada Lovelace", null]) {
+      test(`leaves the ${variant} menu's email to the browser (${name ? "named" : "unnamed"} user)`, async () => {
+        const menu = (
+          <AccountMenu
+            user={{ ...user, name }}
+            variant={variant}
+            onSignOut={() => {}}
+          />
+        );
+        const html = renderToString(menu);
+        expect(html).not.toContain("ada@example.com");
+
+        const container = document.createElement("div");
+        document.body.append(container);
+        container.innerHTML = html;
+        const mismatches: unknown[] = [];
+        const root = hydrateRoot(container, menu, {
+          onRecoverableError: (error) => mismatches.push(error),
+        });
+        await act(async () => {});
+
+        expect(mismatches).toEqual([]);
+        expect(document.body.textContent).toContain("ada@example.com");
+        await act(async () => root.unmount());
+        container.remove();
+      });
+    }
+  }
 });
