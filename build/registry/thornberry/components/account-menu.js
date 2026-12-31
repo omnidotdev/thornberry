@@ -25,6 +25,7 @@ import {
   ExternalLink,
   LogOut
 } from "lucide-react";
+import { useSyncExternalStore } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
 var getInitials = (name, email) => {
   const words = (name ?? "").trim().split(/\s+/).filter(Boolean);
@@ -61,6 +62,8 @@ var AccountAvatar = ({
   ]
 });
 var sameEmail = (a, b) => Boolean(a && b && a.trim().toLowerCase() === b.trim().toLowerCase());
+var subscribeNever = () => () => {};
+var useHydrated = () => useSyncExternalStore(subscribeNever, () => true, () => false);
 var AccountMenu = ({
   user,
   onSignOut,
@@ -83,6 +86,7 @@ var AccountMenu = ({
 }) => {
   const name = user.name?.trim() || null;
   const email = user.email?.trim() || null;
+  const emailText = useHydrated() ? email : " ";
   const isSidebar = variant === "sidebar";
   const rememberedOthers = (accounts ?? []).filter((account) => !sameEmail(account.email, email));
   const otherAccounts = onSelectAccount ? rememberedOthers : [];
@@ -102,11 +106,11 @@ var AccountMenu = ({
             children: [
               /* @__PURE__ */ jsx("span", {
                 className: "truncate font-medium",
-                children: name ?? email
+                children: name ?? emailText
               }),
               name && email && /* @__PURE__ */ jsx("span", {
                 className: "text-muted-foreground truncate text-xs",
-                children: email
+                children: emailText
               })
             ]
           }),
@@ -131,11 +135,11 @@ var AccountMenu = ({
                   children: [
                     /* @__PURE__ */ jsx("span", {
                       className: "w-full truncate",
-                      children: name ?? email
+                      children: name ?? emailText
                     }),
                     name && email && /* @__PURE__ */ jsx("span", {
                       className: "text-muted-foreground w-full truncate text-xs font-normal",
-                      children: email
+                      children: emailText
                     })
                   ]
                 }),

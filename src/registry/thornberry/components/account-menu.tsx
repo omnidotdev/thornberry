@@ -4,6 +4,7 @@ import {
   ExternalLink,
   LogOut,
 } from "lucide-react";
+import { useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/utils";
 import {
@@ -154,6 +155,21 @@ const AccountAvatar = ({
 const sameEmail = (a?: string | null, b?: string | null) =>
   Boolean(a && b && a.trim().toLowerCase() === b.trim().toLowerCase());
 
+const subscribeNever = () => () => {};
+
+/**
+ * Whether the page has hydrated. Cloudflare rewrites email addresses it finds
+ * in a page's HTML, so one drawn on the server may not match in the browser,
+ * and React then throws the page away and draws it again. The menu leaves the
+ * address out of the server's HTML and adds it once the page is live
+ */
+const useHydrated = () =>
+  useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+
 /**
  * The standard Omni account menu: the signed-in user's avatar (initials while
  * no image loads), opening a menu headed by their name and email, with the
@@ -194,6 +210,8 @@ const AccountMenu = ({
 }: AccountMenuProps) => {
   const name = user.name?.trim() || null;
   const email = user.email?.trim() || null;
+  // A space holds the address's line until then, so nothing shifts
+  const emailText = useHydrated() ? email : "\u00a0";
   const isSidebar = variant === "sidebar";
 
   // Every account but the signed-in one; listed only when the app can switch
@@ -228,10 +246,10 @@ const AccountMenu = ({
           {/* Visually hidden, not removed, in a collapsed icon sidebar, so the
               avatar-only row keeps the user's name as its accessible name */}
           <span className="flex min-w-0 flex-1 flex-col group-data-[collapsible=icon]:sr-only">
-            <span className="truncate font-medium">{name ?? email}</span>
+            <span className="truncate font-medium">{name ?? emailText}</span>
             {name && email && (
               <span className="text-muted-foreground truncate text-xs">
-                {email}
+                {emailText}
               </span>
             )}
           </span>
@@ -258,10 +276,10 @@ const AccountMenu = ({
           <MenuItemGroup>
             {(name || email) && (
               <MenuItemGroupLabel className="flex-col items-start gap-0.5">
-                <span className="w-full truncate">{name ?? email}</span>
+                <span className="w-full truncate">{name ?? emailText}</span>
                 {name && email && (
                   <span className="text-muted-foreground w-full truncate text-xs font-normal">
-                    {email}
+                    {emailText}
                   </span>
                 )}
               </MenuItemGroupLabel>
